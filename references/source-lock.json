@@ -1,0 +1,94 @@
+{
+  "checked_date": "2026-10-22",
+  "sources": [
+    {
+      "id": "scientific",
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "commit": "593377bb048752abb0152deab9fbb1083a6087df",
+      "stars": 53520,
+      "stars_scope": "repository, not individual skill",
+      "license": "MIT",
+      "license_file": "references/licenses/scientific-LICENSE.txt",
+      "pushed_at": "2026-10-19T09:33:57Z",
+      "archived": false
+    },
+    {
+      "id": "context",
+      "repo": "muratcankoylan/Agent-Skills-for-Context-Engineering",
+      "commit": "9ff0c99108b36d3b886defd825d8ac1f47dba374",
+      "stars": 18184,
+      "stars_scope": "repository, not individual skill",
+      "license": "MIT",
+      "license_file": "references/licenses/context-LICENSE.txt",
+      "pushed_at": "2026-10-12T02:06:40Z",
+      "archived": false
+    },
+    {
+      "id": "superpowers",
+      "repo": "obra/superpowers",
+      "commit": "b739a8af570e10a95898f2bdf6cec97467fa6c12",
+      "stars": 302972,
+      "stars_scope": "repository, not individual skill",
+      "license": "MIT",
+      "license_file": "references/licenses/superpowers-LICENSE.txt",
+      "pushed_at": "2026-10-21T02:14:16Z",
+      "archived": false
+    },
+    {
+      "id": "discovery",
+      "repo": "vercel-labs/skills",
+      "commit": "a80e4c9d12d607631249d4d7d059f835d4b2f13a",
+      "stars": 35935,
+      "stars_scope": "repository, not individual skill",
+      "license": "MIT",
+      "license_file": "references/licenses/discovery-LICENSE.txt",
+      "pushed_at": "2026-10-19T20:34:22Z",
+      "archived": false
+    },
+    {
+      "id": "threejs",
+      "repo": "CloudAI-X/threejs-skills",
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "stars": 3671,
+      "stars_scope": "repository, not skill",
+      "checked_date": "2026-10-22",
+      "license": "MIT",
+      "license_file": "references/licenses/threejs-LICENSE.txt",
+      "pushed_at": "2026-10-19T05:17:24Z",
+      "archived": false
+    },
+    {
+      "id": "engineering",
+      "repo": "Soljourner/claude-engineering-skills",
+      "commit": "1c3340ba171b475fb0ecd7b1699e41dac6acd986",
+      "stars": 87,
+      "stars_scope": "repository, not skill",
+      "checked_date": "2026-10-22",
+      "license": "MIT",
+      "license_file": "references/licenses/engineering-LICENSE.txt",
+      "pushed_at": "2025-11-07T22:17:53Z",
+      "archived": false
+    },
+    {
+      "id": "blender",
+      "repo": "ifBars/blender-agent-studio",
+      "commit": "6ff97fad06d09f5885c941e0bbf3a8f429da3560",
+      "stars": 92,
+      "stars_scope": "repository, not skill",
+      "checked_date": "2026-10-22",
+      "license": "MIT",
+      "license_file": "references/licenses/blender-LICENSE.txt",
+      "pushed_at": "2026-10-22T02:44:08Z",
+      "archived": false
+    },
+    {
+      "id": "local-shuorenhua",
+      "origin": "user-designated local skill snapshot",
+      "original_path": "~\\.codex\\skills\\shuorenhua",
+      "license": "MIT",
+      "license_file": "references/licenses/shuorenhua-LICENSE.txt",
+      "stars": null,
+      "checked_date": "2026-10-22"
+    }
+  ]
+}

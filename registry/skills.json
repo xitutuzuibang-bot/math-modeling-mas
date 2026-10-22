@@ -1,0 +1,549 @@
+{
+  "skills": [
+    {
+      "id": "exploratory-data-analysis",
+      "entry": "skills/scientific/exploratory-data-analysis/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/exploratory-data-analysis/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "statistical-analysis",
+      "entry": "skills/scientific/statistical-analysis/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/statistical-analysis/SKILL.md",
+      "python_modules": [
+        "numpy",
+        "scipy",
+        "statsmodels",
+        "pingouin"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "statistical-power",
+      "entry": "skills/scientific/statistical-power/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/statistical-power/SKILL.md",
+      "python_modules": [
+        "scipy",
+        "statsmodels"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "experimental-design",
+      "entry": "skills/scientific/experimental-design/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/experimental-design/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "uncertainty-and-units",
+      "entry": "skills/scientific/uncertainty-and-units/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/uncertainty-and-units/SKILL.md",
+      "python_modules": [
+        "numpy",
+        "scipy",
+        "pint",
+        "uncertainties"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "sympy",
+      "entry": "skills/scientific/sympy/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/sympy/SKILL.md",
+      "python_modules": [
+        "sympy"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "statsmodels",
+      "entry": "skills/scientific/statsmodels/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/statsmodels/SKILL.md",
+      "python_modules": [
+        "statsmodels"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "scikit-learn",
+      "entry": "skills/scientific/scikit-learn/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/scikit-learn/SKILL.md",
+      "python_modules": [
+        "sklearn"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "pymc",
+      "entry": "skills/scientific/pymc/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/pymc/SKILL.md",
+      "python_modules": [
+        "pymc",
+        "arviz"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "pymoo",
+      "entry": "skills/scientific/pymoo/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/pymoo/SKILL.md",
+      "python_modules": [
+        "pymoo"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "networkx",
+      "entry": "skills/scientific/networkx/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/networkx/SKILL.md",
+      "python_modules": [
+        "networkx"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "simpy",
+      "entry": "skills/scientific/simpy/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/simpy/SKILL.md",
+      "python_modules": [
+        "simpy"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "matplotlib",
+      "entry": "skills/scientific/matplotlib/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/matplotlib/SKILL.md",
+      "python_modules": [
+        "matplotlib"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "seaborn",
+      "entry": "skills/scientific/seaborn/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/seaborn/SKILL.md",
+      "python_modules": [
+        "seaborn"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "scientific-visualization",
+      "entry": "skills/scientific/scientific-visualization/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/scientific-visualization/SKILL.md",
+      "python_modules": [
+        "matplotlib",
+        "PIL"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "scientific-writing",
+      "entry": "skills/scientific/scientific-writing/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/scientific-writing/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "literature-review",
+      "entry": "skills/scientific/literature-review/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/literature-review/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "citation-management",
+      "entry": "skills/scientific/citation-management/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/citation-management/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "peer-review",
+      "entry": "skills/scientific/peer-review/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/peer-review/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "scientific-critical-thinking",
+      "entry": "skills/scientific/scientific-critical-thinking/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/scientific-critical-thinking/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "hypothesis-generation",
+      "entry": "skills/scientific/hypothesis-generation/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/hypothesis-generation/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "scientific-brainstorming",
+      "entry": "skills/scientific/scientific-brainstorming/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/scientific-brainstorming/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "shap",
+      "entry": "skills/scientific/shap/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/shap/SKILL.md",
+      "python_modules": [
+        "shap"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "polars",
+      "entry": "skills/scientific/polars/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/polars/SKILL.md",
+      "python_modules": [
+        "polars"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "geopandas",
+      "entry": "skills/scientific/geopandas/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/geopandas/SKILL.md",
+      "python_modules": [
+        "geopandas"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "markitdown",
+      "entry": "skills/scientific/markitdown/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/markitdown/SKILL.md",
+      "python_modules": [
+        "markitdown"
+      ],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "matlab",
+      "entry": "skills/scientific/matlab/SKILL.md",
+      "source": "scientific",
+      "upstream": "https://github.com/K-Dense-AI/scientific-agent-skills/blob/593377bb048752abb0152deab9fbb1083a6087df/skills/matlab/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "multi-agent-patterns",
+      "entry": "skills/context/multi-agent-patterns/SKILL.md",
+      "source": "context",
+      "upstream": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/blob/9ff0c99108b36d3b886defd825d8ac1f47dba374/skills/multi-agent-patterns/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "filesystem-context",
+      "entry": "skills/context/filesystem-context/SKILL.md",
+      "source": "context",
+      "upstream": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/blob/9ff0c99108b36d3b886defd825d8ac1f47dba374/skills/filesystem-context/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "context-compression",
+      "entry": "skills/context/context-compression/SKILL.md",
+      "source": "context",
+      "upstream": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/blob/9ff0c99108b36d3b886defd825d8ac1f47dba374/skills/context-compression/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "evaluation",
+      "entry": "skills/context/evaluation/SKILL.md",
+      "source": "context",
+      "upstream": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/blob/9ff0c99108b36d3b886defd825d8ac1f47dba374/skills/evaluation/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "memory-systems",
+      "entry": "skills/context/memory-systems/SKILL.md",
+      "source": "context",
+      "upstream": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/blob/9ff0c99108b36d3b886defd825d8ac1f47dba374/skills/memory-systems/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "tool-design",
+      "entry": "skills/context/tool-design/SKILL.md",
+      "source": "context",
+      "upstream": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/blob/9ff0c99108b36d3b886defd825d8ac1f47dba374/skills/tool-design/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "context-degradation",
+      "entry": "skills/context/context-degradation/SKILL.md",
+      "source": "context",
+      "upstream": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/blob/9ff0c99108b36d3b886defd825d8ac1f47dba374/skills/context-degradation/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "dispatching-parallel-agents",
+      "entry": "skills/superpowers/dispatching-parallel-agents/SKILL.md",
+      "source": "superpowers",
+      "upstream": "https://github.com/obra/superpowers/blob/b739a8af570e10a95898f2bdf6cec97467fa6c12/skills/dispatching-parallel-agents/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "verification-before-completion",
+      "entry": "skills/superpowers/verification-before-completion/SKILL.md",
+      "source": "superpowers",
+      "upstream": "https://github.com/obra/superpowers/blob/b739a8af570e10a95898f2bdf6cec97467fa6c12/skills/verification-before-completion/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "systematic-debugging",
+      "entry": "skills/superpowers/systematic-debugging/SKILL.md",
+      "source": "superpowers",
+      "upstream": "https://github.com/obra/superpowers/blob/b739a8af570e10a95898f2bdf6cec97467fa6c12/skills/systematic-debugging/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "test-driven-development",
+      "entry": "skills/superpowers/test-driven-development/SKILL.md",
+      "source": "superpowers",
+      "upstream": "https://github.com/obra/superpowers/blob/b739a8af570e10a95898f2bdf6cec97467fa6c12/skills/test-driven-development/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "find-skills",
+      "entry": "skills/discovery/find-skills/SKILL.md",
+      "source": "discovery",
+      "upstream": "https://github.com/vercel-labs/skills/blob/a80e4c9d12d607631249d4d7d059f835d4b2f13a/skills/find-skills/SKILL.md",
+      "python_modules": [],
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null,
+      "installs_note": "not independently locked; see research notes for rounded site observations"
+    },
+    {
+      "id": "threejs-fundamentals",
+      "entry": "skills/threejs/threejs-fundamentals/SKILL.md",
+      "source": "threejs",
+      "upstream": "https://github.com/CloudAI-X/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-fundamentals/SKILL.md",
+      "python_modules": [],
+      "external_runtime": "Three.js and browser",
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null
+    },
+    {
+      "id": "threejs-geometry",
+      "entry": "skills/threejs/threejs-geometry/SKILL.md",
+      "source": "threejs",
+      "upstream": "https://github.com/CloudAI-X/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-geometry/SKILL.md",
+      "python_modules": [],
+      "external_runtime": "Three.js and browser",
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null
+    },
+    {
+      "id": "threejs-materials",
+      "entry": "skills/threejs/threejs-materials/SKILL.md",
+      "source": "threejs",
+      "upstream": "https://github.com/CloudAI-X/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-materials/SKILL.md",
+      "python_modules": [],
+      "external_runtime": "Three.js and browser",
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null
+    },
+    {
+      "id": "threejs-lighting",
+      "entry": "skills/threejs/threejs-lighting/SKILL.md",
+      "source": "threejs",
+      "upstream": "https://github.com/CloudAI-X/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-lighting/SKILL.md",
+      "python_modules": [],
+      "external_runtime": "Three.js and browser",
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null
+    },
+    {
+      "id": "threejs-shaders",
+      "entry": "skills/threejs/threejs-shaders/SKILL.md",
+      "source": "threejs",
+      "upstream": "https://github.com/CloudAI-X/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-shaders/SKILL.md",
+      "python_modules": [],
+      "external_runtime": "Three.js and browser",
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null
+    },
+    {
+      "id": "threejs-postprocessing",
+      "entry": "skills/threejs/threejs-postprocessing/SKILL.md",
+      "source": "threejs",
+      "upstream": "https://github.com/CloudAI-X/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-postprocessing/SKILL.md",
+      "python_modules": [],
+      "external_runtime": "Three.js and browser",
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null
+    },
+    {
+      "id": "threejs-performance",
+      "entry": "skills/threejs/threejs-performance/SKILL.md",
+      "source": "threejs",
+      "upstream": "https://github.com/CloudAI-X/threejs-skills/blob/0e181866f095b5f06d005133876e926515390d95/skills/threejs-performance/SKILL.md",
+      "python_modules": [],
+      "external_runtime": "Three.js and browser",
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null
+    },
+    {
+      "id": "pyvista-visualization",
+      "entry": "skills/engineering/pyvista-visualization/SKILL.md",
+      "source": "engineering",
+      "upstream": "https://github.com/Soljourner/claude-engineering-skills/blob/1c3340ba171b475fb0ecd7b1699e41dac6acd986/skills/packages/pyvista-visualization/SKILL.md",
+      "python_modules": [
+        "pyvista",
+        "vtk",
+        "numpy"
+      ],
+      "external_runtime": null,
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null
+    },
+    {
+      "id": "blender-rendering-workflow",
+      "entry": "skills/blender/blender-rendering-workflow/SKILL.md",
+      "source": "blender",
+      "upstream": "https://github.com/ifBars/blender-agent-studio/blob/6ff97fad06d09f5885c941e0bbf3a8f429da3560/plugins/blender-agent-studio/skills/blender-rendering-workflow/SKILL.md",
+      "python_modules": [],
+      "external_runtime": "Blender",
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null
+    },
+    {
+      "id": "blender-asset-validation",
+      "entry": "skills/blender/blender-asset-validation/SKILL.md",
+      "source": "blender",
+      "upstream": "https://github.com/ifBars/blender-agent-studio/blob/6ff97fad06d09f5885c941e0bbf3a8f429da3560/plugins/blender-agent-studio/skills/blender-asset-validation/SKILL.md",
+      "python_modules": [],
+      "external_runtime": "Blender",
+      "availability": "source_vendored_not_runtime_certified",
+      "installs": null
+    },
+    {
+      "id": "shuorenhua",
+      "entry": "skills/local/shuorenhua/SKILL.md",
+      "source": "local-shuorenhua",
+      "python_modules": [],
+      "availability": "source_vendored",
+      "required_for": "paper prose, revision and final captions"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+test_cli_roundtrips_non_ascii_path_through_ascii_pipe (test_runtime.RuntimeTests.test_cli_roundtrips_non_ascii_path_through_ascii_pipe) ... ok
+test_corrupt_sidecar_is_detected (test_runtime.RuntimeTests.test_corrupt_sidecar_is_detected) ... ok
+test_duplicate_skill_ids_are_detected (test_runtime.RuntimeTests.test_duplicate_skill_ids_are_detected) ... ok
+test_empty_agent_registry_is_rejected (test_runtime.RuntimeTests.test_empty_agent_registry_is_rejected) ... ok
+test_empty_registries_are_rejected (test_runtime.RuntimeTests.test_empty_registries_are_rejected) ... ok
+test_invalid_packet_does_not_create_output (test_runtime.RuntimeTests.test_invalid_packet_does_not_create_output) ... ok
+test_missing_protocol_is_detected (test_runtime.RuntimeTests.test_missing_protocol_is_detected) ... ok
+test_missing_required_role_is_rejected (test_runtime.RuntimeTests.test_missing_required_role_is_rejected) ... ok
+test_missing_root_readme_is_detected (test_runtime.RuntimeTests.test_missing_root_readme_is_detected) ... ok
+test_missing_sidecar_is_detected (test_runtime.RuntimeTests.test_missing_sidecar_is_detected) ... ok
+test_output_cannot_escape_project (test_runtime.RuntimeTests.test_output_cannot_escape_project) ... ok
+test_packet_resolves_unicode_inputs_and_only_selected_skill (test_runtime.RuntimeTests.test_packet_resolves_unicode_inputs_and_only_selected_skill) ... ok
+test_registry_path_escape_is_detected (test_runtime.RuntimeTests.test_registry_path_escape_is_detected) ... ok
+test_resource_cannot_cross_skill_boundary (test_runtime.RuntimeTests.test_resource_cannot_cross_skill_boundary) ... ok
+test_role_skill_binding_must_be_list_not_string (test_runtime.RuntimeTests.test_role_skill_binding_must_be_list_not_string) ... ok
+test_source_license_must_be_locked (test_runtime.RuntimeTests.test_source_license_must_be_locked) ... ok
+test_unassigned_skill_is_rejected (test_runtime.RuntimeTests.test_unassigned_skill_is_rejected) ... ok
+test_unknown_role_skill_is_detected (test_runtime.RuntimeTests.test_unknown_role_skill_is_detected) ... ok
+test_unlocked_reference_and_new_script_are_rejected (test_runtime.RuntimeTests.test_unlocked_reference_and_new_script_are_rejected) ... ok
+test_upstream_script_prefix_is_resolved_to_local_skill (test_runtime.RuntimeTests.test_upstream_script_prefix_is_resolved_to_local_skill) ... ok
+test_valid_package_and_readonly_validation (test_runtime.RuntimeTests.test_valid_package_and_readonly_validation) ... ok
+test_mandatory_humanizing_skill_is_added_to_explicit_selection (test_writing_pipeline.WritingPipelineTests.test_mandatory_humanizing_skill_is_added_to_explicit_selection) ... ok
+test_outline_missing_section_purpose_is_rejected (test_writing_pipeline.WritingPipelineTests.test_outline_missing_section_purpose_is_rejected) ... ok
+test_stale_and_empty_outlines_are_rejected (test_writing_pipeline.WritingPipelineTests.test_stale_and_empty_outlines_are_rejected) ... ok
+test_writer_without_outline_is_rejected_before_output_creation (test_writing_pipeline.WritingPipelineTests.test_writer_without_outline_is_rejected_before_output_creation) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 1.088s
+
+OK

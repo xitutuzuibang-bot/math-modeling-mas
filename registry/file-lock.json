@@ -1,0 +1,3489 @@
+{
+  "files": [
+    {
+      "path": "references/licenses/blender-LICENSE.txt",
+      "sha256": "dc25474bd47c86e86e36f1a5b4cd42000c2ab5a2c5bfb09ec335787a8356e77b",
+      "source": "blender"
+    },
+    {
+      "path": "references/licenses/context-LICENSE.txt",
+      "sha256": "65bc33b0759a48b980962833b12bcb820404da9f5256bff39c00e89471bcf209",
+      "source": "context"
+    },
+    {
+      "path": "references/licenses/discovery-LICENSE.txt",
+      "sha256": "661142e53c313d2bb5e1b055f5c0a39001450ff1b5e27b89dc4bc7de9a6352ca",
+      "source": "discovery"
+    },
+    {
+      "path": "references/licenses/engineering-LICENSE.txt",
+      "sha256": "e4324d71f4e069fd7feeacc0a7a2901a88ad2b4194358fa1df84e76fc6059990",
+      "source": "engineering"
+    },
+    {
+      "path": "references/licenses/scientific-LICENSE.txt",
+      "sha256": "09b02a3c9df3053c55531d503357a9c7cde275970e6c3ceaa1ddf5f0e90b40c1",
+      "source": "scientific"
+    },
+    {
+      "path": "references/licenses/shuorenhua-LICENSE.txt",
+      "sha256": "d26eebf6104e9770ca097771022767da18fc07ca73a542469d2748b2e3186878",
+      "source": "local-shuorenhua"
+    },
+    {
+      "path": "references/licenses/superpowers-LICENSE.txt",
+      "sha256": "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400",
+      "source": "superpowers"
+    },
+    {
+      "path": "references/licenses/threejs-LICENSE.txt",
+      "sha256": "d26f12fa1a0e03fd5aa4d3cbf05262a9f1c684672d0864abac78b3bbb12b268c",
+      "source": "threejs"
+    },
+    {
+      "path": "skills/blender/blender-asset-validation/SKILL.md",
+      "sha256": "844f8772be2244eebe15a551a5f4b283e4c4eaba3ea2f5100e1d93b6bddd741e",
+      "git_blob": "efd342eeb9ca2474ee223600308ff1ba7f0bd6b4",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-asset-validation/SKILL.md"
+    },
+    {
+      "path": "skills/blender/blender-asset-validation/agents/openai.yaml",
+      "sha256": "eb122392b3463a83c5db082e138f64f8894ace4ba5dd4304fde0d71da4c65513",
+      "git_blob": "6af8d497a08786c451432402ac61a101cea8cef1",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-asset-validation/agents/openai.yaml"
+    },
+    {
+      "path": "skills/blender/blender-asset-validation/references/astra-workflow.md",
+      "sha256": "b9e2ae5a82b34afa7a9c901ed9dd6dffcf99ed0c089e2d80396caaf3c601fd9e",
+      "git_blob": "d02fce73ec3eb1a15f976cfdd42e2bb31f408cf7",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-asset-validation/references/astra-workflow.md"
+    },
+    {
+      "path": "skills/blender/blender-asset-validation/references/quality-gates.md",
+      "sha256": "276efc61d0dcec746b7af816809c8c0b7395536816f6be5584786700d3e4b95d",
+      "git_blob": "abff29c082dcd2cb273edeaf72e3ad800124c57d",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-asset-validation/references/quality-gates.md"
+    },
+    {
+      "path": "skills/blender/blender-asset-validation/scripts/_blender_evidence_smoke.py",
+      "sha256": "a22441e63dd620a396da586245766a3ba539e8e0a2f4d0ed86564005bf7618dc",
+      "git_blob": "8b79ea106bfbfe8ed44999225c494a98ece433e8",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-asset-validation/scripts/_blender_evidence_smoke.py"
+    },
+    {
+      "path": "skills/blender/blender-asset-validation/scripts/_blender_scene_ir_fixture.py",
+      "sha256": "e09b0cf6805107efd082a47bfae48bad7bd36db0458a27cff30f69000f9b1479",
+      "git_blob": "e982a1bd474ff5ac883186e5a98d351593475c00",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-asset-validation/scripts/_blender_scene_ir_fixture.py"
+    },
+    {
+      "path": "skills/blender/blender-asset-validation/scripts/compare_reference.py",
+      "sha256": "7d0230d29002cc41371e60bd819a76c4857f779934387ed9c7b314d4ce4154ca",
+      "git_blob": "3267f7f6cc50bd581df6ad4a208a994b3b99308f",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-asset-validation/scripts/compare_reference.py"
+    },
+    {
+      "path": "skills/blender/blender-asset-validation/scripts/diagnose_topology.py",
+      "sha256": "6bd7dafe384eb4654fd3a9d9d6b5cf0194aaaaed458fc70cd2de9bf773cfb08e",
+      "git_blob": "1a39ff04f5b8bce75c12df14a62cdc3b5e8ef662",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-asset-validation/scripts/diagnose_topology.py"
+    },
+    {
+      "path": "skills/blender/blender-asset-validation/scripts/evidence_settings.py",
+      "sha256": "c233853745cc9b8d8d1b1e265357f897489d0d04fc96ac96192ae824b09f3bef",
+      "git_blob": "cc97f2da5ab667727ba7021cb5302c12fa5247ac",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-asset-validation/scripts/evidence_settings.py"
+    },
+    {
+      "path": "skills/blender/blender-asset-validation/scripts/extract_scene_ir.py",
+      "sha256": "35ec76bb5010be9a87db61493f823cae77d00d2061a168543d3bdece01a4c756",
+      "git_blob": "9191c39d1c18163c23561b3bdadc52785153ba96",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-asset-validation/scripts/extract_scene_ir.py"
+    },
+    {
+      "path": "skills/blender/blender-asset-validation/scripts/fit_reference_camera.py",
+      "sha256": "0ebb75c3ae9e77e3eba5dd4373bee8385869a536fc80456229217e4fbe05b211",
+      "git_blob": "280bbf5e1c6c7ea697301b11ff0d365f288d6e14",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-asset-validation/scripts/fit_reference_camera.py"
+    },
+    {
+      "path": "skills/blender/blender-asset-validation/scripts/inspect_asset.py",
+      "sha256": "0bc7a5d85b5d5fdd4ddea66184242814a6785e25958c3ba7440e17d159fbbd17",
+      "git_blob": "63ce81fec89297a65301ea3d7d2652a15ddab8df",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-asset-validation/scripts/inspect_asset.py"
+    },
+    {
+      "path": "skills/blender/blender-asset-validation/scripts/inspect_motion.py",
+      "sha256": "69023fd4dcd8f6b930342eb60f47fd421eb0034ce31c48eed3deb3524fb7e8cb",
+      "git_blob": "22de8a0d781f0755ce2e0de5d26432e8e1b11a50",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-asset-validation/scripts/inspect_motion.py"
+    },
+    {
+      "path": "skills/blender/blender-asset-validation/scripts/render_evidence.py",
+      "sha256": "1dff8a5aa80ce3e60b9532609c353a6b491c941fe677f43b0a1331cfd1711915",
+      "git_blob": "57bde2b32aca743ce8643195d450183601d271c7",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-asset-validation/scripts/render_evidence.py"
+    },
+    {
+      "path": "skills/blender/blender-asset-validation/scripts/test_evidence_blender.py",
+      "sha256": "23434f9b131e3c617f05bfcb6e8495290319ffc989b1ebd6d56443ecaa6e8ef2",
+      "git_blob": "6500a8f7bce59b5a7ba349765ac61801ed6acc3d",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-asset-validation/scripts/test_evidence_blender.py"
+    },
+    {
+      "path": "skills/blender/blender-asset-validation/scripts/test_evidence_settings.py",
+      "sha256": "008d460c9649dfc871fdf920263358edb3b19accbff4e19c8859b919043ed753",
+      "git_blob": "56a159f5143e515060e4e382cce78a7ba11c997a",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-asset-validation/scripts/test_evidence_settings.py"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/SKILL.md",
+      "sha256": "5633ed568c2bc72976b0add4d868f0e753d9664281c4b08ec3a8461fe496759a",
+      "git_blob": "ed37ac18556edbb9fc8ad6e9b25cbf8e7e20f886",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/SKILL.md"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/agents/openai.yaml",
+      "sha256": "bfbe52dbc14155d3627c674c4a8df436d58a2d4e27f52656b10ffabd7b9f627f",
+      "git_blob": "299f473c3e9277a4cfdaf7ac1be9cb0bd7647045",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/agents/openai.yaml"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/references/astra-workflow.md",
+      "sha256": "b9e2ae5a82b34afa7a9c901ed9dd6dffcf99ed0c089e2d80396caaf3c601fd9e",
+      "git_blob": "d02fce73ec3eb1a15f976cfdd42e2bb31f408cf7",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/references/astra-workflow.md"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/references/interiors-and-atmosphere.md",
+      "sha256": "dd1b9f5fb9e42d665845a2ce70ea7e2bc59506e18b849d0c52ac7cb07306ce62",
+      "git_blob": "da31512a16c723026aba1de3e7532d393fd7315f",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/references/interiors-and-atmosphere.md"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/references/modeling-timelapse.md",
+      "sha256": "115bdf9e10733dfc5fd23c3893afd1e8ab40149bd26cdb11157ef44ae0849941",
+      "git_blob": "f8fccde826922c1221e7d52bf0f1db1f175f0929",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/references/modeling-timelapse.md"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/references/poly-haven-materials.md",
+      "sha256": "2bbddf1bad3619fcbf94cae7e435c597e43fd5553125fa4167540d1f38772f75",
+      "git_blob": "f857cbc702adb1e253f33727152a11655f61ac18",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/references/poly-haven-materials.md"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/scripts/fixture_modeling_timelapse.py",
+      "sha256": "700d6b56e807092fe88d7e29d1fcf9ed7d09a9664910df389059e4b39d8651ed",
+      "git_blob": "0ee66767459ca21133e97599529f4aad6bd53603",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/scripts/fixture_modeling_timelapse.py"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/scripts/modeling_timelapse.py",
+      "sha256": "126122a6dbec0bdda43ac137928220f46a27ef41030a73346e12a57e25ee5f3e",
+      "git_blob": "fb1ba02eea3a4b990929fa5c0084128348f21037",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/scripts/modeling_timelapse.py"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/scripts/poly-haven-cli.ts",
+      "sha256": "d288beae266dfbe623133f64aa3fb2d890a0f0ad8e194bf9c2002948964bc9d7",
+      "git_blob": "d28eea2c1deff6b05040f4bcdc5e615414deb4d9",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/scripts/poly-haven-cli.ts"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/scripts/poly-haven.ts",
+      "sha256": "94b5cc60dd1dfd9508d1c8010f7b1872393b3f5beece683fcfe7dc2deb5fbb5f",
+      "git_blob": "ed9fdcb18c3b76b77a4dc0294ed6e4aaf5929e61",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/scripts/poly-haven.ts"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/scripts/render_authored_evidence.py",
+      "sha256": "dde8afe30fe8256ba3f0e2da9b3bf1437862628ebc0f939ef0ff23538cffbcfa",
+      "git_blob": "3fd3aea9aac12e5ad6d5c9ab2c6766557a08df3c",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/scripts/render_authored_evidence.py"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/scripts/render_scene.py",
+      "sha256": "8fb0ba9049d3a44bae1c38c13e8265500f85c94049558ce15ff433b3a32e468d",
+      "git_blob": "e6ccf488065a7e60bc5d920750ed089b7c7bfb6d",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/scripts/render_scene.py"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/scripts/render_timelapse.py",
+      "sha256": "62a7c2992b98fe0a92a103c96be614a110a2ace1e488b6fd8cbc1217d6d21f35",
+      "git_blob": "9976f8b00cdaf1ae74012e084d03f577608a3a93",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/scripts/render_timelapse.py"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/scripts/test_denoise_capability.py",
+      "sha256": "51cf4c919eb3f60c669336238cc0ca80e16bfdf7c9d3ff91f0c8faa77342f17f",
+      "git_blob": "ae5f1fbdb1a4d34bef203d54413b7c41b04e4b01",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/scripts/test_denoise_capability.py"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/scripts/test_denoise_policy.py",
+      "sha256": "3a540485ed273fea4e33a9cc7ad4181ebf1e413e0b7284db0967ada486be2da4",
+      "git_blob": "d4c632cbb615a11515a57c9c6f40851a38af1bd7",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/scripts/test_denoise_policy.py"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/scripts/test_modeling_timelapse.py",
+      "sha256": "7edc5acc2d26d5f1c3d675fa2699651716ec37e5980613ba308d22528bf56fba",
+      "git_blob": "54598eb9e48b1b2b6ae2a42421eb7e6deaa088f1",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/scripts/test_modeling_timelapse.py"
+    },
+    {
+      "path": "skills/blender/blender-rendering-workflow/scripts/test_render_scene.py",
+      "sha256": "0c74f42e82a9ba8181b75358e1b40f6d16dab55e50d1524dbef667263c90ec47",
+      "git_blob": "5742496d97c482621608a4ac1feb3f22a4a524f4",
+      "source": "blender",
+      "original_path": "plugins/blender-agent-studio/skills/blender-rendering-workflow/scripts/test_render_scene.py"
+    },
+    {
+      "path": "skills/context/context-compression/SKILL.md",
+      "sha256": "ab4fd1e1046db339d83ead5089d4cb9d9c487232945d4ff6be90e08a03f6cfea",
+      "git_blob": "44b78abf987b07ee5c63bc325a5ced366ffd7d15",
+      "source": "context",
+      "original_path": "skills/context-compression/SKILL.md"
+    },
+    {
+      "path": "skills/context/context-compression/references/evaluation-framework.md",
+      "sha256": "2584d5ab6c1322c0df7a581a6f5354be052bae077e16f76ef7c772f750ef81d2",
+      "git_blob": "eac3e0572c8f50a7bdee5e04817d9d1a389a93fe",
+      "source": "context",
+      "original_path": "skills/context-compression/references/evaluation-framework.md"
+    },
+    {
+      "path": "skills/context/context-compression/scripts/compression_evaluator.py",
+      "sha256": "425d07d73420073304ce58c078c561cddd61420816efdb080b40778f5c1ed350",
+      "git_blob": "f8ce4f4b61df37bab19061272ae24119a734e2eb",
+      "source": "context",
+      "original_path": "skills/context-compression/scripts/compression_evaluator.py"
+    },
+    {
+      "path": "skills/context/context-compression/tests/test_compression_evaluator.py",
+      "sha256": "8d0d4a83ac0b0eae25b2c270b54f0982e16be56a6dc935b73cd1411aa21ef829",
+      "git_blob": "0bdd6fbe9128850c966a794a565cb43d99ae808b",
+      "source": "context",
+      "original_path": "skills/context-compression/tests/test_compression_evaluator.py"
+    },
+    {
+      "path": "skills/context/context-degradation/SKILL.md",
+      "sha256": "4e1896f641ddc99cc9cb14322606c6133b9fd520c84d3af0541e64f553c7f928",
+      "git_blob": "1a6d079940045d5ff6d0058f50d3cc11a6f9610b",
+      "source": "context",
+      "original_path": "skills/context-degradation/SKILL.md"
+    },
+    {
+      "path": "skills/context/context-degradation/references/patterns.md",
+      "sha256": "da00f69e62c1f0d9fecc7c890cd9e2bfc736282dc25c60db02bf75b24c349337",
+      "git_blob": "663a3c32d960b2a3ca04aa9f9f55d3b74c448626",
+      "source": "context",
+      "original_path": "skills/context-degradation/references/patterns.md"
+    },
+    {
+      "path": "skills/context/context-degradation/scripts/degradation_detector.py",
+      "sha256": "ec187d7798cc7fbc992cb7702358998c32e9aa9d34a486c0863757eb722f3591",
+      "git_blob": "11c0246ab90873b3cfaf807e12c892447cc6b572",
+      "source": "context",
+      "original_path": "skills/context-degradation/scripts/degradation_detector.py"
+    },
+    {
+      "path": "skills/context/evaluation/SKILL.md",
+      "sha256": "1f31cda0910dfd48d928e1485b303b739608ceeb0babca0e9a6f821cbf4320ff",
+      "git_blob": "4ad49d771c9ea97162ce3a1fa9a75e415ebcb63b",
+      "source": "context",
+      "original_path": "skills/evaluation/SKILL.md"
+    },
+    {
+      "path": "skills/context/evaluation/references/metrics.md",
+      "sha256": "342db4111af7a627ea1ce90ac17a637d553ee3b8bcbcc3017b4cbc0c7695a4a8",
+      "git_blob": "b9d5f11db854ca86189197fa048ef35a9b36df66",
+      "source": "context",
+      "original_path": "skills/evaluation/references/metrics.md"
+    },
+    {
+      "path": "skills/context/evaluation/scripts/evaluator.py",
+      "sha256": "c4736f9211cd494d1da594f1ecccd1a0ed8d95ee50a084561f4432b624328c67",
+      "git_blob": "f5dab56649e447bc50f6a84652efa6f90f3cb221",
+      "source": "context",
+      "original_path": "skills/evaluation/scripts/evaluator.py"
+    },
+    {
+      "path": "skills/context/filesystem-context/SKILL.md",
+      "sha256": "91cd7f071e38dbeee15dbebd9dd549c9116affae939702f05409ed1952355f50",
+      "git_blob": "d80eec51832f6d7fb784839251a211ca84522239",
+      "source": "context",
+      "original_path": "skills/filesystem-context/SKILL.md"
+    },
+    {
+      "path": "skills/context/filesystem-context/references/implementation-patterns.md",
+      "sha256": "78380a2f426f43bcae4658d6498e0953470c3398673e807d861c268d9b96b6b2",
+      "git_blob": "6487d650dd259a5d0defe275f2a8074d52499c3c",
+      "source": "context",
+      "original_path": "skills/filesystem-context/references/implementation-patterns.md"
+    },
+    {
+      "path": "skills/context/filesystem-context/scripts/filesystem_context.py",
+      "sha256": "daccf94285ec679ff39f28d3531dea92528a9443736009d8949e488bb21330bb",
+      "git_blob": "574ef4f6847b1720b2ee8959b44a5b638e331707",
+      "source": "context",
+      "original_path": "skills/filesystem-context/scripts/filesystem_context.py"
+    },
+    {
+      "path": "skills/context/memory-systems/SKILL.md",
+      "sha256": "9e2b38ffe9474ba19c93b3d75c80e683705d82e8a4b59af16d603d133bab8d2f",
+      "git_blob": "5c42112555148f9dd3913e093eb4a8427c1a974a",
+      "source": "context",
+      "original_path": "skills/memory-systems/SKILL.md"
+    },
+    {
+      "path": "skills/context/memory-systems/references/implementation.md",
+      "sha256": "3bd3fa6464a42624f09a31ee262e2e76a4b1c4d10a8e677f398fd08f7b3fccc8",
+      "git_blob": "8c248456f965d9eda5986b26dae2f340fda543f8",
+      "source": "context",
+      "original_path": "skills/memory-systems/references/implementation.md"
+    },
+    {
+      "path": "skills/context/memory-systems/scripts/memory_store.py",
+      "sha256": "42fc44b2d7545de833b6c70f0ed711285dd3009e631f0711ffe48150ad2c795e",
+      "git_blob": "6bb63fae99e918f88013ae13d00c79164f752423",
+      "source": "context",
+      "original_path": "skills/memory-systems/scripts/memory_store.py"
+    },
+    {
+      "path": "skills/context/multi-agent-patterns/SKILL.md",
+      "sha256": "786ff9345eb49f1d8e1bc5183e437a6d882f15b50bdb2ce0055a9d54390a3ce2",
+      "git_blob": "4503f154de049d92e2ec5f169c67fd6094c50892",
+      "source": "context",
+      "original_path": "skills/multi-agent-patterns/SKILL.md"
+    },
+    {
+      "path": "skills/context/multi-agent-patterns/references/frameworks.md",
+      "sha256": "9bdfc21927dba6390c8ca38b13b32601c2936a30e6821beff8466ad95e3beb76",
+      "git_blob": "6b49aa5f2592a0622b2881ec3a4176aedede148d",
+      "source": "context",
+      "original_path": "skills/multi-agent-patterns/references/frameworks.md"
+    },
+    {
+      "path": "skills/context/multi-agent-patterns/scripts/coordination.py",
+      "sha256": "703848c18c1be4e1c2bb1d9eb30a267593c2523957b0e3e852912a0f61f2edf2",
+      "git_blob": "df0d3bc8e791439315d6162999e056cd9cb7259c",
+      "source": "context",
+      "original_path": "skills/multi-agent-patterns/scripts/coordination.py"
+    },
+    {
+      "path": "skills/context/tool-design/SKILL.md",
+      "sha256": "14f5a12b69113bc6450da69c5b4d408fe91601832ab1055ae25311339c84a06b",
+      "git_blob": "31487b24f183038fecddf468b9d28c1ca4c26538",
+      "source": "context",
+      "original_path": "skills/tool-design/SKILL.md"
+    },
+    {
+      "path": "skills/context/tool-design/references/architectural_reduction.md",
+      "sha256": "0d27e7991ccaac97f0db37c151837d5cc795075ba7b44a82560aeb45bb35b1c7",
+      "git_blob": "82f4cd60413f47e641fc7e62a26d9786a4fee9f2",
+      "source": "context",
+      "original_path": "skills/tool-design/references/architectural_reduction.md"
+    },
+    {
+      "path": "skills/context/tool-design/references/best_practices.md",
+      "sha256": "3dc82e05ba5f9e5d5e8b0f48e05241e5850130b9b0f365e032bf0635fd3380b6",
+      "git_blob": "177fb49201ad5908ca08452f377409a1a18418c5",
+      "source": "context",
+      "original_path": "skills/tool-design/references/best_practices.md"
+    },
+    {
+      "path": "skills/context/tool-design/scripts/description_generator.py",
+      "sha256": "ad20d1550dc41b6cbedba6c09f927765d54d1267bbe4bc8bfdf930b8987697ce",
+      "git_blob": "f016fcdde1b779101e99502416eee11747172825",
+      "source": "context",
+      "original_path": "skills/tool-design/scripts/description_generator.py"
+    },
+    {
+      "path": "skills/discovery/find-skills/SKILL.md",
+      "sha256": "c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f",
+      "git_blob": "a41bdd074bb587afd861332cf2f473f3154de4d7",
+      "source": "discovery",
+      "original_path": "skills/find-skills/SKILL.md"
+    },
+    {
+      "path": "skills/engineering/pyvista-visualization/SKILL.md",
+      "sha256": "418a9973afb1b1e74b26e1e653bb86f037de7ff94a50205b0d868c6720a2649a",
+      "git_blob": "7e0ce2a7dbfd44d2dc535912691e2d1901a82e18",
+      "source": "engineering",
+      "original_path": "skills/packages/pyvista-visualization/SKILL.md"
+    },
+    {
+      "path": "skills/engineering/pyvista-visualization/examples.py",
+      "sha256": "5434a49aa3c6bd367b61e2d4a7d41c1dbf7786a0d863d25c2a7f0589a401b4a8",
+      "git_blob": "fd0344aab0f1d40e381a73cf88862d1960e0b558",
+      "source": "engineering",
+      "original_path": "skills/packages/pyvista-visualization/examples.py"
+    },
+    {
+      "path": "skills/engineering/pyvista-visualization/reference.md",
+      "sha256": "ef6d3d15dcc3b84ba591112f5f3e9efda1903218d4b8abf1024ed253a0723189",
+      "git_blob": "0fc8ae7369982be9f96c076a2d128ba6ca39f27b",
+      "source": "engineering",
+      "original_path": "skills/packages/pyvista-visualization/reference.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/LICENSE",
+      "sha256": "d26eebf6104e9770ca097771022767da18fc07ca73a542469d2748b2e3186878",
+      "source": "local-shuorenhua",
+      "original_path": "LICENSE"
+    },
+    {
+      "path": "skills/local/shuorenhua/SKILL.md",
+      "sha256": "087c9e7a443388ad512821d8aceeddc32e0462aba3995e52a8090581df075031",
+      "source": "local-shuorenhua",
+      "original_path": "SKILL.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/assets/SOURCE-NOTES-logo.png",
+      "sha256": "b89fe4c516344bfdd35471c69df4a728eb24cfa26a97c8fb4e9c5dcdd5e55252",
+      "source": "local-shuorenhua",
+      "original_path": "assets/readme-logo.png"
+    },
+    {
+      "path": "skills/local/shuorenhua/assets/banner-dark.svg",
+      "sha256": "d9fd22cc8363b951bef1f3c93c49680e05ef9d598f728dbaf3be52f2ff9732ea",
+      "source": "local-shuorenhua",
+      "original_path": "assets/banner-dark.svg"
+    },
+    {
+      "path": "skills/local/shuorenhua/assets/banner-light.svg",
+      "sha256": "04b4f9657ff154364ac72fc55c1af4cdaf507ce14b9e16898db3fead8a0a2919",
+      "source": "local-shuorenhua",
+      "original_path": "assets/banner-light.svg"
+    },
+    {
+      "path": "skills/local/shuorenhua/assets/icon-hd.png",
+      "sha256": "22e890ed882dfd2c51926ebd1708bdd5d13eef7f7d4f8a1cb772b9576cd4c848",
+      "source": "local-shuorenhua",
+      "original_path": "assets/icon-hd.png"
+    },
+    {
+      "path": "skills/local/shuorenhua/assets/icon.png",
+      "sha256": "ecfc94e393f1908d89b25b3f8be6e28aab8a1da0d231f6ddf24c4d0688bdec91",
+      "source": "local-shuorenhua",
+      "original_path": "assets/icon.png"
+    },
+    {
+      "path": "skills/local/shuorenhua/assets/social-card.png",
+      "sha256": "d3a9cd154b01861d893620cbda3f1ee9ce08a40ca389f3b7ddbc2ecd7cd35439",
+      "source": "local-shuorenhua",
+      "original_path": "assets/social-card.png"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/benchmark-blind.md",
+      "sha256": "d91620417690e9d33d9722a341dc04aee2c6e403e6bcd9473dc1f8644d2dac19",
+      "source": "local-shuorenhua",
+      "original_path": "evals/benchmark-blind.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/benchmark-map.md",
+      "sha256": "566200fbc8ac1d51c92b9cd2b4be49ac2ad780eff6567da7d9c2365a9a410ceb",
+      "source": "local-shuorenhua",
+      "original_path": "evals/benchmark-map.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/benchmark-tiers.md",
+      "sha256": "0715e17101e187bcea4388fadbc2c86d6f03185e18d095873cbaf0c071d94c68",
+      "source": "local-shuorenhua",
+      "original_path": "evals/benchmark-tiers.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/benchmark.md",
+      "sha256": "845582ff8fb0f447195cde753bef4e74888ba4391aecf9b242fa28590ef523af",
+      "source": "local-shuorenhua",
+      "original_path": "evals/benchmark.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/human-corpus.jsonl",
+      "sha256": "ce2a3073ea1274c86241571fb076f224aa40b128a05587d84b35aba0201d7396",
+      "source": "local-shuorenhua",
+      "original_path": "evals/human-corpus.jsonl"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/human-corpus/HUMAN-01.txt",
+      "sha256": "d8ec038f8a0028b2f0caeaf4bd570c5cce5ba0e56d2f7dd5757a830267718d2b",
+      "source": "local-shuorenhua",
+      "original_path": "evals/human-corpus/HUMAN-01.txt"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/human-corpus/HUMAN-02.txt",
+      "sha256": "6e6452c3e95bd2327838451b9fcfcfb10b4e033d1778ce7ff03e2b218c4cb4ae",
+      "source": "local-shuorenhua",
+      "original_path": "evals/human-corpus/HUMAN-02.txt"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/human-corpus/HUMAN-03.txt",
+      "sha256": "1b764756f0441405e5c8c9a10f3e3898d1cbc2f2efcfac861de880fc0103d135",
+      "source": "local-shuorenhua",
+      "original_path": "evals/human-corpus/HUMAN-03.txt"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/human-corpus/HUMAN-04.txt",
+      "sha256": "6a869ef336fdd05d2d67f3ebfadd7e961438432e293cec20a6010726c0ec170f",
+      "source": "local-shuorenhua",
+      "original_path": "evals/human-corpus/HUMAN-04.txt"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/human-corpus/HUMAN-05.txt",
+      "sha256": "17914070560920ad6fd3e103d4c843821523ffd68630513d699a560ae1baddce",
+      "source": "local-shuorenhua",
+      "original_path": "evals/human-corpus/HUMAN-05.txt"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/human-corpus/HUMAN-06.txt",
+      "sha256": "3e88b439b08dba6ba8a863a9f2ef30a3b04617d4b6d2bb8d976a8d7180575dac",
+      "source": "local-shuorenhua",
+      "original_path": "evals/human-corpus/HUMAN-06.txt"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/human-corpus/HUMAN-07.txt",
+      "sha256": "c083c3c4f278ed25c01483bd037fc84306a98d08887225fd3576c76fc2bd14a5",
+      "source": "local-shuorenhua",
+      "original_path": "evals/human-corpus/HUMAN-07.txt"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/human-corpus/HUMAN-08.txt",
+      "sha256": "eb335e99c09ad32395a8799152fdf32f4a5559e7458f658444dc66a27037b0c5",
+      "source": "local-shuorenhua",
+      "original_path": "evals/human-corpus/HUMAN-08.txt"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/human-corpus/HUMAN-09.txt",
+      "sha256": "a7835bd1b21bfc869c7d2c8c1aba8da6db5d5e991fa22c8b9e1748f6cd692372",
+      "source": "local-shuorenhua",
+      "original_path": "evals/human-corpus/HUMAN-09.txt"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/human-corpus/HUMAN-10.txt",
+      "sha256": "ba688f05e17c81108f731969fb46cff57d88872ae30f7211816311573c2cd59f",
+      "source": "local-shuorenhua",
+      "original_path": "evals/human-corpus/HUMAN-10.txt"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/human-corpus/SOURCE-NOTES.md",
+      "sha256": "fdf370a9e2957f81e5e9818faad760292f00ba2325012ccb1e70fd40d099cc6e",
+      "source": "local-shuorenhua",
+      "original_path": "evals/human-corpus/README.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/real-samples.md",
+      "sha256": "05507e71dcf02951b7a6ece69a781d794ec48f760f7e2b7f914a622bde716e63",
+      "source": "local-shuorenhua",
+      "original_path": "evals/real-samples.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v1.3.0.md",
+      "sha256": "3eba7ddce50e58a362b3b23fb410fe5aca8f21cc29e8c6b75397f9cbed9e74d5",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v1.3.0.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v1.4.3.md",
+      "sha256": "d53c874c146f71242fb961d32df96a3c722a907ac9a890ccf312c82213bd646c",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v1.4.3.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v1.5.0.md",
+      "sha256": "ec759c237569da6a5616620a8351be6400f6d96a008011b057d7c36314c672c9",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v1.5.0.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v1.7.1.md",
+      "sha256": "41f28a77469609cf6101148f381d6e2cfed900e588894d925323fb874600158f",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v1.7.1.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v1.7.4.md",
+      "sha256": "e3761e643c9a11bbc363f89eaa066fa3fbcc13179414aac8db9dc32e3b66aa5d",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v1.7.4.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v1.8.0.md",
+      "sha256": "d691ff37de041b5924d176358344ebb12a79b37a8d8fc08096d55d4bde065aab",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v1.8.0.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v1.8.3.md",
+      "sha256": "635cb79aae2b17d59912ac6f2443996da6a3e18d218afe639bd192f410260a4d",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v1.8.3.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v1.8.5.md",
+      "sha256": "92ec15c1ab4b33dd131c66d155c70d8cd9bda6ac9c833d07ab1c88717737cbfd",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v1.8.5.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v1.8.6.md",
+      "sha256": "8d2e7fb72cd67d5678457c39783219fed95aa6f0e011a88dd9a972673d0341aa",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v1.8.6.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v1.9.0.md",
+      "sha256": "f264107e766d15d4bc40d459404c82067efe7fed9369f4506fc384655dea1831",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v1.9.0.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v1.9.1.md",
+      "sha256": "9e8a77d5331b0f325e0e68ef85a549ffa56c106b4cb4aaa59202926d76845706",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v1.9.1.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v1.9.2.md",
+      "sha256": "c627954ac48f844561da5682c2376339fce75453005190189e4616db48c0bec6",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v1.9.2.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v2.1.0.md",
+      "sha256": "1ed1f5cac272d48f5572960af70493754132f5af9a871ae9da40d096f63e71bc",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v2.1.0.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v2.2.1.md",
+      "sha256": "15edaa33a3f085f0a94e73dc503d6cb13c3a9075786917175fafa793e6e7f407",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v2.2.1.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v2.3.0.md",
+      "sha256": "aeb4cbbd526a4a5b3eb0c540dcae1d803b380bc8fe6d9133129a209328d90547",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v2.3.0.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v2.3.1.md",
+      "sha256": "67408e4bb9eaae425522bbbba6c96fca8ade41483da7db67968569a1049108a4",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v2.3.1.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/results-v2.4.0.md",
+      "sha256": "221443b5418dde908ba730be9d107939c7a83ecc5fa89f96bcb64559fb590dca",
+      "source": "local-shuorenhua",
+      "original_path": "evals/results-v2.4.0.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/run-eval.md",
+      "sha256": "ddacc0a5f735c72a3be79b67a8acb238e4e8c2eebe3594945f3a5e3c4830fa95",
+      "source": "local-shuorenhua",
+      "original_path": "evals/run-eval.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/evals/run-manifest.md",
+      "sha256": "ef7b06a154271021c4621849ba7c2788283eb4baf120d22b882bc6f4c6b59281",
+      "source": "local-shuorenhua",
+      "original_path": "evals/run-manifest.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/references/boundary-cases.md",
+      "sha256": "ced39bcc6e36aaf8589a52e43e3555ee80a62a38f5a3e05aeb1eb01f4d1c90fc",
+      "source": "local-shuorenhua",
+      "original_path": "references/boundary-cases.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/references/examples.md",
+      "sha256": "cde7fa907d1740124bf191ad85013ff00942186bc89408469c6a8ca18c541e0f",
+      "source": "local-shuorenhua",
+      "original_path": "references/examples.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/references/operation-manual.md",
+      "sha256": "ea933cc9c19c494479b091a1e6083f6e2ac9c39feb3474d0ccabfc0521af5480",
+      "source": "local-shuorenhua",
+      "original_path": "references/operation-manual.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/references/phrases-en.md",
+      "sha256": "b4d526a5178249c1ec9552eddd7ea7293c38f9d177425b1a7a5c2bf18b7b8639",
+      "source": "local-shuorenhua",
+      "original_path": "references/phrases-en.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/references/phrases-zh.md",
+      "sha256": "c388f69172be87d150cd74929e33dda96783a0b6cbda9ca125543174da22c7a1",
+      "source": "local-shuorenhua",
+      "original_path": "references/phrases-zh.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/references/positive-style.md",
+      "sha256": "b2d994a4e5b22e7a6f7403ddae10a1479af1ba9a8c399c8def57b39272f40514",
+      "source": "local-shuorenhua",
+      "original_path": "references/positive-style.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/references/protected-spans.md",
+      "sha256": "fd7bbde385d755b06b71ac6b07aa4720514bdc484c31e2dc467ef93a24d0afc7",
+      "source": "local-shuorenhua",
+      "original_path": "references/protected-spans.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/references/scene-guardrails.md",
+      "sha256": "56703a71ac88cbd9911d50a71bf4bfc56f5c59f23359701f8ae94372a5788bbe",
+      "source": "local-shuorenhua",
+      "original_path": "references/scene-guardrails.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/references/scene-packs.md",
+      "sha256": "8b7a5a5fe0e2ff6b1317a5709e178d004632e3c171fc34a62bbe4177f98780a6",
+      "source": "local-shuorenhua",
+      "original_path": "references/scene-packs.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/references/severity.md",
+      "sha256": "c0142f8c2994654295b3069f2373750113ac090aa4a5c63cd3d3e3f67ed29554",
+      "source": "local-shuorenhua",
+      "original_path": "references/severity.md"
+    },
+    {
+      "path": "skills/local/shuorenhua/references/structures.md",
+      "sha256": "b948f8bd1684113657e1d69cb8a0d15cf2dd652f2653a12e335b483a7fa848e5",
+      "source": "local-shuorenhua",
+      "original_path": "references/structures.md"
+    },
+    {
+      "path": "skills/scientific/citation-management/SKILL.md",
+      "sha256": "dc79fe1e8438dcf598040615d5323360c6a7ed0b868fc3ffc82512c871a1e3ff",
+      "git_blob": "b63b589d4d423969a63e032e62c2b74969147c1c",
+      "source": "scientific",
+      "original_path": "skills/citation-management/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/citation-management/assets/bibtex_template.bib",
+      "sha256": "08e21647fa68cad1aa1658264798c7d24775ba89bfbd2723ea6bfe4b562e2be1",
+      "git_blob": "4cc74a8ed142e441a53f9957f1feef39e59f4cf1",
+      "source": "scientific",
+      "original_path": "skills/citation-management/assets/bibtex_template.bib"
+    },
+    {
+      "path": "skills/scientific/citation-management/assets/citation_checklist.md",
+      "sha256": "ce7317f2983f8b7fd02949aad726ebd6188319c7e57c929fffe689d5ae18ce36",
+      "git_blob": "d321768a3b4520f9981a6ac9ae90c1d8c570b00e",
+      "source": "scientific",
+      "original_path": "skills/citation-management/assets/citation_checklist.md"
+    },
+    {
+      "path": "skills/scientific/citation-management/references/api_contracts.md",
+      "sha256": "3e82a14f77133a215831d2627b65c93199589782f6907fc42af3c75f2ab3c5a8",
+      "git_blob": "99e5b1bcf3d181a22ebcf57f8b5387847dfab352",
+      "source": "scientific",
+      "original_path": "skills/citation-management/references/api_contracts.md"
+    },
+    {
+      "path": "skills/scientific/citation-management/references/best_practices.md",
+      "sha256": "df90d19c8f639590a6a430a889160b478dce61f4a5c0a5a36df5ab1be749b6b1",
+      "git_blob": "bc4ed3b0f1f3a6f751c4376b5caf0929ea53ca07",
+      "source": "scientific",
+      "original_path": "skills/citation-management/references/best_practices.md"
+    },
+    {
+      "path": "skills/scientific/citation-management/references/bibtex_formatting.md",
+      "sha256": "6337a8d2b87de96bf0f72c076feb0fc5d61ed9c342d9c8f19b3633efbfec6fed",
+      "git_blob": "31d05a016583c59a9b55671c6e09d1698848fa79",
+      "source": "scientific",
+      "original_path": "skills/citation-management/references/bibtex_formatting.md"
+    },
+    {
+      "path": "skills/scientific/citation-management/references/citation_validation.md",
+      "sha256": "f235f82e02db282f0abdd23fd8d2973d870d427d355979e869f736259ba95774",
+      "git_blob": "2474645bf7482c70483467507e77bcfe992c0a15",
+      "source": "scientific",
+      "original_path": "skills/citation-management/references/citation_validation.md"
+    },
+    {
+      "path": "skills/scientific/citation-management/references/core_workflow.md",
+      "sha256": "19e8b52c43f5822163c79904236016616dc4515d21a01d29073d968c9251af8d",
+      "git_blob": "0b8dab6057e63d3c84f5fda84c3d83450d8b1850",
+      "source": "scientific",
+      "original_path": "skills/citation-management/references/core_workflow.md"
+    },
+    {
+      "path": "skills/scientific/citation-management/references/example_workflows.md",
+      "sha256": "01c0a15e08e8115e10a07623f63565d119812fd2bb68c669eac413db2f9cd482",
+      "git_blob": "8685e5bd11c05cdd6649d478429173c05c0823a2",
+      "source": "scientific",
+      "original_path": "skills/citation-management/references/example_workflows.md"
+    },
+    {
+      "path": "skills/scientific/citation-management/references/google_scholar_search.md",
+      "sha256": "5b705ec8d6276ef83b819b737ed10bd991815ccb413de27e046b7bfdf4da8399",
+      "git_blob": "15149523b3570d0444e35e3d864731385ea5a398",
+      "source": "scientific",
+      "original_path": "skills/citation-management/references/google_scholar_search.md"
+    },
+    {
+      "path": "skills/scientific/citation-management/references/metadata_extraction.md",
+      "sha256": "68c27886aff0d4efbf3a6f7e0a318dedd706d4cfd0f55dd859466de36ed78d46",
+      "git_blob": "ae972e9511a9cc790cfb5aa495ea822806e51413",
+      "source": "scientific",
+      "original_path": "skills/citation-management/references/metadata_extraction.md"
+    },
+    {
+      "path": "skills/scientific/citation-management/references/pubmed_search.md",
+      "sha256": "fab82cda700a0dfc6dccc9465c9cc60b9df68cb58d0bec9abe7b2d8748a49cd1",
+      "git_blob": "0927bbb262be116ba76e711af67acd3289791a10",
+      "source": "scientific",
+      "original_path": "skills/citation-management/references/pubmed_search.md"
+    },
+    {
+      "path": "skills/scientific/citation-management/references/script_reference.md",
+      "sha256": "bd23683cb3a7edb932fc5a13bb9215969a834a778a8765eea82553bf1b8b3417",
+      "git_blob": "ea8df755381fe63d90ddd5da6600c44d98d7ca0b",
+      "source": "scientific",
+      "original_path": "skills/citation-management/references/script_reference.md"
+    },
+    {
+      "path": "skills/scientific/citation-management/references/search_strategies.md",
+      "sha256": "776c0dd1cbaf0432004ae80273640ff324b570401c569413c674829436385c85",
+      "git_blob": "5e1d501e01daace93a9896a48c206301019d8545",
+      "source": "scientific",
+      "original_path": "skills/citation-management/references/search_strategies.md"
+    },
+    {
+      "path": "skills/scientific/citation-management/scripts/_common.py",
+      "sha256": "87540160163671b972c2fccb4d0a42db3cca2603c664d26d5da3ca5dbc7dfdd2",
+      "git_blob": "645d6beed8601c63a46f6148f1ad4f035a1cdf5f",
+      "source": "scientific",
+      "original_path": "skills/citation-management/scripts/_common.py"
+    },
+    {
+      "path": "skills/scientific/citation-management/scripts/doi_to_bibtex.py",
+      "sha256": "1b7d1ab2e8bf9bcf5a7d49bf45496e0f8b7d8e0d0cda8efd8fce4e527082dc4b",
+      "git_blob": "f6412724860834f68bcc600a342a4a8ab27b9e34",
+      "source": "scientific",
+      "original_path": "skills/citation-management/scripts/doi_to_bibtex.py"
+    },
+    {
+      "path": "skills/scientific/citation-management/scripts/extract_metadata.py",
+      "sha256": "bebc7835b5e659cdeee0087980e881635894330bac5eda4ce01f490fd41df781",
+      "git_blob": "d3c3a7e0ab9ad358c9b6ef8aebf04486475a3bec",
+      "source": "scientific",
+      "original_path": "skills/citation-management/scripts/extract_metadata.py"
+    },
+    {
+      "path": "skills/scientific/citation-management/scripts/format_bibtex.py",
+      "sha256": "cc74fdc4d5819df8db3999e59f96469cebfb353ecf406a49a5a0fc60896707cb",
+      "git_blob": "dd05a9f728e52cdcae035cff975454de1d23d5ff",
+      "source": "scientific",
+      "original_path": "skills/citation-management/scripts/format_bibtex.py"
+    },
+    {
+      "path": "skills/scientific/citation-management/scripts/search_google_scholar.py",
+      "sha256": "05cfd67aea6475029d017f1b4ff68e7ba727e1fa9b52f1e614c80287940b4985",
+      "git_blob": "ddec828873708b3fac52cad160319848e76b461e",
+      "source": "scientific",
+      "original_path": "skills/citation-management/scripts/search_google_scholar.py"
+    },
+    {
+      "path": "skills/scientific/citation-management/scripts/search_openalex.py",
+      "sha256": "538b2f086625fd1e9a2cb2fe8bd46ee852d888f17d2d1e889b8f50592594f693",
+      "git_blob": "e66a6bddeec8309da379f4e71da218ad364be721",
+      "source": "scientific",
+      "original_path": "skills/citation-management/scripts/search_openalex.py"
+    },
+    {
+      "path": "skills/scientific/citation-management/scripts/search_pubmed.py",
+      "sha256": "4543b74bf773747bae47a2bbb18acf2a4a050071119d88d1711db6049d157116",
+      "git_blob": "9d9967a3650ff3ff426cbc259e8cf8eec8bb9c40",
+      "source": "scientific",
+      "original_path": "skills/citation-management/scripts/search_pubmed.py"
+    },
+    {
+      "path": "skills/scientific/citation-management/scripts/validate_citations.py",
+      "sha256": "a08e8e0774287e9aca2bd87c3a66cd3dfc751018eafb6cdee37987e3f416d2b5",
+      "git_blob": "0513c351ba734443a0fbd9ee57e97100592a2503",
+      "source": "scientific",
+      "original_path": "skills/citation-management/scripts/validate_citations.py"
+    },
+    {
+      "path": "skills/scientific/experimental-design/SKILL.md",
+      "sha256": "db2de0f3d29b7729776a91e923c9c83801298f5ad8e88fe44570045fbefcc248",
+      "git_blob": "ee14f9ed795c791ac80e3ea946858d97d09c3e50",
+      "source": "scientific",
+      "original_path": "skills/experimental-design/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/experimental-design/references/design_types.md",
+      "sha256": "1f36f14160bc9895773a2922402869202866410c9130f2b32c5a54e5f5a6e71b",
+      "git_blob": "f4ff1908a6c0d967375abb5447e5c8e62ec7d628",
+      "source": "scientific",
+      "original_path": "skills/experimental-design/references/design_types.md"
+    },
+    {
+      "path": "skills/scientific/experimental-design/references/factorial_and_doe.md",
+      "sha256": "a59fa2279c439c096a66955b4923ad68c00d6046570665e6f6d36e807fa1de63",
+      "git_blob": "9e7558fcbfa301e1507b9779cc57e33749e2252b",
+      "source": "scientific",
+      "original_path": "skills/experimental-design/references/factorial_and_doe.md"
+    },
+    {
+      "path": "skills/scientific/experimental-design/references/randomization_and_blocking.md",
+      "sha256": "fabcfae913397fb8c3018b959b67ddf8fe47322b40cbf4155d898fa11738e9ae",
+      "git_blob": "1b0dd39fee22c4fd0347cd30e6163d8c9d1fa731",
+      "source": "scientific",
+      "original_path": "skills/experimental-design/references/randomization_and_blocking.md"
+    },
+    {
+      "path": "skills/scientific/experimental-design/references/sequential_and_adaptive.md",
+      "sha256": "83085e2cde0942de23670d3aabb30768fb576a6aa99c2e4ac6f7790b00977051",
+      "git_blob": "ee93386737a996b34519932b62fd07a89b01682a",
+      "source": "scientific",
+      "original_path": "skills/experimental-design/references/sequential_and_adaptive.md"
+    },
+    {
+      "path": "skills/scientific/experimental-design/scripts/doe_designs.py",
+      "sha256": "916996b5e6a5dbb9a408aa1e755a95800af70231e46d12c8c5efddb9e3e30683",
+      "git_blob": "4b8033c43cc5c885d7102a896f21dd0ae5ed808e",
+      "source": "scientific",
+      "original_path": "skills/experimental-design/scripts/doe_designs.py"
+    },
+    {
+      "path": "skills/scientific/experimental-design/scripts/randomization.py",
+      "sha256": "c7c2eab469618a4b27548058b924ec3f4aafaf635d3797af920b9058e700bce4",
+      "git_blob": "b4ef4355289ef556fcde40a703eb383597564b78",
+      "source": "scientific",
+      "original_path": "skills/experimental-design/scripts/randomization.py"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/SKILL.md",
+      "sha256": "955c4cefa49106dd03b55cbd62603bab2d2fb678e627dd452ba62040c7128484",
+      "git_blob": "c461f99dea057872298ce6f04e7c090a83d80d01",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/assets/report_template.md",
+      "sha256": "c6cd0644dbefeb64c77e84935509f52a92d45256daf2cd4be84012e99e4d7d44",
+      "git_blob": "cf651d8d360f702230d03c124a2ff0f5b2e2e97c",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/assets/report_template.md"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/references/bioinformatics_genomics_formats.md",
+      "sha256": "b3594673cbe22e29fd5bc2681c1b53d4f8b02b48ff17fc9ffaf5a09d1d885be3",
+      "git_blob": "c82fb3679a4e7db3be07bf11c98666166e9b4605",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/references/bioinformatics_genomics_formats.md"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/references/chemistry_molecular_formats.md",
+      "sha256": "3ff937541ebf0396d4c2304016cebc42d405110300df7379f59c40953fc8ed41",
+      "git_blob": "40d5dff9437c596e79bf53d98ce5135e8d1bec49",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/references/chemistry_molecular_formats.md"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/references/general_scientific_formats.md",
+      "sha256": "42bcf3389bbd78e426dd41139208517f3f78bdc17e068a1eb3a984d2f2487320",
+      "git_blob": "1fcfd35ac18b2caa932ca2009b987ae0b1261550",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/references/general_scientific_formats.md"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/references/microscopy_imaging_formats.md",
+      "sha256": "c96bb7291ded320a106800c1132191683aa3028f2240c5fcf954079f1a26c382",
+      "git_blob": "4159a6bd6aaeddbc5147b9e71ade65359fce13b2",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/references/microscopy_imaging_formats.md"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/references/proteomics_metabolomics_formats.md",
+      "sha256": "66d9493fe14c717f5e8e60500e8fa7bfe1f619084e23b643a767f0952a35efd7",
+      "git_blob": "f04246379bca90d2a8bf0e27633da55dfd276596",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/references/proteomics_metabolomics_formats.md"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/references/spectroscopy_analytical_formats.md",
+      "sha256": "102a68c212ef5447815c889cf06668f3cb5bd8644f018354d6e98d1a15101a0f",
+      "git_blob": "429ddc84592a6deee21c13b69d6ae16eefa972d3",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/references/spectroscopy_analytical_formats.md"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/scripts/__init__.py",
+      "sha256": "87539288ce5d4caf24fc9fca14e5d70c41730c9d4285106ac4db0c4b5cefd60c",
+      "git_blob": "7fb9dd8fa120dd2d00eb2be0c5a4c1c4349c908a",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/scripts/__init__.py"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/scripts/_capabilities.py",
+      "sha256": "93fd42bcc6940db0a6cad364dab42a52f0867e782f7e93c9b27c4185249edc06",
+      "git_blob": "9aa1327f23a58324baabb777c98a01b577787fa1",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/scripts/_capabilities.py"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/scripts/_common.py",
+      "sha256": "f363af255cc78ea63864e0da9f679f57a9e71efd36b6813332f3d2c419b30d51",
+      "git_blob": "d098fc4e0acf3a0f67c8a4f6596ba69e29388b1b",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/scripts/_common.py"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/scripts/_structured.py",
+      "sha256": "8cb23c8552339acc926f4dc84e1ec032c79152515098e1fd97f2326b84b4ead9",
+      "git_blob": "714ec59a5d187359c0a329c3d81b5b3196af9ee9",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/scripts/_structured.py"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/scripts/_tabular.py",
+      "sha256": "5d1db825890dd035c30e51ac1c11aee56e1e1dca6ffd238ee87ae7d51d8df2f0",
+      "git_blob": "5311d1a9aef4995210442792e6a75221e8ad60f1",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/scripts/_tabular.py"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/scripts/capability_manifest.py",
+      "sha256": "1e52e1db668ebce919751a75b53ad959c36749e4b1695f59d8ac2d6c8eda4abf",
+      "git_blob": "a1ee36326ea6889b38428714283ce2f4952db461",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/scripts/capability_manifest.py"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/scripts/distribution_sensitivity.py",
+      "sha256": "ca6e9f3dd59cfb382b1ff0874e709933c136ec942085a0437d4000bbf7f1f3c8",
+      "git_blob": "f8db91f4b7391152ae2b808387d67543bf52bb38",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/scripts/distribution_sensitivity.py"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/scripts/eda_analyzer.py",
+      "sha256": "6532b28ad3f28dd9f58acecb54361c8271d2755584a54ecb0be34da74d1e5d20",
+      "git_blob": "40781abbc7879354c3430fc6f35ebad2331f195e",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/scripts/eda_analyzer.py"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/scripts/image_inspector.py",
+      "sha256": "79c21b35d01376929ff0edf26a3bb25923b9e75458c586e0f5721cec356fe639",
+      "git_blob": "a051fd39b64f3d511e3b764eda78b9f72d776db4",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/scripts/image_inspector.py"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/scripts/missingness_leakage_audit.py",
+      "sha256": "28458714e80ee31db636c0265ba21e1623ba27816d31e236fdc9b873a5b78ffc",
+      "git_blob": "af3f1e98588547674dbfc6bc56644fe749b747c8",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/scripts/missingness_leakage_audit.py"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/scripts/report_scaffold.py",
+      "sha256": "4d745592384bfceb0ec7384eecfc5e8ba49ebfa4ec55be75a99ce7c7e102f60b",
+      "git_blob": "a816e5f422078b7fddbe6bd4c465422c9a5ea651",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/scripts/report_scaffold.py"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/scripts/sequence_inspector.py",
+      "sha256": "11ca2fa3a0d660192631b9b562f362b0fd120c9e54639bfb049c600c6920be28",
+      "git_blob": "66e985e15ef369ba26cbdd65cc2a6ec4460d7a0c",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/scripts/sequence_inspector.py"
+    },
+    {
+      "path": "skills/scientific/exploratory-data-analysis/scripts/tabular_profile.py",
+      "sha256": "78cd139292c18e31d17de882762948db7b51fdc3278546f994270a287d0149db",
+      "git_blob": "874ef86b871eb72b8f95a87cfc4cad29f72be148",
+      "source": "scientific",
+      "original_path": "skills/exploratory-data-analysis/scripts/tabular_profile.py"
+    },
+    {
+      "path": "skills/scientific/geopandas/SKILL.md",
+      "sha256": "c03a46f911535326802af476208a1e04de13ea385f4d5309b022ad931826b222",
+      "git_blob": "c8f1aa3a3912306b8df89805c6d63c697f27f827",
+      "source": "scientific",
+      "original_path": "skills/geopandas/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/geopandas/references/crs-management.md",
+      "sha256": "39c0f83941fa8d781e7a5f2d78f6525ef7f154d5a41659fd64e312a9ca05852b",
+      "git_blob": "9447d61ae267bc6c555a4bc775898f4eb600b491",
+      "source": "scientific",
+      "original_path": "skills/geopandas/references/crs-management.md"
+    },
+    {
+      "path": "skills/scientific/geopandas/references/data-io.md",
+      "sha256": "62a6c42142aa28ebc75b948a4ca1425ac475dcc135c71b4a20705c9b75dde409",
+      "git_blob": "09379cbc471bc5686a90f143df2d736f0df050a2",
+      "source": "scientific",
+      "original_path": "skills/geopandas/references/data-io.md"
+    },
+    {
+      "path": "skills/scientific/geopandas/references/data-structures.md",
+      "sha256": "6468ee20c71fbdfac409c4cf33f61c6e07cc0ff31e0d92e2eb193c39610637ec",
+      "git_blob": "0be7a41e3fa0df1048a622f0e1b9e8000975c9d6",
+      "source": "scientific",
+      "original_path": "skills/geopandas/references/data-structures.md"
+    },
+    {
+      "path": "skills/scientific/geopandas/references/geometric-operations.md",
+      "sha256": "a335fa87508b20a110c4e0905459a18abdd9267b19bec6daf327864ca071d732",
+      "git_blob": "6f6716fc9cee46291c5791c5d53fc2a36a1cc5e1",
+      "source": "scientific",
+      "original_path": "skills/geopandas/references/geometric-operations.md"
+    },
+    {
+      "path": "skills/scientific/geopandas/references/spatial-analysis.md",
+      "sha256": "9f29ca1cd7c818baf887684bda5b1c6433a8feb0a8afff0cd6c911821cb15765",
+      "git_blob": "57a20f5e648c1e47c3025b1ad44e82fcb8d07fcf",
+      "source": "scientific",
+      "original_path": "skills/geopandas/references/spatial-analysis.md"
+    },
+    {
+      "path": "skills/scientific/geopandas/references/visualization.md",
+      "sha256": "a6d20e0370e71fd6994c4381743ecbf5fd19edd0087e140cdddc6096fb9b209e",
+      "git_blob": "d1361c44512758c30d16a72c2efcf78299b6202a",
+      "source": "scientific",
+      "original_path": "skills/geopandas/references/visualization.md"
+    },
+    {
+      "path": "skills/scientific/geopandas/scripts/_common.py",
+      "sha256": "6cf6999f0dff04f65d9ba5387c43262ba9210f6a32769a786dfe346a9e76bdcd",
+      "git_blob": "0ce7f5fdf5435dd73feadd39ad0719614d15f5d0",
+      "source": "scientific",
+      "original_path": "skills/geopandas/scripts/_common.py"
+    },
+    {
+      "path": "skills/scientific/geopandas/scripts/crs_reprojection_plan.py",
+      "sha256": "bc31f67674903f87625b9c88e699097bdeab5fdd919111fc31bae516d0328589",
+      "git_blob": "fe64c7dbb9c74d82191c7d2c91918ec841838a2a",
+      "source": "scientific",
+      "original_path": "skills/geopandas/scripts/crs_reprojection_plan.py"
+    },
+    {
+      "path": "skills/scientific/geopandas/scripts/export_plan.py",
+      "sha256": "f2f9de1616c846be48e30812abf3d3c02f29302ee007f162f1cc4dd913e9bc22",
+      "git_blob": "b2cbbb973b6ca0247b8af01cd2da191dfc9d73ab",
+      "source": "scientific",
+      "original_path": "skills/geopandas/scripts/export_plan.py"
+    },
+    {
+      "path": "skills/scientific/geopandas/scripts/geometry_validity_report.py",
+      "sha256": "d1727489a97f8b5941fecb9e7612da727416f4bc3c91a6bc5a8b86052e62f798",
+      "git_blob": "fecb277977d6c748633db7db3826463d258f1fca",
+      "source": "scientific",
+      "original_path": "skills/geopandas/scripts/geometry_validity_report.py"
+    },
+    {
+      "path": "skills/scientific/geopandas/scripts/sensitive_coordinates_checklist.py",
+      "sha256": "b53830e89bae6c359d237895d8836df29f11b0220facb97eda444d0d98b89079",
+      "git_blob": "03bf3847a33edf7ef8438e8b666d1e4511b05171",
+      "source": "scientific",
+      "original_path": "skills/geopandas/scripts/sensitive_coordinates_checklist.py"
+    },
+    {
+      "path": "skills/scientific/geopandas/scripts/spatial_join_audit.py",
+      "sha256": "a3828a96b5d4861e2fcea642687e4e7408b6e58631d3198c499b8f8272374661",
+      "git_blob": "6d337440443ef7b84f2a649bc795af254fd1d8b3",
+      "source": "scientific",
+      "original_path": "skills/geopandas/scripts/spatial_join_audit.py"
+    },
+    {
+      "path": "skills/scientific/geopandas/scripts/vector_inventory.py",
+      "sha256": "5b69d0c0f1e99cb9c7c663e4286f703c797b0d150711e1e4c293f6082767483f",
+      "git_blob": "f811992c2d649154fb807a9b364d54249d76c22f",
+      "source": "scientific",
+      "original_path": "skills/geopandas/scripts/vector_inventory.py"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/SKILL.md",
+      "sha256": "5bccec0437d96d61821ec2095e7e32b61e8634cd8c02f11f42da953121e92719",
+      "git_blob": "cac00e1e0980402f14722af084e9305fdf965a57",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/assets/evidence_ledger_template.csv",
+      "sha256": "1ec5cc4ada96e05041c67865bcdfd3bb0a4f7cc92f24ca1ce7a826028a41d3de",
+      "git_blob": "e91799a4e12a8941ddf452a6fba869eb1a05cd41",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/assets/evidence_ledger_template.csv"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/assets/falsification_controls_template.json",
+      "sha256": "beea4e2be3b5abdad1014934a7c2fe1f9f00f07b3270119cfeb8134a94603e26",
+      "git_blob": "258c493dc8c25378bab7a93d64642c39b5aedd0f",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/assets/falsification_controls_template.json"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/assets/hypothesis_record_template.json",
+      "sha256": "73f080a6696c415f228b38100bb7b0f6bc89ad2c7997bf50d62b585b0bc8fe0c",
+      "git_blob": "78ab50f224116cf2bec46aa8f35bff77056a9c6f",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/assets/hypothesis_record_template.json"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/assets/operationalization_template.json",
+      "sha256": "36ecdbd91c022554e60db646b548f5694d8409277a5b15fdf309d86f8c1e3070",
+      "git_blob": "6343b5507c3f1b1c87855202b14c52d8281ddbab",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/assets/operationalization_template.json"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/assets/prediction_rival_matrix_template.csv",
+      "sha256": "ccf6cb53c048a9f4d60788a8ec73c5d683ec549dab7df95b30282f6c0963653a",
+      "git_blob": "d9d0b2307d11604a876d52272d41577a8908655b",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/assets/prediction_rival_matrix_template.csv"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/assets/preregistration_scaffold_template.md",
+      "sha256": "fa577c7413435054ed927a9a925abc2f3a99373e55431eb6407425670276d87b",
+      "git_blob": "4a41dbe3a44f4abf3bc1914eb3e0be87d3d95274",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/assets/preregistration_scaffold_template.md"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/assets/search_boundary_template.json",
+      "sha256": "b885d4e252c0df7010d8fca3dab7e3fef49e9f386b7a1b15240531ce374bf6ec",
+      "git_blob": "0e6194a27e07b111461c8c0b30248803be860b56",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/assets/search_boundary_template.json"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/assets/source_ledger.csv",
+      "sha256": "9543f313b9cffec9bd2cf39376edca86d39c10635b447fa7689147931d8c4813",
+      "git_blob": "423448ea95e6ba3e7a7b240af52765608f3cd476",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/assets/source_ledger.csv"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/references/causal_inference_and_claims.md",
+      "sha256": "0162cd131dd12c6235a3b78c033c685abd80e98d5f40f9fb297b4d8104f85122",
+      "git_blob": "c56fef6dadc9096d7f4fdcdb3e194a177edc1a34",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/references/causal_inference_and_claims.md"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/references/concepts_and_workflow.md",
+      "sha256": "a86a8f464fb555212e79bf13e307f3c129e9c853069856eb3c93c3c8a60bb7fc",
+      "git_blob": "af467819cd718758d9fc1f7026dc621c4f175844",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/references/concepts_and_workflow.md"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/references/ethics_safety_and_ai.md",
+      "sha256": "81d5691cd46d646ead2db50635bdcc07755e5f738b040c2ad707ac3b0eda034d",
+      "git_blob": "59820c17d38f414a28f6e48a416707a6ecb4c5e1",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/references/ethics_safety_and_ai.md"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/references/experimental_design_patterns.md",
+      "sha256": "83c0c75c7b1edadc92e4ae23607624277c19955fc6a71ee0313b6efc51e4e939",
+      "git_blob": "0367eca3f1b5cc02d96f1f046369e4879cd3fffe",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/references/experimental_design_patterns.md"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/references/hypothesis_quality_criteria.md",
+      "sha256": "12698b549f77a6ee64807b959093f39628fe3d47aa9a00a9b235681bf0b09269",
+      "git_blob": "528014c80d4061886f25e8ce154720278cf35a05",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/references/hypothesis_quality_criteria.md"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/references/literature_search_strategies.md",
+      "sha256": "2a34fa0645f854093aea2d867059bae563c795f1935ba4b9c6d494bdc389fdcb",
+      "git_blob": "c3853bb66444e177123908981de418a4fca57b2a",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/references/literature_search_strategies.md"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/references/preregistration_and_open_science.md",
+      "sha256": "33788e3cd4eeb62e80e9fb952e3bfb532320d373e7b00ed7c0a75b4200ccdbf4",
+      "git_blob": "4875ac1562c14c9b5b710da9aa4ea358eb31e5bd",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/references/preregistration_and_open_science.md"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/references/security_validation.md",
+      "sha256": "71acbc8d040588f1ab879cafeb0e7d491cbed99359bde011c645d289446ba38a",
+      "git_blob": "0dd50874c382fb4f1de5851af1582a31eea3a072",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/references/security_validation.md"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/references/source_ledger.md",
+      "sha256": "b0281b810134599210f905f967267f0b44638676f673fca7528275f8e5042e55",
+      "git_blob": "281f8e8c9ac92aaa83275ac9e2b8f36a912a860f",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/references/source_ledger.md"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/references/tool_reference.md",
+      "sha256": "db2c2f8fefc4093c0e235a309de3ee5767c672519d8c8b681e65f7ac6a9ff5d7",
+      "git_blob": "518ff707b96640d8aaa5303735a9ef8eb832c76e",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/references/tool_reference.md"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/scripts/_common.py",
+      "sha256": "7a41a5f9b97092ee188d45959f38f92a4215d4f298dd04fd0f2817e9f607e74e",
+      "git_blob": "abf004f9e85c100651151a4e22fd4675d8b00e38",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/scripts/_common.py"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/scripts/audit_evidence_ledger.py",
+      "sha256": "18fc0a947fec34ea573eb824f540ce6ccb351aed5e08fc80ae476c2150aef2bb",
+      "git_blob": "5f673348aa88f2edf5fa1104a0e41cb5e9fbbe18",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/scripts/audit_evidence_ledger.py"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/scripts/check_falsification_controls.py",
+      "sha256": "e56f67b92d15c93cbe9eb1b9fb89253239b6ac81328fb56fc96d9e2c3ec3ba32",
+      "git_blob": "7b3bd8d50eace01da68ce51e01e3b137533b04b2",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/scripts/check_falsification_controls.py"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/scripts/check_operationalization.py",
+      "sha256": "efc093f4b58b23e095238e60badef04d34dfb012b7958e1326a1f7d58ed5edd6",
+      "git_blob": "1ece30af5bed0caac2d3b1d9d32f8ba0d25b100f",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/scripts/check_operationalization.py"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/scripts/generate_preregistration_scaffold.py",
+      "sha256": "12df2ad3bcd47ef172b3284e9c8c543ef01ba415d3ab21ffe3ead079cdc454da",
+      "git_blob": "18bb2f1172fb16c06970865a8ddf3beafa4dc1f8",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/scripts/generate_preregistration_scaffold.py"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/scripts/lint_causal_claims.py",
+      "sha256": "561186e71f7c0b573f7ba45ef0009460c1398048929ed55fad53a65cda56dafe",
+      "git_blob": "4c0bfc3d4a93e145bd23e282f966d802bfe3a40e",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/scripts/lint_causal_claims.py"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/scripts/validate_hypothesis_schema.py",
+      "sha256": "63bc1b7752d20042c2845ecb2457448ec8e2d9bc8fe1337003b222f8f4620608",
+      "git_blob": "036c39da7c145eb1672634052d1b69268822881a",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/scripts/validate_hypothesis_schema.py"
+    },
+    {
+      "path": "skills/scientific/hypothesis-generation/scripts/validate_prediction_matrix.py",
+      "sha256": "3888802496f4e6ece5955b4fe28d6b2e6d810c5107ce6ca45ebbd70acceed317",
+      "git_blob": "7b0dd7aa6ec737a5d637d6bab7b33e880546edd2",
+      "source": "scientific",
+      "original_path": "skills/hypothesis-generation/scripts/validate_prediction_matrix.py"
+    },
+    {
+      "path": "skills/scientific/literature-review/SKILL.md",
+      "sha256": "16a9e85bcdcb9bb859e1646bf836e51b22900445ba2e367d8d75be05b5a5cba8",
+      "git_blob": "5178dce6419cee412155e7b9dd523d5b2ef703f5",
+      "source": "scientific",
+      "original_path": "skills/literature-review/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/literature-review/assets/review_template.md",
+      "sha256": "08671516976d01a7004f8ae7c944a50c253877504720c15d5fa24eed90889819",
+      "git_blob": "d4188470de723bc75d617b8aaf2fb47a0b65dce4",
+      "source": "scientific",
+      "original_path": "skills/literature-review/assets/review_template.md"
+    },
+    {
+      "path": "skills/scientific/literature-review/references/citation_styles.md",
+      "sha256": "2a50e43b18c2fff781e04406deb66186ba8f91ed28af32004aba63c63dcc1789",
+      "git_blob": "a12c1f8a6dc1a93abfe3c7d74b198062176ce3cf",
+      "source": "scientific",
+      "original_path": "skills/literature-review/references/citation_styles.md"
+    },
+    {
+      "path": "skills/scientific/literature-review/references/core_workflow.md",
+      "sha256": "4d63f1087c98efeec7c7bf622bed6e0456a9c7c3defe584995917f2de6f2c601",
+      "git_blob": "6a0bab11cd67d05dd683576f512b2045d85c826b",
+      "source": "scientific",
+      "original_path": "skills/literature-review/references/core_workflow.md"
+    },
+    {
+      "path": "skills/scientific/literature-review/references/database_strategies.md",
+      "sha256": "24b56cd88128a9016520ed6b5e2abb79e19dc9b86cbf064927e9056aa1504f48",
+      "git_blob": "ed342f27145805ad585ba260c75d60678b60ac20",
+      "source": "scientific",
+      "original_path": "skills/literature-review/references/database_strategies.md"
+    },
+    {
+      "path": "skills/scientific/literature-review/references/example_workflow.md",
+      "sha256": "86336c42f78ff282430a6cdd2282a99562cc9d5e46b62e70a33bd839f9ab726a",
+      "git_blob": "521308758c8847254edb1d62ad242e982f00dbe5",
+      "source": "scientific",
+      "original_path": "skills/literature-review/references/example_workflow.md"
+    },
+    {
+      "path": "skills/scientific/literature-review/references/search_and_citation.md",
+      "sha256": "f33d671351989ee86066b9a21bdbf630a1f60001ada92fda4c942006d37b74fe",
+      "git_blob": "ed27ee9d24c9cef3381cc414834dda7d69a4a019",
+      "source": "scientific",
+      "original_path": "skills/literature-review/references/search_and_citation.md"
+    },
+    {
+      "path": "skills/scientific/literature-review/scripts/generate_pdf.py",
+      "sha256": "0ba1b16b196b64d4966e5f055a289f0c17e3579a84254abe47ff63be95b4f136",
+      "git_blob": "dea8d556e808c006c911131ee761b2bd1ae8ecc0",
+      "source": "scientific",
+      "original_path": "skills/literature-review/scripts/generate_pdf.py"
+    },
+    {
+      "path": "skills/scientific/literature-review/scripts/generate_schematic.py",
+      "sha256": "0c81ce099d5ab9aa3d3c486aa9bd3e81ee1117e18a54db14bb0a68de61eaa4bc",
+      "git_blob": "10aacec40261d1dfb4c51c406e1d12590ab865bb",
+      "source": "scientific",
+      "original_path": "skills/literature-review/scripts/generate_schematic.py"
+    },
+    {
+      "path": "skills/scientific/literature-review/scripts/generate_schematic_ai.py",
+      "sha256": "7316f2df92f442b8c60a5dd2bd8b504e17449d4be89352e5af24be2239700046",
+      "git_blob": "a7f586678624e23fb70b271188b70fa539d8fc99",
+      "source": "scientific",
+      "original_path": "skills/literature-review/scripts/generate_schematic_ai.py"
+    },
+    {
+      "path": "skills/scientific/literature-review/scripts/search_databases.py",
+      "sha256": "76f47fd18ca28df4985ffc6d30d5ad659e67c8058bb3de8f385c2443752f4eaf",
+      "git_blob": "d14e3202055844ea47a4d19b8b5ceeb4321dceab",
+      "source": "scientific",
+      "original_path": "skills/literature-review/scripts/search_databases.py"
+    },
+    {
+      "path": "skills/scientific/literature-review/scripts/verify_citations.py",
+      "sha256": "4c8e8377718ddd47e9cd7cef706935b04910af5d13bfd920970dcf41d4ef3706",
+      "git_blob": "39fb278f7896e275784f7ea23ba395b1929863e5",
+      "source": "scientific",
+      "original_path": "skills/literature-review/scripts/verify_citations.py"
+    },
+    {
+      "path": "skills/scientific/markitdown/SKILL.md",
+      "sha256": "8c165c18ceaddc9367dd74f65fd60e42c1c3de9d180828ae1ff09a001af42339",
+      "git_blob": "e59db02cb8ba0809b2d72f6a423898d38e9e48d1",
+      "source": "scientific",
+      "original_path": "skills/markitdown/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/markitdown/references/api_reference.md",
+      "sha256": "79936dc3cc52c3954a1326e995edd43d97d1b03d3bb4d867ca861fe1a31a3f4f",
+      "git_blob": "cb805327a63e005faeadb7d6adeea4d7c2714870",
+      "source": "scientific",
+      "original_path": "skills/markitdown/references/api_reference.md"
+    },
+    {
+      "path": "skills/scientific/markitdown/references/cloud_and_ocr.md",
+      "sha256": "b6699e835f96e3a6e97d12a1a66871a68c38cbcadf9bf0e28f694d4edfadc319",
+      "git_blob": "ac0e4898a8f407e44f36582d086e9cf9990a8fd1",
+      "source": "scientific",
+      "original_path": "skills/markitdown/references/cloud_and_ocr.md"
+    },
+    {
+      "path": "skills/scientific/markitdown/references/file_formats.md",
+      "sha256": "58cc49fa63cff5ea8fd73fc7915a43d2ab822c3b338976758a933919cf0acf7e",
+      "git_blob": "421f5a3d810b87b6db11aec3c432d0c7038e3065",
+      "source": "scientific",
+      "original_path": "skills/markitdown/references/file_formats.md"
+    },
+    {
+      "path": "skills/scientific/markitdown/references/mcp_and_plugins.md",
+      "sha256": "98a97fd541b1abe8edb694d8c6af73797664251d9a89c731a54ef7d216ca8e39",
+      "git_blob": "6a66db4e025cfc8c26dc632fd26efdfb6518fa40",
+      "source": "scientific",
+      "original_path": "skills/markitdown/references/mcp_and_plugins.md"
+    },
+    {
+      "path": "skills/scientific/markitdown/references/migration.md",
+      "sha256": "b2966652252d265165809f37d14db136f03ae8469dd604760a08d02f85d11de8",
+      "git_blob": "538061e99d77d23a6b737c2eda0b94c55093ec64",
+      "source": "scientific",
+      "original_path": "skills/markitdown/references/migration.md"
+    },
+    {
+      "path": "skills/scientific/markitdown/references/security.md",
+      "sha256": "42d01ddb6fdf601647b605b485353c8080c2d22fc45429ceb6cc302636a9fd0b",
+      "git_blob": "b1de606957527e871ba23ac30354af911655d480",
+      "source": "scientific",
+      "original_path": "skills/markitdown/references/security.md"
+    },
+    {
+      "path": "skills/scientific/markitdown/references/workflows.md",
+      "sha256": "06f81ea6888626acd667af314f7faa2ee45fd29c7d371049bd3ca9a876e934b6",
+      "git_blob": "7244fdf7e01f6622f95a051fdbcbd86979ae049c",
+      "source": "scientific",
+      "original_path": "skills/markitdown/references/workflows.md"
+    },
+    {
+      "path": "skills/scientific/markitdown/scripts/batch_convert.py",
+      "sha256": "13e64df33ae0c66ebf1ca71e1650de98a4bc4491d429be9067991f1fb7aa9f4f",
+      "git_blob": "548777ffe903ca9cd721888ea18341f604d1c7eb",
+      "source": "scientific",
+      "original_path": "skills/markitdown/scripts/batch_convert.py"
+    },
+    {
+      "path": "skills/scientific/markitdown/scripts/convert_literature.py",
+      "sha256": "6c28a9b005a252bcfbab4e1a637129f7be30f9f154bb7bb5adb67cf5361b0aed",
+      "git_blob": "240304fe2382674ac61aecf8f9d370ec702bbb21",
+      "source": "scientific",
+      "original_path": "skills/markitdown/scripts/convert_literature.py"
+    },
+    {
+      "path": "skills/scientific/markitdown/scripts/inspect_installation.py",
+      "sha256": "4b5443c518a7d4f73bc23f0394fe3232581bcfd467f230b6c866212e20e199ce",
+      "git_blob": "5c0b373c3b4026f97cbe390185219ed0f0f57c62",
+      "source": "scientific",
+      "original_path": "skills/markitdown/scripts/inspect_installation.py"
+    },
+    {
+      "path": "skills/scientific/matlab/SKILL.md",
+      "sha256": "91afa6ec0f0b3797f51da62b79d44d00a32fcdf3690b9505e5987982a8e6d0e2",
+      "git_blob": "7d521444a2b94ff43e3fc32fcb78e023915c658e",
+      "source": "scientific",
+      "original_path": "skills/matlab/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/matlab/assets/project_manifest_template.json",
+      "sha256": "3de6b01b3d463f5d170f19e3fd87d56477bbf65a64f98a7d237f40397026c225",
+      "git_blob": "dd79f3d2b6428516d68024788eaed73d02d35d54",
+      "source": "scientific",
+      "original_path": "skills/matlab/assets/project_manifest_template.json"
+    },
+    {
+      "path": "skills/scientific/matlab/assets/python_compatibility_r2026a.json",
+      "sha256": "38ece6da5c000727cbe04b8a7412a99c140699e72393dc2f93d7394b1c6c03ed",
+      "git_blob": "c0578352521e33e945a4d031cbb50270413a56a0",
+      "source": "scientific",
+      "original_path": "skills/matlab/assets/python_compatibility_r2026a.json"
+    },
+    {
+      "path": "skills/scientific/matlab/assets/reproducibility_manifest_template.json",
+      "sha256": "7f0ad44a30e7d502d92642fa1617e73fc8fb0e252a4de94dd529453f5eac287e",
+      "git_blob": "7f927cec03b4dfe9ec5f173ff4a997ff7a01e1ab",
+      "source": "scientific",
+      "original_path": "skills/matlab/assets/reproducibility_manifest_template.json"
+    },
+    {
+      "path": "skills/scientific/matlab/references/data-import-export.md",
+      "sha256": "bd1dc1deb4b717bd6dc079653faf63a84c49d4239adff36ddc2910ef7b4d5f88",
+      "git_blob": "02f1454c3119aff09a751df67f5311c2805043a1",
+      "source": "scientific",
+      "original_path": "skills/matlab/references/data-import-export.md"
+    },
+    {
+      "path": "skills/scientific/matlab/references/executing-scripts.md",
+      "sha256": "5172a95879d65c04631e6f4eb0a619c70c01ddfb76639e3b72311f08aa953019",
+      "git_blob": "eab28011ea318ad2b052d3303eb0ddf05a0967c2",
+      "source": "scientific",
+      "original_path": "skills/matlab/references/executing-scripts.md"
+    },
+    {
+      "path": "skills/scientific/matlab/references/graphics-visualization.md",
+      "sha256": "0ea6b945ee31fcdc09168430c9aae28c00ee63b79a12800a70a7aabfd3799c33",
+      "git_blob": "4a93bc2f1e70507ef0b5fa0533b81b9cf536ca97",
+      "source": "scientific",
+      "original_path": "skills/matlab/references/graphics-visualization.md"
+    },
+    {
+      "path": "skills/scientific/matlab/references/mathematics.md",
+      "sha256": "04bb40d7dd604fe4fb24dea9686fc93bea658ab36abb24bfaca1c5a599b7b5d1",
+      "git_blob": "7309743fe6aab94e51f62b8afc6c9066114e877c",
+      "source": "scientific",
+      "original_path": "skills/matlab/references/mathematics.md"
+    },
+    {
+      "path": "skills/scientific/matlab/references/matrices-arrays.md",
+      "sha256": "54a6b56ea63093c01793c0b21c95e9d75316aca1bd476cd90d4b6573f1d5d3c8",
+      "git_blob": "28a45980c0b6bce26d98536dc1631e7101d279a6",
+      "source": "scientific",
+      "original_path": "skills/matlab/references/matrices-arrays.md"
+    },
+    {
+      "path": "skills/scientific/matlab/references/octave-compatibility.md",
+      "sha256": "d18734d6e33065e7e18805ce95ecca40844a5723b6e618aa65fc973bad587bef",
+      "git_blob": "3a0dbb7be318f44b6cc866045220addf1e11b12c",
+      "source": "scientific",
+      "original_path": "skills/matlab/references/octave-compatibility.md"
+    },
+    {
+      "path": "skills/scientific/matlab/references/programming.md",
+      "sha256": "51b4df60afee7fd581d3e1b710ab577cc0ae5750ad244b4d09f1db632a0f85b8",
+      "git_blob": "faa4c6c00bc39fe4c7aef13412e4665542a58168",
+      "source": "scientific",
+      "original_path": "skills/matlab/references/programming.md"
+    },
+    {
+      "path": "skills/scientific/matlab/references/python-integration.md",
+      "sha256": "558fe145f4a38b4fdfe775b007def8643517aba8bb013ae73f9d972122ba5d5b",
+      "git_blob": "1cf70bac7076bcc4e9c7d3a07f9778e8089c354a",
+      "source": "scientific",
+      "original_path": "skills/matlab/references/python-integration.md"
+    },
+    {
+      "path": "skills/scientific/matlab/scripts/_common.py",
+      "sha256": "efeb57fc631f5fa4bb8235821769858589999c7483fffa14408d1c0a7207ac5c",
+      "git_blob": "ecc3456b28c0f6b3e550e4ee89d5a6b496815f67",
+      "source": "scientific",
+      "original_path": "skills/matlab/scripts/_common.py"
+    },
+    {
+      "path": "skills/scientific/matlab/scripts/generate_function_scaffold.py",
+      "sha256": "cbbe38eff9e4e6ce2695db478d6de45df3736b04c6ba74618434cf853539947f",
+      "git_blob": "42fc9ad29f86137e9f21cf6bd5134a14cdc8ecf5",
+      "source": "scientific",
+      "original_path": "skills/matlab/scripts/generate_function_scaffold.py"
+    },
+    {
+      "path": "skills/scientific/matlab/scripts/inventory_mat_file.py",
+      "sha256": "7eef24b9dff17c2072e41c513f5e3c330246f24ea9d069e430a3cd70f4feefa0",
+      "git_blob": "120be49620e0107e0af7960ef7bc1eb411b27b24",
+      "source": "scientific",
+      "original_path": "skills/matlab/scripts/inventory_mat_file.py"
+    },
+    {
+      "path": "skills/scientific/matlab/scripts/plan_batch_command.py",
+      "sha256": "2c7ca14933f223f08620d76ad5fa3df834d4c986c267dc444d8dca2fbdf1b739",
+      "git_blob": "368aa0b955504141afedb16c8675763c1fd2e935",
+      "source": "scientific",
+      "original_path": "skills/matlab/scripts/plan_batch_command.py"
+    },
+    {
+      "path": "skills/scientific/matlab/scripts/plan_python_compatibility.py",
+      "sha256": "8da20d413fceae86f8f90db1b0925858aead825ce3aafc35bb2baeb7cece1da6",
+      "git_blob": "248cd1b74faef6b3578b34cf81fb1e7a3c25506b",
+      "source": "scientific",
+      "original_path": "skills/matlab/scripts/plan_python_compatibility.py"
+    },
+    {
+      "path": "skills/scientific/matlab/scripts/reproducibility_report.py",
+      "sha256": "2784ffe6acee2a90f554cba73bb1578b2e8408935a34749353e5bd2ceac3bde8",
+      "git_blob": "3ac083f7e893d85558df840851a10b1bb72c3242",
+      "source": "scientific",
+      "original_path": "skills/matlab/scripts/reproducibility_report.py"
+    },
+    {
+      "path": "skills/scientific/matlab/scripts/scan_m_code.py",
+      "sha256": "88b02dbf934db710d22a787b1fb45a0c0009dc6874dd379f5100fa0672f7b92b",
+      "git_blob": "b0d31457e66a5cb6fb4e059d58f2525e8a7c215b",
+      "source": "scientific",
+      "original_path": "skills/matlab/scripts/scan_m_code.py"
+    },
+    {
+      "path": "skills/scientific/matlab/scripts/validate_project_manifest.py",
+      "sha256": "21cdead6d2c246e345f7fc702a202600787557f0f8da37ebd072998d6cd122f3",
+      "git_blob": "0f4523d69502b2e54c0a60fe3133b94ac67ecd20",
+      "source": "scientific",
+      "original_path": "skills/matlab/scripts/validate_project_manifest.py"
+    },
+    {
+      "path": "skills/scientific/matplotlib/SKILL.md",
+      "sha256": "60b80aaa802e1a88db30729611789bf5ee92b3f2a7bb695502bac10dd255ee86",
+      "git_blob": "d85bd0d9aab3f9be3240a0530100481cbaa194d6",
+      "source": "scientific",
+      "original_path": "skills/matplotlib/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/matplotlib/references/api_reference.md",
+      "sha256": "151dba633c9d92e5e3c446a927971f50893c1fee382e50d3780d01d0a33bdfdf",
+      "git_blob": "e477981f5a63c27a3d51749411c836a761bf653a",
+      "source": "scientific",
+      "original_path": "skills/matplotlib/references/api_reference.md"
+    },
+    {
+      "path": "skills/scientific/matplotlib/references/common_issues.md",
+      "sha256": "f614b7716637d18623a035653ac37fc608ff5be4d08250f7fbf66ae496c59df2",
+      "git_blob": "bd96ead592a841f7e5ab48ddfda33a492cbc0dca",
+      "source": "scientific",
+      "original_path": "skills/matplotlib/references/common_issues.md"
+    },
+    {
+      "path": "skills/scientific/matplotlib/references/plot_types.md",
+      "sha256": "149479715344beb5f9f0e5b4bf19f694e0db1ef1ea1282aa633185ab38c5d1bc",
+      "git_blob": "da8f5c6ed25688f5f1ab3526e211fc3087b2d817",
+      "source": "scientific",
+      "original_path": "skills/matplotlib/references/plot_types.md"
+    },
+    {
+      "path": "skills/scientific/matplotlib/references/styling_guide.md",
+      "sha256": "a2b84789e227bcbf5dcc99b142e4a9e6a45e5c6cff2252e96f53d0f9627ff6fc",
+      "git_blob": "a95b6ac91bbc5426eb4c9ad22b43ca651e6d89da",
+      "source": "scientific",
+      "original_path": "skills/matplotlib/references/styling_guide.md"
+    },
+    {
+      "path": "skills/scientific/matplotlib/scripts/plot_template.py",
+      "sha256": "88fe993c113b581cf7da41c6330a6528ba768afb3fdc2be8fa4e1681d7c1b943",
+      "git_blob": "a28317990fd8716af2f6aea5cfb8329e50da8c66",
+      "source": "scientific",
+      "original_path": "skills/matplotlib/scripts/plot_template.py"
+    },
+    {
+      "path": "skills/scientific/matplotlib/scripts/style_configurator.py",
+      "sha256": "f6238b6de27046e3a094573714b3ecd8f856f1d4e2004f17cf4c87a0848a8993",
+      "git_blob": "c91572eabcbcf9df553ccafad90c97a2b9b5ceaf",
+      "source": "scientific",
+      "original_path": "skills/matplotlib/scripts/style_configurator.py"
+    },
+    {
+      "path": "skills/scientific/networkx/SKILL.md",
+      "sha256": "981a213f33ddca21ec327ecee13e8ef8b85b7986274b84a10268ee73310df5be",
+      "git_blob": "148367741e1b568eb9a8838931beb7786738e373",
+      "source": "scientific",
+      "original_path": "skills/networkx/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/networkx/references/algorithms.md",
+      "sha256": "f467eaffa255eca136a0fef8cf8ac23226e47d4df3f2c9281653eba46d2b0645",
+      "git_blob": "e4e60083001096c8b63385cc8ca75d7ceea2fc0d",
+      "source": "scientific",
+      "original_path": "skills/networkx/references/algorithms.md"
+    },
+    {
+      "path": "skills/scientific/networkx/references/generators.md",
+      "sha256": "5c6814bb105c0ffee48217e297263454c8e8a225bf1985e684136c481be99dda",
+      "git_blob": "f658c078e33edff6159d27a7d9b16b3b6b4d602d",
+      "source": "scientific",
+      "original_path": "skills/networkx/references/generators.md"
+    },
+    {
+      "path": "skills/scientific/networkx/references/graph-basics.md",
+      "sha256": "629892ae1f8053fd5e64b31eacd7ac5c8996fa7b2c922f31af2232627de5d0cd",
+      "git_blob": "ff173d9a0e700526ce4c566c4f69beab91838919",
+      "source": "scientific",
+      "original_path": "skills/networkx/references/graph-basics.md"
+    },
+    {
+      "path": "skills/scientific/networkx/references/io.md",
+      "sha256": "e152047466e9152d89e9609b2c7bd5c9552e80ee7529f3a2e4be8c16c10ef4bd",
+      "git_blob": "af9f24dfe5e458378f6c47136e185d9c0e01c905",
+      "source": "scientific",
+      "original_path": "skills/networkx/references/io.md"
+    },
+    {
+      "path": "skills/scientific/networkx/references/review.md",
+      "sha256": "04ac479166624496c0f37d232482e6700308c9383d9bf1690198e33b2323b5fa",
+      "git_blob": "6384e103bc851dc061b3f9c14d9675a2df632887",
+      "source": "scientific",
+      "original_path": "skills/networkx/references/review.md"
+    },
+    {
+      "path": "skills/scientific/networkx/references/visualization.md",
+      "sha256": "e13c6d5a08d1744b03752010ba27cad347f524631cd06ae6cb15d7370a50779b",
+      "git_blob": "2c71e2d9b7756e859f282b28a400657b0ab55d46",
+      "source": "scientific",
+      "original_path": "skills/networkx/references/visualization.md"
+    },
+    {
+      "path": "skills/scientific/peer-review/SKILL.md",
+      "sha256": "a042ccdc76d3399431b9a6c4cd4f98968eab964b1c14baeea4d9e73de82c7d19",
+      "git_blob": "d4f3c3e3b5c19fec2518d569ded7e37ac96a964b",
+      "source": "scientific",
+      "original_path": "skills/peer-review/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/peer-review/assets/citation_references_template.csv",
+      "sha256": "e00b259742a0716661d8adba1e81fc7ca722cea32c3cfe5a5e29509844ed742b",
+      "git_blob": "ccefdaa806184717cd79e2dd06888bda58984253",
+      "source": "scientific",
+      "original_path": "skills/peer-review/assets/citation_references_template.csv"
+    },
+    {
+      "path": "skills/scientific/peer-review/assets/claim_evidence_matrix_template.csv",
+      "sha256": "06e1215c998a978bdbbe30008040536902abe138e0f790b243ecaee1f21b7da7",
+      "git_blob": "df23fb265562c2ffe5fce0d817fc603aaeee4c7b",
+      "source": "scientific",
+      "original_path": "skills/peer-review/assets/claim_evidence_matrix_template.csv"
+    },
+    {
+      "path": "skills/scientific/peer-review/assets/reporting_checklist_template.csv",
+      "sha256": "02709793bc1702fadc760e7089398eb28351b22885a08cbea6c85f135e931ee1",
+      "git_blob": "76505756718804dc5fdef6d70c4fae39752e4069",
+      "source": "scientific",
+      "original_path": "skills/peer-review/assets/reporting_checklist_template.csv"
+    },
+    {
+      "path": "skills/scientific/peer-review/assets/reporting_guidelines.json",
+      "sha256": "cf95b9a4e1f54016c800e8b3ff02191e7bc60593e30c043231d47d91259250ac",
+      "git_blob": "a39eee022eb45bb24e5bd5e85af0f1b2028761c3",
+      "source": "scientific",
+      "original_path": "skills/peer-review/assets/reporting_guidelines.json"
+    },
+    {
+      "path": "skills/scientific/peer-review/assets/review_intake_template.json",
+      "sha256": "14d7e00cdc710b8235c80faa71f4c5712c1db1a0a2d734fd4fa9807bbc960438",
+      "git_blob": "a10888476849895bc335677ad987e14738b20cfe",
+      "source": "scientific",
+      "original_path": "skills/peer-review/assets/review_intake_template.json"
+    },
+    {
+      "path": "skills/scientific/peer-review/assets/review_scaffold_template.md",
+      "sha256": "4e320c9a6238ac7ea2494a4c486e93d1eaf2c5239aab80fcd8eea70a6e359102",
+      "git_blob": "dfbae11925ae96be6d6106987435f9774a43eba2",
+      "source": "scientific",
+      "original_path": "skills/peer-review/assets/review_scaffold_template.md"
+    },
+    {
+      "path": "skills/scientific/peer-review/assets/source_ledger.csv",
+      "sha256": "9226c94f1066b8c8f9a2a65d6aea08a3471ec36e19f835908573690282a8e737",
+      "git_blob": "ad4efb487d9bec5ab3bffd6fc419b18299b0887d",
+      "source": "scientific",
+      "original_path": "skills/peer-review/assets/source_ledger.csv"
+    },
+    {
+      "path": "skills/scientific/peer-review/assets/statistical_reproducibility_template.json",
+      "sha256": "071bfc0b1e1edb9d09c539b5c6e291e43e8d719cbe50cfdeac1044fe8f0b69a3",
+      "git_blob": "943a30fef1fefad979e9828573d6d76771001399",
+      "source": "scientific",
+      "original_path": "skills/peer-review/assets/statistical_reproducibility_template.json"
+    },
+    {
+      "path": "skills/scientific/peer-review/assets/study_profile_template.json",
+      "sha256": "bc0c19b9ad478c78c4b5111bcd913faca8046e0833815b1bd579a046f737df40",
+      "git_blob": "cce8e5f4e0a67795862ea17e4f30c80c8a44c82c",
+      "source": "scientific",
+      "original_path": "skills/peer-review/assets/study_profile_template.json"
+    },
+    {
+      "path": "skills/scientific/peer-review/references/common_issues.md",
+      "sha256": "6a0979d6d64e07f769db8ee9ab82ad3190aebaca4294838f338f5c4b51b596f6",
+      "git_blob": "f04f8b849f179b2f69e3f247526d0ba8cfc5bfb2",
+      "source": "scientific",
+      "original_path": "skills/peer-review/references/common_issues.md"
+    },
+    {
+      "path": "skills/scientific/peer-review/references/ethical_review_practice.md",
+      "sha256": "d61f27a471f9b42160ae303cb13df2b034085e037b5647cbc0bbf2de8435b1d7",
+      "git_blob": "aa8db828eaf6d5aec9583f2e4ed1eeb95e158d3d",
+      "source": "scientific",
+      "original_path": "skills/peer-review/references/ethical_review_practice.md"
+    },
+    {
+      "path": "skills/scientific/peer-review/references/reporting_standards.md",
+      "sha256": "19ececda52568269987be1dff81900471433353dee8bb8a28a06f3691cb051c2",
+      "git_blob": "ba66e8f7ba47c1b78f1c42497393e3e50f0f6d05",
+      "source": "scientific",
+      "original_path": "skills/peer-review/references/reporting_standards.md"
+    },
+    {
+      "path": "skills/scientific/peer-review/references/security_validation.md",
+      "sha256": "3d24c7aa7d7b1d1a7df410307d95993b63dff79bf01c400a1c154df19fcf737d",
+      "git_blob": "8816f161e18beaafdf259d9bd0c11a2098611879",
+      "source": "scientific",
+      "original_path": "skills/peer-review/references/security_validation.md"
+    },
+    {
+      "path": "skills/scientific/peer-review/references/statistical_reproducibility.md",
+      "sha256": "aab5c13d19525fc4626a4153a90ba63231324d609e16bbf569d874c974731bd6",
+      "git_blob": "e274a061d7d6e151ac7254bb3abf37de0bd94ba9",
+      "source": "scientific",
+      "original_path": "skills/peer-review/references/statistical_reproducibility.md"
+    },
+    {
+      "path": "skills/scientific/peer-review/references/tool_reference.md",
+      "sha256": "d765fa7a03712049174b2c288718a602c623fd2233b6fa451bbd6854eb0c46c1",
+      "git_blob": "fbd0d689d60c3097f89903957522ca8a84b3dad8",
+      "source": "scientific",
+      "original_path": "skills/peer-review/references/tool_reference.md"
+    },
+    {
+      "path": "skills/scientific/peer-review/scripts/_common.py",
+      "sha256": "78e751bd8024d4df69a6a7ab82497424d58da06d751f4cb97ba4fc75eb9044db",
+      "git_blob": "3f8aa2152ea785ea34933c4c6555e0e4ec85fee0",
+      "source": "scientific",
+      "original_path": "skills/peer-review/scripts/_common.py"
+    },
+    {
+      "path": "skills/scientific/peer-review/scripts/audit_citations.py",
+      "sha256": "9521d624dce092b93f36e3c4c7dd9cab151b24d2e623d0b299adbef239100e47",
+      "git_blob": "1a7d3ec1ed8eccd075793f16d9f7c35504b2751e",
+      "source": "scientific",
+      "original_path": "skills/peer-review/scripts/audit_citations.py"
+    },
+    {
+      "path": "skills/scientific/peer-review/scripts/audit_statistics_reproducibility.py",
+      "sha256": "8daf60d78a2758665b5c676d1d68e52c57c5c1988249fdbbaba62d31a49c495b",
+      "git_blob": "931d2145d64d1ffd1393c78492076ea23281240c",
+      "source": "scientific",
+      "original_path": "skills/peer-review/scripts/audit_statistics_reproducibility.py"
+    },
+    {
+      "path": "skills/scientific/peer-review/scripts/generate_review_scaffold.py",
+      "sha256": "3c2d6dc36e8e5fdd0313422d30da8c31a7ca808618818db376e348fe8d38fd2c",
+      "git_blob": "0951a39062a3cbc92bf43bb21d8ccaae74ab81c4",
+      "source": "scientific",
+      "original_path": "skills/peer-review/scripts/generate_review_scaffold.py"
+    },
+    {
+      "path": "skills/scientific/peer-review/scripts/lint_review.py",
+      "sha256": "623878c26ede3d74f2ddf0e0a15acbade40d10009c66ab334550b814b2361e75",
+      "git_blob": "ff2fe89818097e88eec15316f7808ef1056b4607",
+      "source": "scientific",
+      "original_path": "skills/peer-review/scripts/lint_review.py"
+    },
+    {
+      "path": "skills/scientific/peer-review/scripts/select_reporting_guidelines.py",
+      "sha256": "9ccbbdeca6df01f2f4e1c86b98db0e9ab0a43685c6726e1abfdb9bbaa2b92ae3",
+      "git_blob": "af1e99d369e60de14cd35c7c4a652272888f6ccd",
+      "source": "scientific",
+      "original_path": "skills/peer-review/scripts/select_reporting_guidelines.py"
+    },
+    {
+      "path": "skills/scientific/peer-review/scripts/validate_claim_evidence.py",
+      "sha256": "93490b289f288ed686a8eb300bf40693e7caf148b5022b180077f0db22acbe2b",
+      "git_blob": "f506aaf5074f278eed5257db3ac5f3649258de16",
+      "source": "scientific",
+      "original_path": "skills/peer-review/scripts/validate_claim_evidence.py"
+    },
+    {
+      "path": "skills/scientific/peer-review/scripts/validate_review_intake.py",
+      "sha256": "0ad9038d96a7867fa8268b70aff4f69ec1e2472b6399bbc04feb5c6fd842d5fa",
+      "git_blob": "ee25712a43b3f58503f4d680182cf46d039c34ae",
+      "source": "scientific",
+      "original_path": "skills/peer-review/scripts/validate_review_intake.py"
+    },
+    {
+      "path": "skills/scientific/polars/SKILL.md",
+      "sha256": "05d64a001190b516bc922bac616483c3109a6d29c3e9950e3e2d6c31b9415e79",
+      "git_blob": "b72f1b0e334d889023f5524b99379ebe0f9821f1",
+      "source": "scientific",
+      "original_path": "skills/polars/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/polars/references/best_practices.md",
+      "sha256": "8f4a2f994c3d6cac42a7236d0b040d904b872221f781f856b4529fd9e0bb08a5",
+      "git_blob": "c00f540a9373ef20d7ae87af16c6b19ea21023f7",
+      "source": "scientific",
+      "original_path": "skills/polars/references/best_practices.md"
+    },
+    {
+      "path": "skills/scientific/polars/references/core_concepts.md",
+      "sha256": "9447e5587c705a02325978cb8a3095e97c6299678648256056552c5597ecc4af",
+      "git_blob": "682ebc773560f85c778abcb8f6e1ed7609d959cf",
+      "source": "scientific",
+      "original_path": "skills/polars/references/core_concepts.md"
+    },
+    {
+      "path": "skills/scientific/polars/references/io_guide.md",
+      "sha256": "a22663ec99e190f2e571ab085afd01fa2332ff41c0d90a6e5c77835be953bbce",
+      "git_blob": "1880805e506825f1fe8c8575586a05d3966cf41c",
+      "source": "scientific",
+      "original_path": "skills/polars/references/io_guide.md"
+    },
+    {
+      "path": "skills/scientific/polars/references/operations.md",
+      "sha256": "782ed44ed4a2a3091aa6635fec4ec7c94288ecc1844d31afc9e46e43ccb5f5d9",
+      "git_blob": "1f4e8d9d1730bb5b8533c57393503be5631915b7",
+      "source": "scientific",
+      "original_path": "skills/polars/references/operations.md"
+    },
+    {
+      "path": "skills/scientific/polars/references/pandas_migration.md",
+      "sha256": "8decb1e39305c134a58f1d2db2162cb45a1d9f13f76d633e446c1879730bd3fb",
+      "git_blob": "a27d6359d1b511047b48d9d263767b130f25d380",
+      "source": "scientific",
+      "original_path": "skills/polars/references/pandas_migration.md"
+    },
+    {
+      "path": "skills/scientific/polars/references/review.md",
+      "sha256": "3a54bb353f4af078ca4d7ba3ae5ad3845d1dc0699b89a3fc443dfb3617627df9",
+      "git_blob": "82b172d8deb03f224b5163be75ed059e86e8e782",
+      "source": "scientific",
+      "original_path": "skills/polars/references/review.md"
+    },
+    {
+      "path": "skills/scientific/polars/references/transformations.md",
+      "sha256": "dcbaadcece9335b120a0deaa6950abd1068c30d2d24960b3bf26ba424638f529",
+      "git_blob": "9ff6d47347bc33ddd7ef6adb19487c2e073a53fa",
+      "source": "scientific",
+      "original_path": "skills/polars/references/transformations.md"
+    },
+    {
+      "path": "skills/scientific/pymc/SKILL.md",
+      "sha256": "77d29ba7adf73d822329eab576d15a748811633a60bca88f5e93954793b3ea8a",
+      "git_blob": "7fe1b3f1942fe27962162ab13193aa47dbce48b9",
+      "source": "scientific",
+      "original_path": "skills/pymc/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/pymc/assets/hierarchical_model_template.py",
+      "sha256": "62c482d984830329cf8b6a112e37ef3189a05e243777670a800ca7136067d4fe",
+      "git_blob": "1ec995b19d5e56c4012ac9aed77c2a835f08a5b9",
+      "source": "scientific",
+      "original_path": "skills/pymc/assets/hierarchical_model_template.py"
+    },
+    {
+      "path": "skills/scientific/pymc/assets/linear_regression_template.py",
+      "sha256": "0461fe20e6c5b51f811572f4a71ca9c87b2ea04d50f165788da7ab6eaa565794",
+      "git_blob": "427c39a44420626a2b3d8e61c52c8fee1ae2347c",
+      "source": "scientific",
+      "original_path": "skills/pymc/assets/linear_regression_template.py"
+    },
+    {
+      "path": "skills/scientific/pymc/references/distributions.md",
+      "sha256": "8c65dfa852e63b132cd7d9690b59ebddd1480b6965d355939d9c4e0816db3386",
+      "git_blob": "f0d26616be7d1384b4691b94099fce027c2f3e07",
+      "source": "scientific",
+      "original_path": "skills/pymc/references/distributions.md"
+    },
+    {
+      "path": "skills/scientific/pymc/references/model_patterns.md",
+      "sha256": "7a6e83919e7e0d0985ff0df3e51e8c4c7810f48b80a0956288efaa0cf973783a",
+      "git_blob": "51d305feae37802505c9d525ae277e070b6bd2f1",
+      "source": "scientific",
+      "original_path": "skills/pymc/references/model_patterns.md"
+    },
+    {
+      "path": "skills/scientific/pymc/references/sampling_inference.md",
+      "sha256": "f55cec6f7c3e623a5039ae3893e59e7a1b93e923ad8d961bb5132f285f804212",
+      "git_blob": "868917511b64dcdd16839c9cbeeb157685498ac2",
+      "source": "scientific",
+      "original_path": "skills/pymc/references/sampling_inference.md"
+    },
+    {
+      "path": "skills/scientific/pymc/references/standard_workflow.md",
+      "sha256": "acf52b6bd774f9e189cd864c584c56e44b572caaab6b5b1d963aaee042ae7654",
+      "git_blob": "48c32ed04b7b8984f1d3f0bea46bb7834ae1c587",
+      "source": "scientific",
+      "original_path": "skills/pymc/references/standard_workflow.md"
+    },
+    {
+      "path": "skills/scientific/pymc/references/workflows.md",
+      "sha256": "02210930a621675676988ba92fce3f441f1e0e38b4e8721614273b137ab43323",
+      "git_blob": "d56ab1353a7e5fca91f86eb597c2ea0fd3de714f",
+      "source": "scientific",
+      "original_path": "skills/pymc/references/workflows.md"
+    },
+    {
+      "path": "skills/scientific/pymc/scripts/model_comparison.py",
+      "sha256": "6d9f7e7abf53d1499e999d1d6308a2903729c31c30b0da447ce4c83b780841ae",
+      "git_blob": "9032a13014855ba85de6227bc85c6e8113970982",
+      "source": "scientific",
+      "original_path": "skills/pymc/scripts/model_comparison.py"
+    },
+    {
+      "path": "skills/scientific/pymc/scripts/model_diagnostics.py",
+      "sha256": "32fa8260161de387955345f51a0c3698943aa1eb8184d3176f4a1f4fafb6ebf1",
+      "git_blob": "ef033eb6d7e5372f9f2f1b3b2466ad64e61d90ff",
+      "source": "scientific",
+      "original_path": "skills/pymc/scripts/model_diagnostics.py"
+    },
+    {
+      "path": "skills/scientific/pymoo/SKILL.md",
+      "sha256": "942573e5b8099717487b45cf84798348fb2128516791dcafe2d76aa1bdfed117",
+      "git_blob": "d9ed51c8b5f129393c43383b03ba993ec96ea2c4",
+      "source": "scientific",
+      "original_path": "skills/pymoo/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/pymoo/references/algorithms.md",
+      "sha256": "c60fac31687128d0b12719a01c6a24ebe18966f3ade34b45714ffb8ae2c45020",
+      "git_blob": "92019d17a3599e045101d2e964ea446f51e63ba3",
+      "source": "scientific",
+      "original_path": "skills/pymoo/references/algorithms.md"
+    },
+    {
+      "path": "skills/scientific/pymoo/references/constraints_mcdm.md",
+      "sha256": "ad257ccf535479d9b90126c5e5a631bc37beaaf7295b0605d81bdccfb44e169c",
+      "git_blob": "e86f38da396e9d5347e5d6a336a48b08a871f411",
+      "source": "scientific",
+      "original_path": "skills/pymoo/references/constraints_mcdm.md"
+    },
+    {
+      "path": "skills/scientific/pymoo/references/lifecycle.md",
+      "sha256": "652a89b856d92557dba427e677399328a617d4598f2b4303a844256189013912",
+      "git_blob": "688f97910f647f0f1fe475218fefe7dc928b9d6f",
+      "source": "scientific",
+      "original_path": "skills/pymoo/references/lifecycle.md"
+    },
+    {
+      "path": "skills/scientific/pymoo/references/operators.md",
+      "sha256": "6dca5b73eed994a8fdaa24be71c87299cd7d2422bdf930f24da0ebbe77357da7",
+      "git_blob": "7571570b900659c94028132477ff28fb304683b3",
+      "source": "scientific",
+      "original_path": "skills/pymoo/references/operators.md"
+    },
+    {
+      "path": "skills/scientific/pymoo/references/parallelization.md",
+      "sha256": "e805bbb21a5280e1a6b079617df1a40953ced7a0d11748b28c2dbff0d6623433",
+      "git_blob": "325ce41593c2a2f490dd43f19ee166f8526a7098",
+      "source": "scientific",
+      "original_path": "skills/pymoo/references/parallelization.md"
+    },
+    {
+      "path": "skills/scientific/pymoo/references/problems.md",
+      "sha256": "8047432597222b4c2bfa62d922ab12c40b56d57428745fe7a74ed22b5f829102",
+      "git_blob": "07e1dc3535bf80e1b6725625e848c4aa7cc4b351",
+      "source": "scientific",
+      "original_path": "skills/pymoo/references/problems.md"
+    },
+    {
+      "path": "skills/scientific/pymoo/references/quick_start_workflows.md",
+      "sha256": "5a097ef9475a33ca8a0d37c07d98bcd93212cae72d4c7d725ed5d35d4b3fb908",
+      "git_blob": "e5d1ef41eb68e1b85650cadcd660cc42a325a01c",
+      "source": "scientific",
+      "original_path": "skills/pymoo/references/quick_start_workflows.md"
+    },
+    {
+      "path": "skills/scientific/pymoo/references/visualization.md",
+      "sha256": "1e799c45a7cf1fb01a7c86cf959c9561b82497921d45165326e5de66fbd2d5e4",
+      "git_blob": "34135437da452314c463ba23aecb3d01e7014cb2",
+      "source": "scientific",
+      "original_path": "skills/pymoo/references/visualization.md"
+    },
+    {
+      "path": "skills/scientific/pymoo/scripts/custom_problem_example.py",
+      "sha256": "d3e20ca36e019b6de5cda28fe8f0e05ad79abcd43821f4ae6171fd6db1212b3a",
+      "git_blob": "cddcc4d1bc6c603ddeb143ef9ea19ac42dcace95",
+      "source": "scientific",
+      "original_path": "skills/pymoo/scripts/custom_problem_example.py"
+    },
+    {
+      "path": "skills/scientific/pymoo/scripts/decision_making_example.py",
+      "sha256": "95b03a494d9397be16d1c41fe09de825984d880a55b49ec4e0efc29e703c948a",
+      "git_blob": "dc890e413e4573048c05b98049b2597b568051b4",
+      "source": "scientific",
+      "original_path": "skills/pymoo/scripts/decision_making_example.py"
+    },
+    {
+      "path": "skills/scientific/pymoo/scripts/many_objective_example.py",
+      "sha256": "4f6053cb0c00c44c31ab91c72e82555936ef81bcc7c9f356b813f5def9ff426b",
+      "git_blob": "39b904b5c916570a5ed214b9961be03ea338dade",
+      "source": "scientific",
+      "original_path": "skills/pymoo/scripts/many_objective_example.py"
+    },
+    {
+      "path": "skills/scientific/pymoo/scripts/multi_objective_example.py",
+      "sha256": "57b9cb1a7084ab3fcbae81b41f0639af61c2b13f66f89028ab587895928709e8",
+      "git_blob": "4a2410fa5da0ebdcdb5a99d294395067a7fd9513",
+      "source": "scientific",
+      "original_path": "skills/pymoo/scripts/multi_objective_example.py"
+    },
+    {
+      "path": "skills/scientific/pymoo/scripts/single_objective_example.py",
+      "sha256": "324bf358fc7049c07149b9154f201016e22d9ebe8115886f7756686c55f27582",
+      "git_blob": "eda7a17aec0501989406f519ad4d6a163aae9231",
+      "source": "scientific",
+      "original_path": "skills/pymoo/scripts/single_objective_example.py"
+    },
+    {
+      "path": "skills/scientific/scientific-brainstorming/SKILL.md",
+      "sha256": "06f73b71556356a7f488c369b9445d7943543a3f14d159b2168fd3f621d6f8a9",
+      "git_blob": "487a1a0e31c6bf270b3e80818798bab9b4ebc0b9",
+      "source": "scientific",
+      "original_path": "skills/scientific-brainstorming/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/scientific-brainstorming/references/brainstorming_methods.md",
+      "sha256": "2c3749f38c4a9ba0f310b04679b870cbf603d923aa30b82dd92720a7d2977632",
+      "git_blob": "df9621cf92d9dd980c0c3b8282cf083d1b82fe9e",
+      "source": "scientific",
+      "original_path": "skills/scientific-brainstorming/references/brainstorming_methods.md"
+    },
+    {
+      "path": "skills/scientific/scientific-brainstorming/references/facilitation_workflows.md",
+      "sha256": "bfb2acc43472f4649b10f2c3db02180fa9c86636f375f82d8bc36b28075a5ccc",
+      "git_blob": "a36945c809b2a1a4fe3646da9078e8f6c54e232d",
+      "source": "scientific",
+      "original_path": "skills/scientific-brainstorming/references/facilitation_workflows.md"
+    },
+    {
+      "path": "skills/scientific/scientific-brainstorming/references/idea_evaluation.md",
+      "sha256": "5a5fcb319cdcc151a9acd17e0e501d270e55f7a9fb6a829c87c43af5b5705d14",
+      "git_blob": "c451c93900c9933b89d8fa5d11a3beb50333d9d3",
+      "source": "scientific",
+      "original_path": "skills/scientific-brainstorming/references/idea_evaluation.md"
+    },
+    {
+      "path": "skills/scientific/scientific-brainstorming/references/responsible_ai.md",
+      "sha256": "d5b61b2555b72914d1e2cfb6e84496ce80fc2d24a3001c9eefa04cca336b9830",
+      "git_blob": "0dd4c4e64a982e5f68fe0751268f20b9a30f97e8",
+      "source": "scientific",
+      "original_path": "skills/scientific-brainstorming/references/responsible_ai.md"
+    },
+    {
+      "path": "skills/scientific/scientific-brainstorming/references/sources.md",
+      "sha256": "ab4ab107ea4f94b21ce85aec6e63d3701e56a546c4840ccfd8dab5f2cdd52210",
+      "git_blob": "0391482bca0607e520261e1d96ceee9a4c329029",
+      "source": "scientific",
+      "original_path": "skills/scientific-brainstorming/references/sources.md"
+    },
+    {
+      "path": "skills/scientific/scientific-brainstorming/scripts/_common.py",
+      "sha256": "271bc1a013d83dc1bab41dc3fd3d70bae3d6f7549db70c678debfc50251efe19",
+      "git_blob": "dec0b1008ca40472841738fad3bb505d6382a8fb",
+      "source": "scientific",
+      "original_path": "skills/scientific-brainstorming/scripts/_common.py"
+    },
+    {
+      "path": "skills/scientific/scientific-brainstorming/scripts/evaluate_matrix.py",
+      "sha256": "ed38f33a7b35045217fe40b6b57ebb370c584891392899b74f4e4530e72f2215",
+      "git_blob": "2dae159650c70a90a084b0639fa36319bdf8af59",
+      "source": "scientific",
+      "original_path": "skills/scientific-brainstorming/scripts/evaluate_matrix.py"
+    },
+    {
+      "path": "skills/scientific/scientific-brainstorming/scripts/session_scaffold.py",
+      "sha256": "0af7b297a8f92f1c7456b7e14c717a017315b4a71b603ca5402434dee98db5ba",
+      "git_blob": "6da33f5b291bcf39de0c95cd7d6e67b74fc2cd9a",
+      "source": "scientific",
+      "original_path": "skills/scientific-brainstorming/scripts/session_scaffold.py"
+    },
+    {
+      "path": "skills/scientific/scientific-brainstorming/scripts/validate_register.py",
+      "sha256": "765e57854efe9e28b4965d23b073eb67ffdc8cc0c7ac0b47d9240e4cc8ea1bd5",
+      "git_blob": "7d1f9dbf0c27f2b382780a7cbf02b4b5bbc7d1f0",
+      "source": "scientific",
+      "original_path": "skills/scientific-brainstorming/scripts/validate_register.py"
+    },
+    {
+      "path": "skills/scientific/scientific-critical-thinking/SKILL.md",
+      "sha256": "563af70571b7dcd6a96bf2e303bedfdcba623b4e9f082d58f04aacbc961fdae4",
+      "git_blob": "2a2fc151b5b13e4e11ece7410f21a14d5b25e30d",
+      "source": "scientific",
+      "original_path": "skills/scientific-critical-thinking/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/scientific-critical-thinking/references/common_biases.md",
+      "sha256": "641e8e8e6dfadac1643ea8691b7d3e4e58cf013f134cd42c71301878096a5a39",
+      "git_blob": "0acba93293aaf6df629cc00212c9e86a184efdb0",
+      "source": "scientific",
+      "original_path": "skills/scientific-critical-thinking/references/common_biases.md"
+    },
+    {
+      "path": "skills/scientific/scientific-critical-thinking/references/core_capabilities.md",
+      "sha256": "0f337b96aa2d7453433a17824368fbd0638b9469d4f90a5fd23f4167c9dee180",
+      "git_blob": "ca7fec36594abd20921d2aa2ae15e9363d3d58b1",
+      "source": "scientific",
+      "original_path": "skills/scientific-critical-thinking/references/core_capabilities.md"
+    },
+    {
+      "path": "skills/scientific/scientific-critical-thinking/references/evidence_hierarchy.md",
+      "sha256": "534fbe991ecfb2d162f755004dc528118ce74a78862917c2911595a522d76e6c",
+      "git_blob": "e4b4946886cee0b1e35b24309e162e0f9ca6f14b",
+      "source": "scientific",
+      "original_path": "skills/scientific-critical-thinking/references/evidence_hierarchy.md"
+    },
+    {
+      "path": "skills/scientific/scientific-critical-thinking/references/experimental_design.md",
+      "sha256": "eca7e42025393984c07676f3d4bc354d217e5604dc2209c76215d31953a7c74c",
+      "git_blob": "4be76ae49eb6339e6a72c8d3ee69338c4ea3e347",
+      "source": "scientific",
+      "original_path": "skills/scientific-critical-thinking/references/experimental_design.md"
+    },
+    {
+      "path": "skills/scientific/scientific-critical-thinking/references/logical_fallacies.md",
+      "sha256": "becfc5bfac7b831dca67cc442cd0fcb42d8eea527a6fc2921c1b704e592ff593",
+      "git_blob": "336a0407f4397f8ad9b218fc4156ef3473d19f70",
+      "source": "scientific",
+      "original_path": "skills/scientific-critical-thinking/references/logical_fallacies.md"
+    },
+    {
+      "path": "skills/scientific/scientific-critical-thinking/references/review_sources.md",
+      "sha256": "71e75106f36f3e69b28959ad1fec503ccdb21b7f5361ab230173e4812accbf62",
+      "git_blob": "0241f4aa470f86473cd8be196edeff07a274b261",
+      "source": "scientific",
+      "original_path": "skills/scientific-critical-thinking/references/review_sources.md"
+    },
+    {
+      "path": "skills/scientific/scientific-critical-thinking/references/scientific_method.md",
+      "sha256": "5aa925b97c7a916f819dafc8b42a9c24e4bd3eb2836594e724f1e7f9ae75ea0f",
+      "git_blob": "4dee3644c01de3bec9250d19efa58a0a13cbee59",
+      "source": "scientific",
+      "original_path": "skills/scientific-critical-thinking/references/scientific_method.md"
+    },
+    {
+      "path": "skills/scientific/scientific-critical-thinking/references/statistical_pitfalls.md",
+      "sha256": "0c43204a0a81110cfeb7c982fa4caa89f274bdcebf096e09e5adfccf31241cb9",
+      "git_blob": "1e78cb2d3c6873e7d8289009cc7c9fb772def542",
+      "source": "scientific",
+      "original_path": "skills/scientific-critical-thinking/references/statistical_pitfalls.md"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/SKILL.md",
+      "sha256": "8cbde7cdc10d959cf72cfd08335cc8ce996247eee6ebdb900eb64a4cb0ff34a3",
+      "git_blob": "44ea38c24fb5015535254bfd9b5ae9a856195408",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/assets/color_palettes.py",
+      "sha256": "98ee4aa4b9bbb010996d55144ea6bf45a0ab294009b9bb0ef6d9c5ec9fed5154",
+      "git_blob": "2a23b6854c4f1ec3c4a3c2f19c749cb4009d2a7d",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/assets/color_palettes.py"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/assets/nature.mplstyle",
+      "sha256": "f37a361cdda8846da0794fd879cc8173402094f110239d57e0227fdd8299a4f6",
+      "git_blob": "7b3ff8795e4b4e0704bcb99c6cad0efd5290c047",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/assets/nature.mplstyle"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/assets/presentation.mplstyle",
+      "sha256": "d0e5a768e5965aa3893b12c0f7decd4c3b09502044391a840ebdee37dfea44da",
+      "git_blob": "ea20c3151e2f339728d9a0a3f926953f993cda18",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/assets/presentation.mplstyle"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/assets/publication.mplstyle",
+      "sha256": "eba3001f346649a9e41d9ac1d56101abbae10aefecdad3be9530f4c9cd9269b3",
+      "git_blob": "d59fbf564e377a6021af28c284b463f72cad7237",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/assets/publication.mplstyle"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/assets/publisher_profiles.json",
+      "sha256": "1e1b1b5a4e0e3dfc57877f2abf1e96888fe6b65617234b078f193b8f76e0ebe9",
+      "git_blob": "dd4ac2c025c805bcf4ab5e610a23f64dfbf162c8",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/assets/publisher_profiles.json"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/references/color_palettes.md",
+      "sha256": "c9b6a596dd1dd1e08050fdcbb304a0268ee515bce2120a9bbd3fba31cd7fa119",
+      "git_blob": "e76e90618da3957695b0e0e7737619660e5ce23e",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/references/color_palettes.md"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/references/journal_requirements.md",
+      "sha256": "f7c4b6660eb70f7c5778d13908409e1dc690f00e3dfc8314f430feb89781740c",
+      "git_blob": "a178c097fdfd91fa01a49ea525286bd096435f06",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/references/journal_requirements.md"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/references/matplotlib_examples.md",
+      "sha256": "74fd5977ce57b09b476285309559bbcbe3b1748943b719844b28a6b61378c041",
+      "git_blob": "aa21fb278521a2fdca653ef8e6afeb94a9b23504",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/references/matplotlib_examples.md"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/references/publication_guidelines.md",
+      "sha256": "5f70c6b22dbb5e0fae18b0f1197b8794896bf7afc059874bcf7afbd5aa86bbe5",
+      "git_blob": "06c0f1806b583f8d9026419576f881c80875d896",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/references/publication_guidelines.md"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/references/sources.md",
+      "sha256": "3ff34759c0fed3baf33286a8005fd81f0c3466a554c8b0d45f43ad30b1e5b505",
+      "git_blob": "0bc86e21968124b52f88863f68a647357d582db1",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/references/sources.md"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/scripts/_common.py",
+      "sha256": "e4eea2c2e5f5d8cfa544c6bed152cdb88a3d7c7952df99bcd74b45077fd6f707",
+      "git_blob": "62202d7a8f12154ce9d57c0fee51d0961eb98628",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/scripts/_common.py"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/scripts/export_plan.py",
+      "sha256": "c20962bf4c624b9939c80bd16815fc0a18fe2be285f0654a6a53704c663add0e",
+      "git_blob": "19a1e5617afeef04165b15c91e4680a55f11c544",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/scripts/export_plan.py"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/scripts/figure_export.py",
+      "sha256": "fe9c77878da61297ce55224b67282d128631deb628d930aa1929c9eb7330bf79",
+      "git_blob": "4923ecfc4736c477449fa377a3b1ccbb93e50132",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/scripts/figure_export.py"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/scripts/image_metadata.py",
+      "sha256": "45f79cefd99b8e5dabcbfd1a29b7346363f383411cc43540bf9f73e67fed634e",
+      "git_blob": "1e818a12beb2dfccd1b39c602baa27ee7a6cf694",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/scripts/image_metadata.py"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/scripts/palette_audit.py",
+      "sha256": "3a90b3c9a4a39dde6a341dc3de7b99cd2bca4773c66564fc90cdc2706a5a8165",
+      "git_blob": "e12e158db2098b3e3c7c976bf6889de81069bf52",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/scripts/palette_audit.py"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/scripts/style_presets.py",
+      "sha256": "8413cfae7f2cbc4a5dd9d4301d74b051fd8eb0c7a4b3375ae59e1da91db3a985",
+      "git_blob": "2c9aec0dbb599e8773fdd11e8261064ae455ea0a",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/scripts/style_presets.py"
+    },
+    {
+      "path": "skills/scientific/scientific-visualization/scripts/style_preview.py",
+      "sha256": "ca14e714dc2fb32541ff80292db97b3acbac074a65c4f2fb290f38354f880ba7",
+      "git_blob": "686d6684398dc68c0ac48a7e21358cea55fd00a6",
+      "source": "scientific",
+      "original_path": "skills/scientific-visualization/scripts/style_preview.py"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/SKILL.md",
+      "sha256": "511a2096bebecd8cf0f8212b9d262d37154ae1ba566eb385d93ac968682edbd1",
+      "git_blob": "446993fcd4716ae54ab74bc2a91e3bc5af5235c7",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/assets/REPORT_FORMATTING_GUIDE.md",
+      "sha256": "2bb69499426ed6727c1701bae752c2e902151cbf69963f8bcf25b9e54cc20724",
+      "git_blob": "c8e67f3539929acd5c95e9926e9b730090322ef9",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/assets/REPORT_FORMATTING_GUIDE.md"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/assets/authorship_template.json",
+      "sha256": "04a590ac47ed61dcc7cd88a26d51243cf178fe6ada99d4000ca225e1b5f6f20a",
+      "git_blob": "5dd0cd83269684612a82af798bc99f922b140c98",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/assets/authorship_template.json"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/assets/claim_evidence_template.csv",
+      "sha256": "cfb7a9f44cd1e5ef47ccdb3e32ac0a25b72d30e51343faace9bf07c00e3a0659",
+      "git_blob": "1745c057b4487456d07c3f20d00181050d972c39",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/assets/claim_evidence_template.csv"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/assets/consistency_manifest_template.json",
+      "sha256": "2ea6f468ab6fab45c4db3616fbaddcc2ae706b3a26d6745b4cf74ddb53266872",
+      "git_blob": "97d8c9a8c1815269c14f01ef9d3426bc6e1c8209",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/assets/consistency_manifest_template.json"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/assets/manuscript_manifest_template.json",
+      "sha256": "914052ff25b44072a07dce2ae8171524b717894ad7d2103054356115b9dd6c22",
+      "git_blob": "7e68378e36fa8120eca16bfac3d69f1d8007c1d7",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/assets/manuscript_manifest_template.json"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/assets/manuscript_scaffold.md",
+      "sha256": "55305ba311ff4e2459a31a99b3f1b9da44d79499332399a9216b5f92cb412ab2",
+      "git_blob": "96cdd508ad5caed48bd97a504d3be98287b2250f",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/assets/manuscript_scaffold.md"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/assets/reporting_coverage_template.json",
+      "sha256": "886ca599622c1dfaedde7649ec47e973b4fbe6081cac6a6afaf24ace899d46a9",
+      "git_blob": "7ef65f95f4e09d45d76b6a068c5eff74ca3a98f6",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/assets/reporting_coverage_template.json"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/assets/reporting_guidelines.json",
+      "sha256": "215f8c55bd40bda0569f2e81556030ff575319e25276b1e1ae70e2cc7475ddcd",
+      "git_blob": "97daa2730c606a9b8060db7f952560d7ee12bfa3",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/assets/reporting_guidelines.json"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/assets/source_manifest_template.json",
+      "sha256": "fc6f65a8571b717691ac717f325825a608190f271e8b79650b711cc95f5b0a36",
+      "git_blob": "666c084b4dc530e1260442e24790e35b7e1c14ec",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/assets/source_manifest_template.json"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/references/authorship_ai_confidentiality.md",
+      "sha256": "0200e3ad8eafaedec26bce2b9895cda81c6c9325790507509134373a0ca41fe2",
+      "git_blob": "dcddcb4ecde28f93a1a5c23b9fac182d0716bc54",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/references/authorship_ai_confidentiality.md"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/references/citation_styles.md",
+      "sha256": "338c08d8fba6fbf7437aad4dd99db5bccf3f597fa6650c562fae0c7ca422e572",
+      "git_blob": "7f82a625fa96c5abef58659a64c65070b4807c67",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/references/citation_styles.md"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/references/cli_reference.md",
+      "sha256": "05b15a587277e37dbc6161532dce58c8ccf647e22f21861ebcbac22954453e75",
+      "git_blob": "05c1d113720af67cad6458e8bddadcdbcc49ebdd",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/references/cli_reference.md"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/references/evidence_workflow.md",
+      "sha256": "346c867d71e8cf1db6e3684a64714925a3966fcaeb1db853d7ddb07c6a6f607b",
+      "git_blob": "6a54eb95d87be854d38046851c87f2a08a487390",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/references/evidence_workflow.md"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/references/figures_tables.md",
+      "sha256": "212d10f3e7a01325d2518c4aab54a4fc04a67e4aa94e959cead199c425a0f4d6",
+      "git_blob": "7022338d438e439aa475b4ecacf6ba7314b26aed",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/references/figures_tables.md"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/references/imrad_structure.md",
+      "sha256": "8a1201f8e58a045736a5bc65a47f239c894be6946716e969c0b77aa90a7e8e39",
+      "git_blob": "c53506c127ee6f5feb9f6a262398dc85243e73bb",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/references/imrad_structure.md"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/references/journal_policies.md",
+      "sha256": "aefbd73c5a8a23be076b210a910f026ece748a73b4593cb99e885879bd61d2c2",
+      "git_blob": "6750fd916fcddc53077a1de5fbf50ca9015835b2",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/references/journal_policies.md"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/references/professional_report_formatting.md",
+      "sha256": "c269fd256bda6a9389bfd5ffefa8eff8876b96d92f8391e8a01fa80910bb35d3",
+      "git_blob": "6238874aa69129b4f206d5b552325463a9b33653",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/references/professional_report_formatting.md"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/references/reporting_guidelines.md",
+      "sha256": "4a74d4613742bb26fe3d74596998b9e75ea8a2694a012222b6d9636e121a1f0d",
+      "git_blob": "fe55f07c153bd1e939f612247fc53ff836d34e35",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/references/reporting_guidelines.md"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/references/research_integrity_open_science.md",
+      "sha256": "f8f91010537acf4b78616d7410d23b85030f94d66e9d36db03d6e632ffb56100",
+      "git_blob": "63eb73027c03d25170649a2d10a67c1eef365585",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/references/research_integrity_open_science.md"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/references/source_ledger.md",
+      "sha256": "1692a3bea432dfde6eb1e7ca7054d0dd8652b1bef6b97322ea3c30f0ff68d5b3",
+      "git_blob": "f5cf28854c089fb9c7fd2afe30cd29312ee426ea",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/references/source_ledger.md"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/references/writing_principles.md",
+      "sha256": "58d4b32f63446c0b082f163314fdcf0d41a50568ad392d34ba992e24fadae764",
+      "git_blob": "5fcd5012957fe6670e1e31e103c51d8cfbefa048",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/references/writing_principles.md"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/scripts/_common.py",
+      "sha256": "8cc192d82d219d1ec9720f8a8ab0c440fb35f2562fdeaeb7432a38d18e5e7b42",
+      "git_blob": "fd4a863823f76529f26531142d26a87bfca47ffa",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/scripts/_common.py"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/scripts/audit_claims.py",
+      "sha256": "6074f51663e6863cf28168824a3f440b5acce9734c3c3f72590ba89c88a23c06",
+      "git_blob": "299f73fe51111471b697f0c7ce1f251e611d5945",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/scripts/audit_claims.py"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/scripts/check_consistency.py",
+      "sha256": "5bd1f0dcbcccdac31e422b5a7b220d1ab1272a7eed906a62c0a5f2518e495d87",
+      "git_blob": "415be5ce6dae79965f00a3c7cada62a9f012e547",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/scripts/check_consistency.py"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/scripts/check_references.py",
+      "sha256": "a262d6e935e69ec1c1f25a36b8a12b6905b3f3dee0a11d94557d3f69857c5f07",
+      "git_blob": "dbc3830643883f785ddc41a9b7a18bef1f4a7c5a",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/scripts/check_references.py"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/scripts/lint_manuscript.py",
+      "sha256": "08ff45315c4dadd1c91104e3639b6bec7a6086c000830dc9d0b2b965895b3398",
+      "git_blob": "81472e6e476a31c582a193761a03fb66e9d0fdfe",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/scripts/lint_manuscript.py"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/scripts/scaffold_manuscript.py",
+      "sha256": "69e9a82c7d0608646872c0f4ad08b538f0c67175b48601d9d52ea527334ce4ae",
+      "git_blob": "f60dd74b9b4f2c65faf1f4703e193cb7e8f1fe80",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/scripts/scaffold_manuscript.py"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/scripts/select_reporting_guidelines.py",
+      "sha256": "d130036ab1df6486cb54431a168207af03a52c626459ba7471041b0ee5aab567",
+      "git_blob": "7d23b877cef342ba21074fcfaec7dd47c00a7607",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/scripts/select_reporting_guidelines.py"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/scripts/validate_authorship.py",
+      "sha256": "31572a61ff61fe58f0b3f4c5b0e0e44bd9de5b865772f563dd5413876c186788",
+      "git_blob": "5b62a08b2433a54544b3a578a12735cc6cc91885",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/scripts/validate_authorship.py"
+    },
+    {
+      "path": "skills/scientific/scientific-writing/scripts/validate_manifest.py",
+      "sha256": "6f87919db5aa5fb5ba929b6566c892a0d6881a9e46d8a9646186c6cac01e13d2",
+      "git_blob": "8ad84a317a904b6f7b137691ca7d1cb27d1bb30f",
+      "source": "scientific",
+      "original_path": "skills/scientific-writing/scripts/validate_manifest.py"
+    },
+    {
+      "path": "skills/scientific/scikit-learn/SKILL.md",
+      "sha256": "a1765797d072ab40094522abe68fb04505d0881f66b7dfceeb8582422dbe488d",
+      "git_blob": "9e26cff8bd282c523b645719c817c1415e0ddb3f",
+      "source": "scientific",
+      "original_path": "skills/scikit-learn/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/scikit-learn/references/common_workflows.md",
+      "sha256": "dfe19c80358acb5f418a21cea4de3b7e83733481441f3c76d0a2ead4420261de",
+      "git_blob": "aaa5b03bf7cf5c594563ed2088c917388a79ac1e",
+      "source": "scientific",
+      "original_path": "skills/scikit-learn/references/common_workflows.md"
+    },
+    {
+      "path": "skills/scientific/scikit-learn/references/core_capabilities.md",
+      "sha256": "c869d9c207fcfc345207d397021a289f3820492ddf0fcd0b3a56a336bd0e1453",
+      "git_blob": "2af06ddb50e73d02e137e523dc5bbd45a0f02e99",
+      "source": "scientific",
+      "original_path": "skills/scikit-learn/references/core_capabilities.md"
+    },
+    {
+      "path": "skills/scientific/scikit-learn/references/model_evaluation.md",
+      "sha256": "e6f581c0ce2abffaac2f0bafc1a7bfbe86ec18f8969c6e9b91cc732a12a5fea5",
+      "git_blob": "029028aebaca4e2459a9fb2f088f57784a67d46b",
+      "source": "scientific",
+      "original_path": "skills/scikit-learn/references/model_evaluation.md"
+    },
+    {
+      "path": "skills/scientific/scikit-learn/references/pipelines_and_composition.md",
+      "sha256": "a1810cd67dc9141d962fa1972e11b06be6bd437213e10a563e5ec4256fb274a9",
+      "git_blob": "e12dd329aaf34c4474def8df80971bc6d4fbe001",
+      "source": "scientific",
+      "original_path": "skills/scikit-learn/references/pipelines_and_composition.md"
+    },
+    {
+      "path": "skills/scientific/scikit-learn/references/preprocessing.md",
+      "sha256": "098506f0ca83e57d0c7cccd166164d025552ad7310b79d1010f5ff34e1cc4818",
+      "git_blob": "35ff7e8558bb7a0ad9cd870d1d303fc3908f0d6c",
+      "source": "scientific",
+      "original_path": "skills/scikit-learn/references/preprocessing.md"
+    },
+    {
+      "path": "skills/scientific/scikit-learn/references/quick_reference.md",
+      "sha256": "5401b75fdaa10bf393b024f3c559631011c7be233d2313da37a3f27d7389659a",
+      "git_blob": "f899eaeb382d860424a20adb13895750394bcf39",
+      "source": "scientific",
+      "original_path": "skills/scikit-learn/references/quick_reference.md"
+    },
+    {
+      "path": "skills/scientific/scikit-learn/references/supervised_learning.md",
+      "sha256": "d4e5911d175c3a349dd42e33c984b05cdafce230f264b6774996d0eeef36608a",
+      "git_blob": "758728c3b29aa49beed9d1ea5ebc0965d7d26aea",
+      "source": "scientific",
+      "original_path": "skills/scikit-learn/references/supervised_learning.md"
+    },
+    {
+      "path": "skills/scientific/scikit-learn/references/unsupervised_learning.md",
+      "sha256": "cb476ef499fe35ee2c0416fdc31abad42384ac0110f6d3932901e99b039ae1b1",
+      "git_blob": "75c06cfbbbd28535411a8214dc2168db0e39447d",
+      "source": "scientific",
+      "original_path": "skills/scikit-learn/references/unsupervised_learning.md"
+    },
+    {
+      "path": "skills/scientific/scikit-learn/scripts/classification_pipeline.py",
+      "sha256": "46abbb2b11095147cc31314405910b211c313d142f2480599f8508d47e5809f3",
+      "git_blob": "32f00ab59488c4e6ff6aedbf603c557011a03c4f",
+      "source": "scientific",
+      "original_path": "skills/scikit-learn/scripts/classification_pipeline.py"
+    },
+    {
+      "path": "skills/scientific/scikit-learn/scripts/clustering_analysis.py",
+      "sha256": "5d1f962a70e049907a39a75cd7a130000a5d3e3de5a4fa4889d07f007c052a17",
+      "git_blob": "9edcac0e3ffa2fb8b8af709c1f2ce233f8a32c8f",
+      "source": "scientific",
+      "original_path": "skills/scikit-learn/scripts/clustering_analysis.py"
+    },
+    {
+      "path": "skills/scientific/seaborn/SKILL.md",
+      "sha256": "d1500d1e3d9db1db4c72cd272861378d1b98b0b5a5a98e8a3fca5a45bc0c6b2e",
+      "git_blob": "89aafe0b2b051e017f7340b76c57e37b1d39de0a",
+      "source": "scientific",
+      "original_path": "skills/seaborn/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/seaborn/references/examples.md",
+      "sha256": "9ac123a232f3aca67a71e0d8132e2b9bd60ba0adcd8871e0368aea9dfc494577",
+      "git_blob": "5aab7da54b6e3d02a055025c67866ba6449377d0",
+      "source": "scientific",
+      "original_path": "skills/seaborn/references/examples.md"
+    },
+    {
+      "path": "skills/scientific/seaborn/references/function_reference.md",
+      "sha256": "0b667b9154898ce9d6096cd6bc7af72ca9e50f8f55a7dbcc4d0c03a3f05ff08a",
+      "git_blob": "0cf3edb544a8e9095503748b360121a71bbc41ba",
+      "source": "scientific",
+      "original_path": "skills/seaborn/references/function_reference.md"
+    },
+    {
+      "path": "skills/scientific/seaborn/references/grids_and_levels.md",
+      "sha256": "03831ff54cc1885934c9bb51223fded6f6ff282f23c56653b35641c8c073f27a",
+      "git_blob": "29511008197e811374d3de5cf6fdcbe494de3d37",
+      "source": "scientific",
+      "original_path": "skills/seaborn/references/grids_and_levels.md"
+    },
+    {
+      "path": "skills/scientific/seaborn/references/objects_interface.md",
+      "sha256": "c3ddb1b2f97d77d9c70c1f079c99b9355b3d8c18874912522032be14d653ea17",
+      "git_blob": "318662428578ca17a6d5468f773a65b96b97988b",
+      "source": "scientific",
+      "original_path": "skills/seaborn/references/objects_interface.md"
+    },
+    {
+      "path": "skills/scientific/seaborn/references/palettes_and_theming.md",
+      "sha256": "d7b8767e1533c5753d2b8792bcc2edff21c28f116f6e05bb200a2b3b1a0799c5",
+      "git_blob": "371662a5f1f7077b5f95c4c8dc8abfdeb340fee0",
+      "source": "scientific",
+      "original_path": "skills/seaborn/references/palettes_and_theming.md"
+    },
+    {
+      "path": "skills/scientific/seaborn/references/patterns_and_troubleshooting.md",
+      "sha256": "65c6afdc6551f8ec240a8b3316f2f4739a4734b59267b9c3f486ad6428458cac",
+      "git_blob": "105ef88369922517acb34313b3513bf5047f2222",
+      "source": "scientific",
+      "original_path": "skills/seaborn/references/patterns_and_troubleshooting.md"
+    },
+    {
+      "path": "skills/scientific/seaborn/references/plotting_functions.md",
+      "sha256": "9a3e88895a33a2d9329b365987491981a695226fb9ed97ccb91f334d28c56385",
+      "git_blob": "263a2d35d1045031d836503d854ada6a1c76942e",
+      "source": "scientific",
+      "original_path": "skills/seaborn/references/plotting_functions.md"
+    },
+    {
+      "path": "skills/scientific/shap/SKILL.md",
+      "sha256": "9c395662e608accd60acb62158f1d25299b12ec0e40f9f94b70a46ec527d52c1",
+      "git_blob": "b04b316bc8871705dbbaef72f5f3f88c2972df1f",
+      "source": "scientific",
+      "original_path": "skills/shap/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/shap/references/data-maskers.md",
+      "sha256": "fe586f1d7aac5c799437506c2353dc7c0b4916a09c10ea714b22db49aaa12f12",
+      "git_blob": "519e1d7c353b9babd68e6aa5702253cb91e395ea",
+      "source": "scientific",
+      "original_path": "skills/shap/references/data-maskers.md"
+    },
+    {
+      "path": "skills/scientific/shap/references/explainers.md",
+      "sha256": "d173b54e0ee1d5c5e627609967000926fd6036e8efba282534f68857d9cdefca",
+      "git_blob": "c98fcfad8ef999a4fc206f7b793c5a7d8ffd210c",
+      "source": "scientific",
+      "original_path": "skills/shap/references/explainers.md"
+    },
+    {
+      "path": "skills/scientific/shap/references/migration.md",
+      "sha256": "81278c5d30634b1e2f16bf7b6b703b2b968bfa01636bd7eecae2201baa76e721",
+      "git_blob": "04dbf3a5a823e5d310fa91b68549afb022a9b53b",
+      "source": "scientific",
+      "original_path": "skills/shap/references/migration.md"
+    },
+    {
+      "path": "skills/scientific/shap/references/modalities.md",
+      "sha256": "dd19dc010438ed9dca06bce06d3820d617c2fa5740bf0ac86706081ae2ade518",
+      "git_blob": "78d6056823213f92fcfd8cc40c0d8698777229dd",
+      "source": "scientific",
+      "original_path": "skills/shap/references/modalities.md"
+    },
+    {
+      "path": "skills/scientific/shap/references/plots.md",
+      "sha256": "634067fd6d2c951ac4db35a182109f8313be501b6fcd04e0d99e7957f77d3ec2",
+      "git_blob": "6c08d0cd706bdd3ad0a44f836272339bbad430cb",
+      "source": "scientific",
+      "original_path": "skills/shap/references/plots.md"
+    },
+    {
+      "path": "skills/scientific/shap/references/theory.md",
+      "sha256": "103d0f50131649c63d6c0895a723d28f5fc175cb5ef923adec0655adc7a136dd",
+      "git_blob": "a4bba4442d31176df3668923077fa1045c0fb8f4",
+      "source": "scientific",
+      "original_path": "skills/shap/references/theory.md"
+    },
+    {
+      "path": "skills/scientific/shap/references/troubleshooting.md",
+      "sha256": "92ddecfa7a40e30274b812f14abd0ae2e1ec9ab6f14d1a93e77cb15208e754f8",
+      "git_blob": "62ec1df3381550aeca6570173988ec145a804fbf",
+      "source": "scientific",
+      "original_path": "skills/shap/references/troubleshooting.md"
+    },
+    {
+      "path": "skills/scientific/shap/references/workflows.md",
+      "sha256": "d227b27899216451daa89b145c6f9e0f4850efacba687d0db00a06921743132e",
+      "git_blob": "d4ace2b9de0725f711270fb34780604de8dda425",
+      "source": "scientific",
+      "original_path": "skills/shap/references/workflows.md"
+    },
+    {
+      "path": "skills/scientific/shap/scripts/tabular_report.py",
+      "sha256": "06161aefd48914406f41ad8b26389853537235c5577a962a29fb4a246013214e",
+      "git_blob": "38d97912c2e9b55575182f1926ac860c6c2b248f",
+      "source": "scientific",
+      "original_path": "skills/shap/scripts/tabular_report.py"
+    },
+    {
+      "path": "skills/scientific/simpy/SKILL.md",
+      "sha256": "027244a3587e70c3e2f1aed4bfb5d737cb24fdc6b2ad276302ed81c02e38a7fc",
+      "git_blob": "951601caa5bc475d2e3eadc3f2c11e2eaf59ed0c",
+      "source": "scientific",
+      "original_path": "skills/simpy/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/simpy/references/cli-guide.md",
+      "sha256": "b4a755812b5d3e588ef21ef1f0c38b9aed487a9d0ff959a69735753fc7d394b7",
+      "git_blob": "b65d92e12ba9e8064d465e986754ef848370e60a",
+      "source": "scientific",
+      "original_path": "skills/simpy/references/cli-guide.md"
+    },
+    {
+      "path": "skills/scientific/simpy/references/events.md",
+      "sha256": "aa9995f0f5e374f2df19f12e73bde5abdeb5ed17a2a993cf61aa823151c67c02",
+      "git_blob": "168926eeb766c0cb53d27fbfd6a62b885d2ab52b",
+      "source": "scientific",
+      "original_path": "skills/simpy/references/events.md"
+    },
+    {
+      "path": "skills/scientific/simpy/references/monitoring.md",
+      "sha256": "44c8448e977311715f8ddd293cfb76df722c72b388892df6ad616261820ad983",
+      "git_blob": "c3e847466816fbb624cbd9456635fc8389f5c154",
+      "source": "scientific",
+      "original_path": "skills/simpy/references/monitoring.md"
+    },
+    {
+      "path": "skills/scientific/simpy/references/process-interaction.md",
+      "sha256": "e50aa436664d48de65e7b51d1cf4f5b6dbf8d02559094c0c52fb18c782b772d7",
+      "git_blob": "28439e856f616fe4e821a61361fad2bb7fe9dde7",
+      "source": "scientific",
+      "original_path": "skills/simpy/references/process-interaction.md"
+    },
+    {
+      "path": "skills/scientific/simpy/references/real-time.md",
+      "sha256": "700aaba4f10e7dad87da05166daf127a905aff2c16a12ac5917536c789e53dd1",
+      "git_blob": "06c9a91b3ccb98643c808f2ac15778a89b0551ac",
+      "source": "scientific",
+      "original_path": "skills/simpy/references/real-time.md"
+    },
+    {
+      "path": "skills/scientific/simpy/references/resources.md",
+      "sha256": "5763a4756a2a50a70a2650a5406777cd4afc481db21ed6911293903adc262502",
+      "git_blob": "bef84011a52acb7d243d09d907c9c1e691966b41",
+      "source": "scientific",
+      "original_path": "skills/simpy/references/resources.md"
+    },
+    {
+      "path": "skills/scientific/simpy/references/simulation-methodology.md",
+      "sha256": "e25164d41106c13bed7845d8167e38acbded4d2073b58dee5613d95bd50fb9cf",
+      "git_blob": "0d127aa19a8190376bb7bb2319ba52526583dcb3",
+      "source": "scientific",
+      "original_path": "skills/simpy/references/simulation-methodology.md"
+    },
+    {
+      "path": "skills/scientific/simpy/references/sources.md",
+      "sha256": "a8b1a39038477a382588c02cf4763d276bc4032c84cb9d34952bac8e7f9d0a4e",
+      "git_blob": "07e78337d80bf5d1897cb21894c7f32fb7519621",
+      "source": "scientific",
+      "original_path": "skills/simpy/references/sources.md"
+    },
+    {
+      "path": "skills/scientific/simpy/scripts/_common.py",
+      "sha256": "ccf17251d29de7b8d53029fc277218874f291fd6976c47486d1cb2113a735b60",
+      "git_blob": "69302b34a243592362540b48975458902d9161cc",
+      "source": "scientific",
+      "original_path": "skills/simpy/scripts/_common.py"
+    },
+    {
+      "path": "skills/scientific/simpy/scripts/basic_simulation_template.py",
+      "sha256": "010adb7db53981afd78e57b6df37b45a5ad6386ed4c0cede13d350177cb89712",
+      "git_blob": "589e9184f6fdc8cfad47d103d9c3f298f07824f3",
+      "source": "scientific",
+      "original_path": "skills/simpy/scripts/basic_simulation_template.py"
+    },
+    {
+      "path": "skills/scientific/simpy/scripts/bounded_queue_scenario.py",
+      "sha256": "8d8de80d5c241c8c677754810ce293d667498e618493a75418b35247e5613f0f",
+      "git_blob": "8fe6fedd3daf0c2070c0fc3fd398d5f89ee596dc",
+      "source": "scientific",
+      "original_path": "skills/simpy/scripts/bounded_queue_scenario.py"
+    },
+    {
+      "path": "skills/scientific/simpy/scripts/event_trace_summary.py",
+      "sha256": "79de6801a69365ac8b0b4832c47e21f87b2aee875a42467b82bfaec3a7569e4b",
+      "git_blob": "8f0c11641f71e78197344f52f3ec994045394953",
+      "source": "scientific",
+      "original_path": "skills/simpy/scripts/event_trace_summary.py"
+    },
+    {
+      "path": "skills/scientific/simpy/scripts/replication_runner.py",
+      "sha256": "4160eb858779df62171d4dbbf459bb003666e1995791b401b253dce47b9c56da",
+      "git_blob": "1b74dcadc767fd12ef4e6bbbb0f6f8d188c9eac1",
+      "source": "scientific",
+      "original_path": "skills/simpy/scripts/replication_runner.py"
+    },
+    {
+      "path": "skills/scientific/simpy/scripts/resource_monitor.py",
+      "sha256": "04ce449920627cf343d423ca5d86b990a4e5b5a80e2b10f9403d4e3d5c42f904",
+      "git_blob": "ae3d365235eee116bf0e4359007ef117cfb294de",
+      "source": "scientific",
+      "original_path": "skills/simpy/scripts/resource_monitor.py"
+    },
+    {
+      "path": "skills/scientific/simpy/scripts/validate_simulation_config.py",
+      "sha256": "2482b5a7d8f389ed892d0e4edfcce13cbd4144e64490513194791f8d1f0e555e",
+      "git_blob": "1d98510a5e35bd5ee4a7369c3b30e23c1fdcad0a",
+      "source": "scientific",
+      "original_path": "skills/simpy/scripts/validate_simulation_config.py"
+    },
+    {
+      "path": "skills/scientific/statistical-analysis/SKILL.md",
+      "sha256": "e112848726b3713267cac65e4e2c15491a0a26ee1ed628db01195f7e43f97997",
+      "git_blob": "4ea7453a12e63f0dbc31d7a47ed41fe3ff4c4c1a",
+      "source": "scientific",
+      "original_path": "skills/statistical-analysis/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/statistical-analysis/references/assumptions_and_diagnostics.md",
+      "sha256": "6e1ebc110c092845b93e5c6d28f38c8a990780105ba1865f0bd47c007620b073",
+      "git_blob": "08fa85f9709297dcad84bfbb138b94df7692685c",
+      "source": "scientific",
+      "original_path": "skills/statistical-analysis/references/assumptions_and_diagnostics.md"
+    },
+    {
+      "path": "skills/scientific/statistical-analysis/references/bayesian_statistics.md",
+      "sha256": "34d62e1b20dd82a11497be40e07c93e4fdb555d56e4944e200f881c1b7629cbf",
+      "git_blob": "e78e65e190fd3a68034f0e1b1706383eb0888022",
+      "source": "scientific",
+      "original_path": "skills/statistical-analysis/references/bayesian_statistics.md"
+    },
+    {
+      "path": "skills/scientific/statistical-analysis/references/effect_sizes_and_power.md",
+      "sha256": "5e1321c9058b2931a1bd2a753c7a8f4295f58274412d62e99a34eabd478e42b2",
+      "git_blob": "44d0c74e9d9d416485b2d7a8f56010494d907bcc",
+      "source": "scientific",
+      "original_path": "skills/statistical-analysis/references/effect_sizes_and_power.md"
+    },
+    {
+      "path": "skills/scientific/statistical-analysis/references/reporting_standards.md",
+      "sha256": "0a30a1bec63231c94c9c285977acaa4218c50a34c8385857d18f62c61ac817b7",
+      "git_blob": "38e0ccd4b1d835504f70a1cea3a6526667fe890a",
+      "source": "scientific",
+      "original_path": "skills/statistical-analysis/references/reporting_standards.md"
+    },
+    {
+      "path": "skills/scientific/statistical-analysis/references/test_selection_guide.md",
+      "sha256": "e72e00b6ebe9450e5e84849503db223c4908a8d9a68c3b87cf0ab8ec3254fe83",
+      "git_blob": "c518d9e57aee5f8713d153cdc6fe154a9293a9e7",
+      "source": "scientific",
+      "original_path": "skills/statistical-analysis/references/test_selection_guide.md"
+    },
+    {
+      "path": "skills/scientific/statistical-analysis/scripts/assumption_checks.py",
+      "sha256": "3e37a4e04407b5f040f103962ed0e73935d114d3892ee45b5a06a1da42c10341",
+      "git_blob": "a55993050ec75027fc7e9b465b4c0b718548b198",
+      "source": "scientific",
+      "original_path": "skills/statistical-analysis/scripts/assumption_checks.py"
+    },
+    {
+      "path": "skills/scientific/statistical-power/SKILL.md",
+      "sha256": "a969660eafdc3504ac36e49bd7ded00e18b00fe5cef5699940d5d8281e24dd3d",
+      "git_blob": "012cc67f7794ac280ad39383add39afda7ac719a",
+      "source": "scientific",
+      "original_path": "skills/statistical-power/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/statistical-power/references/closed_form_recipes.md",
+      "sha256": "c303aa5b5103077304254f48309169609a3b0537748c68e0df4abd33cb9d4384",
+      "git_blob": "da665e2850ced4cfa1084672b5471d6a0bafb0d2",
+      "source": "scientific",
+      "original_path": "skills/statistical-power/references/closed_form_recipes.md"
+    },
+    {
+      "path": "skills/scientific/statistical-power/references/effect_sizes.md",
+      "sha256": "b2e3c9578dce59222797ea55e9bc2c3883764adfdfdc0eed3793fb4d71fbf0a7",
+      "git_blob": "38594287c2c10f933ee7344201f1b438ebb54a8c",
+      "source": "scientific",
+      "original_path": "skills/statistical-power/references/effect_sizes.md"
+    },
+    {
+      "path": "skills/scientific/statistical-power/references/simulation_based_power.md",
+      "sha256": "963fd56791e6db1bffb94efda7c9bef9c3195e3dec3e2a9918d17f3536ec150f",
+      "git_blob": "857373f4173035068f4eb39d80900af7329718cd",
+      "source": "scientific",
+      "original_path": "skills/statistical-power/references/simulation_based_power.md"
+    },
+    {
+      "path": "skills/scientific/statistical-power/scripts/power.py",
+      "sha256": "9124b7c657ccbfe8b41c777bd9e17ae076641939e4ae93b4ba17f2de18284b7d",
+      "git_blob": "2703c9c3a23f5b0098db553d92151860b3869b1e",
+      "source": "scientific",
+      "original_path": "skills/statistical-power/scripts/power.py"
+    },
+    {
+      "path": "skills/scientific/statistical-power/scripts/simulate_power.py",
+      "sha256": "bfbe75908ca071528b7b02aa1ed53949a7291f928f30634abe29b3ce23c564f4",
+      "git_blob": "f043dfb94e7e1306d30361c5977a856f5bf00846",
+      "source": "scientific",
+      "original_path": "skills/statistical-power/scripts/simulate_power.py"
+    },
+    {
+      "path": "skills/scientific/statsmodels/SKILL.md",
+      "sha256": "9e6c034bb4acbf0972fda18892d2feea907885ac5ad7194d220182d8810295a3",
+      "git_blob": "0af65089389b2602e857d503c7874154c6c9de4c",
+      "source": "scientific",
+      "original_path": "skills/statsmodels/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/statsmodels/references/discrete_choice.md",
+      "sha256": "30422e14c2e05bfc4a3da924086c8f067b6e4eb9c1c828ec7f25ab79ed16d54e",
+      "git_blob": "d8454071067bdc0f439a212879559b95888b1697",
+      "source": "scientific",
+      "original_path": "skills/statsmodels/references/discrete_choice.md"
+    },
+    {
+      "path": "skills/scientific/statsmodels/references/glm.md",
+      "sha256": "dca241c58df3b08c05aa4f0a96e4efd8ebb24ce37c57dd23402c236f86db57e4",
+      "git_blob": "16bdb164548bd984b03b28352ad6fea329f2ee39",
+      "source": "scientific",
+      "original_path": "skills/statsmodels/references/glm.md"
+    },
+    {
+      "path": "skills/scientific/statsmodels/references/linear_models.md",
+      "sha256": "a14ce5ba795442bc8805f6d59e9a397efe9e6587b09b19dcaba40e88d3c4654c",
+      "git_blob": "c5125e3eca596e8ae9e2c09218307496597b89f4",
+      "source": "scientific",
+      "original_path": "skills/statsmodels/references/linear_models.md"
+    },
+    {
+      "path": "skills/scientific/statsmodels/references/model_selection.md",
+      "sha256": "5666665df87dccdb82ddae0d2ffcf13c7e681fee6b410ea279a8edf4688ad75a",
+      "git_blob": "b0a415e46393d90ab9f88ceeb273b0679dfecbe3",
+      "source": "scientific",
+      "original_path": "skills/statsmodels/references/model_selection.md"
+    },
+    {
+      "path": "skills/scientific/statsmodels/references/modeling_capabilities.md",
+      "sha256": "7794c4a3d7c82e647f4705caa47614796f34cc07db9d11bc057dec2310e9787c",
+      "git_blob": "c7282c64e2b301bdba4c055befa9abbd49704546",
+      "source": "scientific",
+      "original_path": "skills/statsmodels/references/modeling_capabilities.md"
+    },
+    {
+      "path": "skills/scientific/statsmodels/references/quick_start_guide.md",
+      "sha256": "202c61810e3bb59a72f1736c6624899c8ad0c2eabffbf11eff98a987f13eaa2d",
+      "git_blob": "b5397f3edd47ec2c6237d6408303155cbff8c2f4",
+      "source": "scientific",
+      "original_path": "skills/statsmodels/references/quick_start_guide.md"
+    },
+    {
+      "path": "skills/scientific/statsmodels/references/review.md",
+      "sha256": "38d49c7d705d250376c013be489bc5dad2b94b9373e1c7aaa0afe51980af29da",
+      "git_blob": "da2e2c1a2299b03a55f6536f9c321d1456afd79b",
+      "source": "scientific",
+      "original_path": "skills/statsmodels/references/review.md"
+    },
+    {
+      "path": "skills/scientific/statsmodels/references/stats_diagnostics.md",
+      "sha256": "23fd23d9b415b9060151409220f03f203cc1775d517b51d978d5ffe8edad009e",
+      "git_blob": "90c7625968542d648708be44316e9bcaa4130859",
+      "source": "scientific",
+      "original_path": "skills/statsmodels/references/stats_diagnostics.md"
+    },
+    {
+      "path": "skills/scientific/statsmodels/references/time_series.md",
+      "sha256": "29b97f1de7fedd5be582cd6e4168403978a5094f54211ccfc53b896f3bece04e",
+      "git_blob": "9fec06d4abb9677282bd2494a4d27e6488ae12b6",
+      "source": "scientific",
+      "original_path": "skills/statsmodels/references/time_series.md"
+    },
+    {
+      "path": "skills/scientific/sympy/SKILL.md",
+      "sha256": "bb97087bdddccc845401737ddc7f7a8da1c14ced5e8d40da01271c991ac46e23",
+      "git_blob": "6eb0e837c3cf88c0b1a8107cfba3cbd18557d9e6",
+      "source": "scientific",
+      "original_path": "skills/sympy/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/sympy/references/advanced-topics.md",
+      "sha256": "cff0c044c5d7c7f65235f35a7c0fe19e41a42c27393c9aa7f38a31f00ed28e81",
+      "git_blob": "540bfbff659edaac68ee73300e41ddc3fbfe9828",
+      "source": "scientific",
+      "original_path": "skills/sympy/references/advanced-topics.md"
+    },
+    {
+      "path": "skills/scientific/sympy/references/code-generation-printing.md",
+      "sha256": "6a547f4dfd6975762d61d7effd47c9613e16d345e2e1dab89549bfc465f7e404",
+      "git_blob": "1a862c7e03ab8c975596a950197697132f7d7942",
+      "source": "scientific",
+      "original_path": "skills/sympy/references/code-generation-printing.md"
+    },
+    {
+      "path": "skills/scientific/sympy/references/core-capabilities.md",
+      "sha256": "2c7d55c127ccd5d4d0792892025979c421573f2662c5cededb6cbcf80ee61888",
+      "git_blob": "feaf7520eed41fd4a72c1cd4d1437bdd388864bf",
+      "source": "scientific",
+      "original_path": "skills/sympy/references/core-capabilities.md"
+    },
+    {
+      "path": "skills/scientific/sympy/references/core_capabilities.md",
+      "sha256": "69fffa94caf62276112108bbeff5b7dd4281a5b40c07e44eea381f46f00a6011",
+      "git_blob": "b50094c2d4f4c70d1a72fa0096a231d94cc06e89",
+      "source": "scientific",
+      "original_path": "skills/sympy/references/core_capabilities.md"
+    },
+    {
+      "path": "skills/scientific/sympy/references/matrices-linear-algebra.md",
+      "sha256": "fd64e48e917cf0a71bb0d744e8cfee345a98284256a84fb55793fe4d9783272d",
+      "git_blob": "2a8f6430c262591850b32dcc3ac959131862e210",
+      "source": "scientific",
+      "original_path": "skills/sympy/references/matrices-linear-algebra.md"
+    },
+    {
+      "path": "skills/scientific/sympy/references/physics-mechanics.md",
+      "sha256": "0d015cf60861aa5fe1598a76e08d612a758f0c0895bbd1ce1dcbfbc9d4bfaf8c",
+      "git_blob": "3826e0d1918aae6955c2e443657cf4a620545dfa",
+      "source": "scientific",
+      "original_path": "skills/sympy/references/physics-mechanics.md"
+    },
+    {
+      "path": "skills/scientific/sympy/references/review.md",
+      "sha256": "03d4db2d0432cf7ec3a21b2746da7b96809aa7613d17c101d16460f5ec732ab1",
+      "git_blob": "f8c5028a14734d56ab86d31d36b58bcc0b2df88c",
+      "source": "scientific",
+      "original_path": "skills/sympy/references/review.md"
+    },
+    {
+      "path": "skills/scientific/uncertainty-and-units/SKILL.md",
+      "sha256": "caaafa079a4eaac6012717bcf705dec0417b5434f5dbd1af934a3a36ad375722",
+      "git_blob": "28bcc333961e29f41681a7b7afdd01f402d54646",
+      "source": "scientific",
+      "original_path": "skills/uncertainty-and-units/SKILL.md"
+    },
+    {
+      "path": "skills/scientific/uncertainty-and-units/references/domain-conversions.md",
+      "sha256": "7ab73bbd69acbd23fac74ae9f3ad570a6f1501c1a5fd22998cfcd01c725441ca",
+      "git_blob": "1d3919849003ffda63a2f71b64e6a36f3b82811d",
+      "source": "scientific",
+      "original_path": "skills/uncertainty-and-units/references/domain-conversions.md"
+    },
+    {
+      "path": "skills/scientific/uncertainty-and-units/references/gum-methodology.md",
+      "sha256": "def9b0ac9ff3d2912922d121062559b22ff3ec36aed94e183eef3338b4e0430f",
+      "git_blob": "2a6370ccc714cb9dd70976c81b2e2c46661a9721",
+      "source": "scientific",
+      "original_path": "skills/uncertainty-and-units/references/gum-methodology.md"
+    },
+    {
+      "path": "skills/scientific/uncertainty-and-units/references/pint-recipes.md",
+      "sha256": "9fbc1bc7b12267777a0359bf252e52415e6e1683cd8c4c3a6582ddca6cd51baa",
+      "git_blob": "5f41969393d7c3e31f68ce5f42fd0d8d8497fddd",
+      "source": "scientific",
+      "original_path": "skills/uncertainty-and-units/references/pint-recipes.md"
+    },
+    {
+      "path": "skills/scientific/uncertainty-and-units/references/plausibility-scales.md",
+      "sha256": "b9ef8acbc0ff6948ec7dca027cd31b7d73d2157b18bcf0c8e92d60c0029e8131",
+      "git_blob": "5ff02e59bdad42bd4e5910d05f28c6f1650b354b",
+      "source": "scientific",
+      "original_path": "skills/uncertainty-and-units/references/plausibility-scales.md"
+    },
+    {
+      "path": "skills/scientific/uncertainty-and-units/references/reporting-rules.md",
+      "sha256": "8d302b26e0792b866d3249955250e9132c09337639abb8cf36ac3f5cdaf4648e",
+      "git_blob": "07c7c41eb0d9cc5eac59a7f736ca4e4fceb5d077",
+      "source": "scientific",
+      "original_path": "skills/uncertainty-and-units/references/reporting-rules.md"
+    },
+    {
+      "path": "skills/scientific/uncertainty-and-units/references/review.md",
+      "sha256": "59c605f037739927495f0323246168abf9cd2bae5511b1566bb13e775bf00868",
+      "git_blob": "a57ed46f26a5ef7a8d6130fea191aaf339c73b18",
+      "source": "scientific",
+      "original_path": "skills/uncertainty-and-units/references/review.md"
+    },
+    {
+      "path": "skills/scientific/uncertainty-and-units/references/uncertainties-recipes.md",
+      "sha256": "2125796d070c4b13ed007e6d8f498c69698a1ce4917ece4cdda32a887dd7c214",
+      "git_blob": "2a76d889e48bf4fac00501381b01330fd7756432",
+      "source": "scientific",
+      "original_path": "skills/uncertainty-and-units/references/uncertainties-recipes.md"
+    },
+    {
+      "path": "skills/scientific/uncertainty-and-units/scripts/_common.py",
+      "sha256": "9d6b9ecabf92759a5d9f017ae3174673f827328b76cde238d07089f2d99c9323",
+      "git_blob": "745d7050f3f3ce82c0c95fc55720673ecddc23d9",
+      "source": "scientific",
+      "original_path": "skills/uncertainty-and-units/scripts/_common.py"
+    },
+    {
+      "path": "skills/scientific/uncertainty-and-units/scripts/audit_units.py",
+      "sha256": "2b891065c8b801f4a16b8dca2b73a6348c3ecf3fc88569936ded5e7f86a1e429",
+      "git_blob": "11a6fa2c688df0071bb452a000b03701a4d99aeb",
+      "source": "scientific",
+      "original_path": "skills/uncertainty-and-units/scripts/audit_units.py"
+    },
+    {
+      "path": "skills/scientific/uncertainty-and-units/scripts/check_plausibility.py",
+      "sha256": "f4c1bff54a483d08f794f205454ed03fa263008b26cee772bd04d417cc86384f",
+      "git_blob": "099a94e60e82cc23a58fc602e062bbdaea0aa7b5",
+      "source": "scientific",
+      "original_path": "skills/uncertainty-and-units/scripts/check_plausibility.py"
+    },
+    {
+      "path": "skills/scientific/uncertainty-and-units/scripts/convert_units.py",
+      "sha256": "89a9a0aa40a8158d2a739270115778fc1415f1a3cb207a6f17be14278872473a",
+      "git_blob": "52643e9fc256c28a3b7cb849594fbbc89579190a",
+      "source": "scientific",
+      "original_path": "skills/uncertainty-and-units/scripts/convert_units.py"
+    },
+    {
+      "path": "skills/scientific/uncertainty-and-units/scripts/format_result.py",
+      "sha256": "a839041c3f31a67cffda00e895bfed612cbc5748e83c41da83c17ff8f7b17302",
+      "git_blob": "6c4057017bad85eb33d8b61d172019ce947970fd",
+      "source": "scientific",
+      "original_path": "skills/uncertainty-and-units/scripts/format_result.py"
+    },
+    {
+      "path": "skills/scientific/uncertainty-and-units/scripts/propagate_uncertainty.py",
+      "sha256": "6c555f3fc7095ac340d11e8dd69f29f483f309b91af4b3489cd4c5ea468ceb86",
+      "git_blob": "0c31b26b7e753b98e3cbd33600bff8d188c34b16",
+      "source": "scientific",
+      "original_path": "skills/uncertainty-and-units/scripts/propagate_uncertainty.py"
+    },
+    {
+      "path": "skills/scientific/uncertainty-and-units/scripts/uncertainty_budget.py",
+      "sha256": "162699fd5336fca43489757a1c63e81c89deb46aefb51ceb99a24682fde14b44",
+      "git_blob": "175e9e81240b8848d5b9ab17096aa54e5f55744d",
+      "source": "scientific",
+      "original_path": "skills/uncertainty-and-units/scripts/uncertainty_budget.py"
+    },
+    {
+      "path": "skills/superpowers/dispatching-parallel-agents/SKILL.md",
+      "sha256": "1968923066f3b707eb01d1992cdf4c42284c3855f70253b9cd5000ff45fca13c",
+      "git_blob": "3fa091b348bbe0a18eaa0e17e9092c97f7005cbe",
+      "source": "superpowers",
+      "original_path": "skills/dispatching-parallel-agents/SKILL.md"
+    },
+    {
+      "path": "skills/superpowers/systematic-debugging/CREATION-LOG.md",
+      "sha256": "c24733a5b1821bd6bed1fc950261f0b9f4e90097e0bbb96459d8179713730789",
+      "git_blob": "9aa03092809feaf93c9bfa985252f6f1c9624692",
+      "source": "superpowers",
+      "original_path": "skills/systematic-debugging/CREATION-LOG.md"
+    },
+    {
+      "path": "skills/superpowers/systematic-debugging/SKILL.md",
+      "sha256": "51c6435d98c83c42c96ba7c35725a0b2c376cd487fb1a4e6bd0ddbe7e33ef202",
+      "git_blob": "62fc752aaef59a8bbed5d305f4cadc60f8ae07ed",
+      "source": "superpowers",
+      "original_path": "skills/systematic-debugging/SKILL.md"
+    },
+    {
+      "path": "skills/superpowers/systematic-debugging/condition-based-waiting-example.ts",
+      "sha256": "40ae5ebe497fdf310200e43fe986552546d0a22837c0d39e855db1cfd33eb88e",
+      "git_blob": "703a06b653160d060bbf46ab5c6e0cd7446bd592",
+      "source": "superpowers",
+      "original_path": "skills/systematic-debugging/condition-based-waiting-example.ts"
+    },
+    {
+      "path": "skills/superpowers/systematic-debugging/condition-based-waiting.md",
+      "sha256": "e89fec8400d6cd50f43407cec9fab50976ba4d55d0ec2eb51c0bd68036b54c26",
+      "git_blob": "70994f777c586f7d4c43033aac34c7cf0da6688b",
+      "source": "superpowers",
+      "original_path": "skills/systematic-debugging/condition-based-waiting.md"
+    },
+    {
+      "path": "skills/superpowers/systematic-debugging/defense-in-depth.md",
+      "sha256": "1e175fb86fc357e58c6aebf5441e481e1b7868b4380c0456b63a17eefbd18ba7",
+      "git_blob": "e2483354dc2b62478a2624e34ca18bc0efe887b2",
+      "source": "superpowers",
+      "original_path": "skills/systematic-debugging/defense-in-depth.md"
+    },
+    {
+      "path": "skills/superpowers/systematic-debugging/find-polluter.sh",
+      "sha256": "dd7b8f13c4cc2a24b33ff87b18da9248f3e1c80a085c3316224f69ff0fa5c43c",
+      "git_blob": "985f5d08ccf8a3f2d40739cfcaf4413bb24bf1cb",
+      "source": "superpowers",
+      "original_path": "skills/systematic-debugging/find-polluter.sh"
+    },
+    {
+      "path": "skills/superpowers/systematic-debugging/root-cause-tracing.md",
+      "sha256": "75b933b6a8c40bdb2031b10f21654395b56ec6ab6bc7b018c18d3fe57aeb7fb8",
+      "git_blob": "0e72e8f9566b7ef85e814633d1feacad9d0c5868",
+      "source": "superpowers",
+      "original_path": "skills/systematic-debugging/root-cause-tracing.md"
+    },
+    {
+      "path": "skills/superpowers/systematic-debugging/test-academic.md",
+      "sha256": "fe2ba480d78ac0d686dc025f41c2a32a43d642bf533f91b0c6053a04d35d6486",
+      "git_blob": "23a6ed7a2044e0c44d74c3101406140f4851aa41",
+      "source": "superpowers",
+      "original_path": "skills/systematic-debugging/test-academic.md"
+    },
+    {
+      "path": "skills/superpowers/systematic-debugging/test-pressure-1.md",
+      "sha256": "0b6a915db0054577819834c79be9eb614e97bddba10d73768e1fbe91cfed048a",
+      "git_blob": "8d13b467e4a98abfffd12161cbc3c418021d6023",
+      "source": "superpowers",
+      "original_path": "skills/systematic-debugging/test-pressure-1.md"
+    },
+    {
+      "path": "skills/superpowers/systematic-debugging/test-pressure-2.md",
+      "sha256": "b2030aeffba07050e8ad573ddf87486457c4a016a786bb326235bebd856f2016",
+      "git_blob": "2d2315ec8a24ca872bc80d2f4056468ba051462a",
+      "source": "superpowers",
+      "original_path": "skills/systematic-debugging/test-pressure-2.md"
+    },
+    {
+      "path": "skills/superpowers/systematic-debugging/test-pressure-3.md",
+      "sha256": "96b50a52e2c7989c9cf20fb752c47c1e9a3a70dc362f8f7989f8f5b64dac7708",
+      "git_blob": "89734b86fdc756488df315d53e5c3ac2d3752cd8",
+      "source": "superpowers",
+      "original_path": "skills/systematic-debugging/test-pressure-3.md"
+    },
+    {
+      "path": "skills/superpowers/test-driven-development/SKILL.md",
+      "sha256": "64b03fce4aee5a97a93160cea8111f3ba13a17b7c001db4bd5836d67fd10705d",
+      "git_blob": "46838cc9e893c06259e3bdad0fc2425b36242f15",
+      "source": "superpowers",
+      "original_path": "skills/test-driven-development/SKILL.md"
+    },
+    {
+      "path": "skills/superpowers/test-driven-development/writing-good-tests.md",
+      "sha256": "51471c853306ff92ca8bb41dcaea05f31c0e46b03651f8f3c99754b7172f4ae1",
+      "git_blob": "d3c4482fd30b4f9084bb61545fe73939a7502c28",
+      "source": "superpowers",
+      "original_path": "skills/test-driven-development/writing-good-tests.md"
+    },
+    {
+      "path": "skills/superpowers/verification-before-completion/SKILL.md",
+      "sha256": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3",
+      "git_blob": "7d45333cc4a49c57a80df6c1fe2fa777a207afbc",
+      "source": "superpowers",
+      "original_path": "skills/verification-before-completion/SKILL.md"
+    },
+    {
+      "path": "skills/threejs/threejs-fundamentals/SKILL.md",
+      "sha256": "cb6a0db8f05bb7d8196cad0ca6ae245e2baec53da4675e1b94be4fa735ed8a09",
+      "git_blob": "85c223750c222dc91edd2c08383a6b3f7e7b85fe",
+      "source": "threejs",
+      "original_path": "skills/threejs-fundamentals/SKILL.md"
+    },
+    {
+      "path": "skills/threejs/threejs-geometry/SKILL.md",
+      "sha256": "c29c1568cb56e902999b6a50316cd5079c53ee620138148897d269e9716e8da7",
+      "git_blob": "7c1f17b11aa345f94face1ec7033c45b560dc8b2",
+      "source": "threejs",
+      "original_path": "skills/threejs-geometry/SKILL.md"
+    },
+    {
+      "path": "skills/threejs/threejs-lighting/SKILL.md",
+      "sha256": "f12faf79625a7f42952124a5456d338e8399a65e16326c1a6a3239aa8e5ce489",
+      "git_blob": "49370e6e1c9a73096e3089c78246b826fb572cdf",
+      "source": "threejs",
+      "original_path": "skills/threejs-lighting/SKILL.md"
+    },
+    {
+      "path": "skills/threejs/threejs-materials/SKILL.md",
+      "sha256": "7d17cefac80196f3dd5068e2042e66244073925d24a55b7ca77534d594c5bc81",
+      "git_blob": "550a83cd4febc2ee458962deb0da4d67da3b9d13",
+      "source": "threejs",
+      "original_path": "skills/threejs-materials/SKILL.md"
+    },
+    {
+      "path": "skills/threejs/threejs-performance/SKILL.md",
+      "sha256": "dacbf6a43ed280bdfcda2ce9fcf7a3f0ae54c25ed264e62f6e9a0117d6534285",
+      "git_blob": "fcc6a5f992030449736b2a83702a4f79229e9ff2",
+      "source": "threejs",
+      "original_path": "skills/threejs-performance/SKILL.md"
+    },
+    {
+      "path": "skills/threejs/threejs-postprocessing/SKILL.md",
+      "sha256": "0063f5f544215748ed666d878f1d69112094e662792228445a3ab9a56d209fb1",
+      "git_blob": "9e45adb56a967090d3a83a13e1e6b8b2a824cd28",
+      "source": "threejs",
+      "original_path": "skills/threejs-postprocessing/SKILL.md"
+    },
+    {
+      "path": "skills/threejs/threejs-shaders/SKILL.md",
+      "sha256": "8dc55ed6cc348abaad60851ae9f3f5ebcc6e3027dd7f7a55acc1832c73f11bca",
+      "git_blob": "6659866c82ce64cf8b3d8d739aef4b1e25556d1c",
+      "source": "threejs",
+      "original_path": "skills/threejs-shaders/SKILL.md"
+    }
+  ]
+}

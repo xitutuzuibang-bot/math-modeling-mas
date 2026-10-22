@@ -1,0 +1,18 @@
+{
+  "skill": "shuorenhua",
+  "skill_entry": "skills/local/shuorenhua/SKILL.md",
+  "scene": "docs",
+  "level": "minimal-or-standard",
+  "scope": null,
+  "input_path": null,
+  "input_sha256": null,
+  "output_path": null,
+  "output_sha256": null,
+  "references_read": [],
+  "protected_facts_checked": [],
+  "formula_number_unit_citation_checks": [],
+  "changes": [],
+  "fidelity_pass": "pending",
+  "residual_style_pass": "pending",
+  "unresolved": []
+}

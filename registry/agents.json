@@ -1,0 +1,256 @@
+{
+  "agents": [
+    {
+      "id": "controller",
+      "name": "主控",
+      "file": "agents/controller.md",
+      "skills": [
+        "multi-agent-patterns",
+        "filesystem-context",
+        "context-compression",
+        "evaluation",
+        "memory-systems",
+        "tool-design",
+        "context-degradation",
+        "dispatching-parallel-agents",
+        "verification-before-completion",
+        "find-skills",
+        "shuorenhua"
+      ],
+      "default_skills": [
+        "filesystem-context",
+        "multi-agent-patterns"
+      ]
+    },
+    {
+      "id": "research",
+      "name": "题意与文献",
+      "file": "agents/research.md",
+      "skills": [
+        "literature-review",
+        "citation-management",
+        "scientific-critical-thinking",
+        "markitdown",
+        "hypothesis-generation"
+      ],
+      "default_skills": [
+        "literature-review"
+      ]
+    },
+    {
+      "id": "data",
+      "name": "数据分析",
+      "file": "agents/data.md",
+      "skills": [
+        "exploratory-data-analysis",
+        "polars",
+        "statistical-analysis",
+        "statsmodels",
+        "uncertainty-and-units",
+        "geopandas",
+        "markitdown"
+      ],
+      "default_skills": [
+        "exploratory-data-analysis",
+        "uncertainty-and-units"
+      ]
+    },
+    {
+      "id": "modeler",
+      "name": "模型设计",
+      "file": "agents/modeler.md",
+      "skills": [
+        "scientific-brainstorming",
+        "hypothesis-generation",
+        "experimental-design",
+        "uncertainty-and-units",
+        "sympy",
+        "statistical-analysis",
+        "networkx",
+        "pymoo"
+      ],
+      "default_skills": [
+        "scientific-brainstorming",
+        "uncertainty-and-units"
+      ]
+    },
+    {
+      "id": "solver",
+      "name": "计算求解",
+      "file": "agents/solver.md",
+      "skills": [
+        "sympy",
+        "statsmodels",
+        "scikit-learn",
+        "pymc",
+        "pymoo",
+        "networkx",
+        "simpy",
+        "matlab",
+        "polars",
+        "geopandas",
+        "systematic-debugging",
+        "test-driven-development"
+      ],
+      "default_skills": [
+        "systematic-debugging"
+      ]
+    },
+    {
+      "id": "verifier",
+      "name": "独立验证",
+      "file": "agents/verifier.md",
+      "skills": [
+        "verification-before-completion",
+        "scientific-critical-thinking",
+        "statistical-analysis",
+        "statistical-power",
+        "uncertainty-and-units",
+        "sympy",
+        "shap",
+        "evaluation",
+        "systematic-debugging",
+        "experimental-design"
+      ],
+      "default_skills": [
+        "verification-before-completion",
+        "uncertainty-and-units"
+      ]
+    },
+    {
+      "id": "writer",
+      "name": "论文与图表",
+      "file": "agents/writer.md",
+      "skills": [
+        "scientific-writing",
+        "scientific-visualization",
+        "matplotlib",
+        "seaborn",
+        "citation-management",
+        "markitdown",
+        "shuorenhua"
+      ],
+      "default_skills": [
+        "scientific-writing",
+        "scientific-visualization",
+        "shuorenhua"
+      ],
+      "required_skills": [
+        "scientific-writing",
+        "shuorenhua"
+      ],
+      "requires_outline": true
+    },
+    {
+      "id": "auditor",
+      "name": "最终审计",
+      "file": "agents/auditor.md",
+      "skills": [
+        "peer-review",
+        "evaluation",
+        "verification-before-completion",
+        "scientific-critical-thinking",
+        "uncertainty-and-units",
+        "citation-management",
+        "shuorenhua"
+      ],
+      "default_skills": [
+        "peer-review",
+        "verification-before-completion"
+      ]
+    },
+    {
+      "id": "outliner",
+      "name": "论文大纲",
+      "file": "agents/outliner.md",
+      "skills": [
+        "scientific-writing",
+        "scientific-brainstorming",
+        "shuorenhua",
+        "citation-management"
+      ],
+      "default_skills": [
+        "scientific-writing",
+        "shuorenhua"
+      ],
+      "required_skills": [
+        "scientific-writing",
+        "shuorenhua"
+      ]
+    },
+    {
+      "id": "style_editor",
+      "name": "学术语言编辑",
+      "file": "agents/style_editor.md",
+      "skills": [
+        "shuorenhua",
+        "scientific-writing",
+        "citation-management"
+      ],
+      "default_skills": [
+        "shuorenhua",
+        "scientific-writing"
+      ],
+      "required_skills": [
+        "shuorenhua"
+      ],
+      "requires_outline": true
+    },
+    {
+      "id": "artist3d",
+      "name": "三维科学绘图师",
+      "file": "agents/artist3d.md",
+      "skills": [
+        "scientific-visualization",
+        "matplotlib",
+        "uncertainty-and-units",
+        "pyvista-visualization",
+        "blender-rendering-workflow",
+        "blender-asset-validation",
+        "threejs-fundamentals",
+        "threejs-geometry",
+        "threejs-materials",
+        "threejs-lighting",
+        "threejs-shaders",
+        "threejs-postprocessing",
+        "threejs-performance"
+      ],
+      "default_skills": [
+        "scientific-visualization",
+        "matplotlib"
+      ]
+    },
+    {
+      "id": "visual_reviewer",
+      "name": "图像与配色审查",
+      "file": "agents/visual_reviewer.md",
+      "skills": [
+        "scientific-visualization",
+        "matplotlib",
+        "scientific-critical-thinking",
+        "verification-before-completion",
+        "uncertainty-and-units",
+        "blender-asset-validation",
+        "threejs-performance"
+      ],
+      "default_skills": [
+        "scientific-visualization",
+        "verification-before-completion"
+      ]
+    }
+  ],
+  "required_roles": [
+    "controller",
+    "research",
+    "data",
+    "modeler",
+    "solver",
+    "verifier",
+    "writer",
+    "auditor",
+    "outliner",
+    "style_editor",
+    "artist3d",
+    "visual_reviewer"
+  ]
+}

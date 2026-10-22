@@ -1,0 +1,16 @@
+{
+  "task_id": null,
+  "role": null,
+  "status": "pending",
+  "objective": null,
+  "input_versions": [],
+  "skills_used": [],
+  "artifacts": [],
+  "checks": [],
+  "commands_run": [],
+  "findings": [],
+  "not_run": [],
+  "confidence": "unknown",
+  "blockers": [],
+  "next_action": null
+}

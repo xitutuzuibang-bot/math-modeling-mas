@@ -1,0 +1,44 @@
+% Local starting skeleton, not an official competition template.
+% Replace class/layout when the user supplies the applicable template.
+\documentclass[UTF8,a4paper,zihao=-4]{ctexart}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{2em}
+\pagestyle{plain}
+\ctexset{
+  section={format=\centering\heiti\zihao{4},name={,、},number=\chinese{section}},
+  subsection={format=\heiti\zihao{-4},number=\arabic{section}.\arabic{subsection}},
+  subsubsection={format=\heiti\zihao{-4},number=\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
+}
+% Reference-derived layout: A4, approximately 12 pt body, single abstract page,
+% numbered display equations, table captions above, figure captions below.
+% OUTLINE FIRST: write and validate outline.json before drafting these sections.
+% FINAL LANGUAGE PASS: actual shuorenhua use and a fidelity record are required.
+\title{数学建模论文工作稿}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+仅在核心结果经过验证后撰写摘要；本文件是起稿骨架，不是完成论文。
+\end{abstract}
+\noindent\textbf{关键词：}根据实际模型填写
+\newpage
+\section{问题分析}
+按题目原文建立要求、约束与输出的映射。
+\section{模型假设与符号}
+区分题面给定和新增假设，列明单位与适用条件。
+\section{模型建立与求解}
+根据实际小问和依赖组织，不固定问数。
+\section{结果检验与模型评价}
+只记录实际执行的检查，解释误差、边界与失败条件。
+\section*{AI工具使用声明}
+根据实际使用和当届规则生成，不将此骨架当作已完成的声明。
+\begin{thebibliography}{99}
+\end{thebibliography}
+\appendix
+\section{代码与支撑材料}
+最终版本须列出真实可运行代码与支撑材料。
+\end{document}

@@ -1,0 +1,282 @@
+"""Local skill integrity and dispatch CLI. Never executes upstream code."""
+import argparse
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import platform
+import struct
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def contained(root, value):
+    root = Path(root).resolve()
+    path = (root / value).resolve()
+    if not path.is_relative_to(root):
+        raise ValueError(f"path outside project: {value}")
+    return path
+
+
+def read_json(root, value):
+    return json.loads(contained(root, value).read_text(encoding="utf-8-sig"))
+
+
+def records(data, key):
+    if not isinstance(data, dict) or not isinstance(data.get(key), list):
+        raise ValueError(f"schema: {key} must be a list")
+    value = data[key]
+    if not value:
+        raise ValueError(f"empty registry: {key}")
+    if not all(isinstance(row, dict) for row in value):
+        raise ValueError(f"schema: {key} rows must be objects")
+    return value
+
+
+def string_list(value, field):
+    if not isinstance(value, list) or not all(isinstance(v, str) and v.strip() for v in value):
+        raise ValueError(f"schema: {field} must be a list of nonempty strings")
+    return value
+
+
+def catalog(root):
+    skills = records(read_json(root, "registry/skills.json"), "skills")
+    agent_data = read_json(root, "registry/agents.json")
+    agents = records(agent_data, "agents")
+    for label, rows in (("skill", skills), ("agent", agents)):
+        ids = []
+        for row in rows:
+            for field in ("id", "entry" if label == "skill" else "file"):
+                if not isinstance(row.get(field), str) or not row[field].strip():
+                    raise ValueError(f"schema: {label}.{field} must be a nonempty string")
+            ids.append(row["id"])
+            if label == "agent":
+                string_list(row.get("skills"), f"{row['id']}.skills")
+                string_list(row.get("default_skills", []), f"{row['id']}.default_skills")
+                string_list(row.get("required_skills", []), f"{row['id']}.required_skills")
+                if not isinstance(row.get("requires_outline", False), bool):
+                    raise ValueError("schema: requires_outline must be boolean")
+        if len(ids) != len(set(ids)):
+            raise ValueError(f"duplicate {label} ids")
+    required = string_list(agent_data.get("required_roles"), "required_roles")
+    if not required:
+        raise ValueError("empty required_roles")
+    for name in required:
+        if name not in {a["id"] for a in agents}:
+            raise ValueError(f"missing required role: {name}")
+    return {s["id"]: s for s in skills}, {a["id"]: a for a in agents}
+
+
+def validate(root):
+    errors = []
+    try:
+        if not (Path(root) / "README.md").is_file():
+            errors.append("missing root README.md")
+        if not contained(root, "system/skill-protocol.md").is_file():
+            errors.append("missing shared skill protocol")
+        skills, agents = catalog(root)
+        for skill in skills.values():
+            path = contained(root, skill["entry"])
+            if not path.is_file():
+                errors.append(f"missing skill entry: {skill['entry']}")
+        for agent in agents.values():
+            if not contained(root, agent["file"]).is_file():
+                errors.append(f"missing agent file: {agent['file']}")
+            for name in agent["skills"]:
+                if name not in skills:
+                    errors.append(f"unknown skill {name} assigned to {agent['id']}")
+            for name in agent.get("default_skills", []):
+                if name not in agent["skills"]:
+                    errors.append(f"default skill not assigned: {agent['id']}/{name}")
+            for name in agent.get("required_skills", []):
+                if name not in agent["skills"]:
+                    errors.append(f"required skill not assigned: {agent['id']}/{name}")
+        locked = records(read_json(root, "registry/file-lock.json"), "files")
+        for item in locked:
+            if not isinstance(item.get("path"), str) or not isinstance(item.get("sha256"), str):
+                raise ValueError("schema: locked files need string path and sha256")
+        paths = [item["path"] for item in locked]
+        if len(paths) != len(set(paths)):
+            errors.append("duplicate locked file paths")
+        for item in locked:
+            path = contained(root, item["path"])
+            if not path.is_file():
+                errors.append(f"missing locked file: {item['path']}")
+            elif hashlib.sha256(path.read_bytes()).hexdigest() != item["sha256"]:
+                errors.append(f"hash mismatch: {item['path']}")
+        for skill in skills.values():
+            if skill["entry"] not in paths:
+                errors.append(f"unlocked skill entry: {skill['entry']}")
+        locked_paths = set(paths)
+        for path in (Path(root) / "skills").rglob("*"):
+            if path.is_file() and "__pycache__" not in path.parts and path.suffix not in (".pyc", ".pyo"):
+                relative = path.relative_to(root).as_posix()
+                contained(root, relative)
+                if relative not in locked_paths:
+                    errors.append(f"unlocked skill resource: {relative}")
+        source_file = Path(root) / "references/source-lock.json"
+        if source_file.is_file():
+            for source in records(read_json(root, "references/source-lock.json"), "sources"):
+                license_path = source["license_file"]
+                if not contained(root, license_path).is_file():
+                    errors.append(f"missing source license: {license_path}")
+                if license_path not in locked_paths:
+                    errors.append(f"unlocked source license: {license_path}")
+        readmes = [p for p in Path(root).rglob("*") if p.is_file() and p.name.lower().startswith("readme")]
+        for path in readmes:
+            if path != Path(root) / "README.md":
+                errors.append(f"extra README: {path.relative_to(root)}")
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        errors.append(str(exc))
+    return errors
+
+
+def resource(root, skill_id, upstream_path):
+    root = Path(root).resolve()
+    skills, _ = catalog(root)
+    if skill_id not in skills:
+        raise ValueError(f"unknown skill: {skill_id}")
+    skill = skills[skill_id]
+    base = contained(root, skill["entry"]).parent
+    value = upstream_path.replace("\\", "/")
+    prefix = f"skills/{skill_id}/"
+    value = value[len(prefix):] if value.startswith(prefix) else value
+    candidate = (base / value).resolve()
+    if not candidate.is_relative_to(base):
+        raise ValueError("resource outside selected skill directory")
+    locked = records(read_json(root, "registry/file-lock.json"), "files")
+    for item in locked:
+        if item.get("original_path") == upstream_path.replace("\\", "/") and item.get("source") == skill.get("source"):
+            candidate = contained(root, item["path"])
+            break
+    if not candidate.is_relative_to(base):
+        raise ValueError("resource outside selected skill directory")
+    matches = [f for f in locked if contained(root, f["path"]) == candidate]
+    if not candidate.is_file() or not matches:
+        raise ValueError(f"missing or unlocked resource: {upstream_path}")
+    if hashlib.sha256(candidate.read_bytes()).hexdigest() != matches[0]["sha256"]:
+        raise ValueError("resource hash mismatch")
+    return candidate
+
+
+def packet(root, role, selected, inputs, output):
+    root = Path(root).resolve()
+    skills, agents = catalog(root)
+    if role not in agents:
+        raise ValueError(f"unknown role: {role}")
+    agent = agents[role]
+    selected = list(dict.fromkeys(selected if selected is not None else agent.get("default_skills", [])))
+    selected = list(dict.fromkeys(selected + agent.get("required_skills", [])))
+    for name in selected:
+        if name not in agent["skills"]:
+            raise ValueError(f"skill not assigned to {role}: {name}")
+    problems = validate(root)
+    if problems:
+        raise ValueError("invalid package: " + "; ".join(problems[:5]))
+    resolved_inputs = [contained(root, name) for name in inputs]
+    for path in resolved_inputs:
+        if not path.exists():
+            raise ValueError(f"missing input: {path}")
+    outline = None
+    if agent.get("requires_outline"):
+        for path in resolved_inputs:
+            if path.is_file() and path.suffix.lower() == ".json":
+                try:
+                    candidate = json.loads(path.read_text(encoding="utf-8-sig"))
+                except (ValueError, OSError):
+                    continue
+                if not isinstance(candidate, dict) or candidate.get("document_type") != "paper-outline":
+                    continue
+                sections = candidate.get("sections")
+                if candidate.get("status") != "ready" or not isinstance(sections, list) or not sections:
+                    raise ValueError("outline must be ready and contain sections")
+                for section in sections:
+                    if not isinstance(section, dict) or not all(isinstance(section.get(k), str) and section[k].strip() for k in ("title", "purpose")):
+                        raise ValueError("outline sections need title and purpose")
+                    try:
+                        string_list(section.get("requirement_ids"), "outline requirement_ids")
+                    except ValueError as exc:
+                        raise ValueError(f"outline invalid: {exc}") from exc
+                outline = path
+                break
+        if outline is None:
+            raise ValueError("writing requires an input paper-outline JSON before drafting")
+    out = contained(root, output)
+    if not out.is_relative_to(root / "runs") or out == root / "runs":
+        raise ValueError("output must be a task directory under runs/")
+    protocol = contained(root, "system/skill-protocol.md")
+    if not protocol.is_file():
+        raise ValueError("missing shared skill protocol")
+    out.mkdir(parents=True, exist_ok=True)
+    selected_paths = [{"id": s, "path": str(contained(root, skills[s]["entry"]))} for s in selected]
+    instructions = (
+        f"Read {protocol} first, then {contained(root, agent['file'])}. "
+        "Read each selected SKILL.md below and only the supporting references needed for this task. "
+        "Use the supplied task objective and acceptance criteria; if absent, report that gap. "
+        "Inspect dependencies before computation; knowledge availability is not runtime readiness. "
+        "Write only to the assigned output directory. Return evidence paths, checks actually run, "
+        "findings, uncertainty and remaining blockers. Never fabricate execution or human review."
+    )
+    return {"role": role, "role_file": str(contained(root, agent["file"])),
+            "protocol": str(protocol), "skills": selected_paths,
+            "inputs": [str(p) for p in resolved_inputs], "output": str(out), "outline": str(outline) if outline else None,
+            "instructions": instructions,
+            "host_execution": "controller must call the real host subagent tool; this CLI does not spawn agents"}
+
+
+def doctor(root):
+    skills, _ = catalog(root)
+    modules = sorted({m for s in skills.values() for m in s.get("python_modules", [])})
+    available = {}
+    for name in modules:
+        try:
+            available[name] = importlib.util.find_spec(name) is not None
+        except (ValueError, ModuleNotFoundError):
+            available[name] = False
+    return {"python": sys.version.split()[0], "executable": sys.executable,
+            "bits": struct.calcsize("P") * 8, "platform": platform.platform(),
+            "modules_discoverable_not_execution_tested": available,
+            "host_agent_tools": "inspect in calling agent; not detectable by this CLI",
+            "note": "No modules installed, imported or executed. Prefer 64-bit Python for scientific packages."}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("validate")
+    sub.add_parser("doctor")
+    sub.add_parser("roles")
+    res = sub.add_parser("resource")
+    res.add_argument("skill")
+    res.add_argument("path")
+    pack = sub.add_parser("packet")
+    pack.add_argument("role")
+    pack.add_argument("--skills", nargs="*")
+    pack.add_argument("--input", action="append", default=[])
+    pack.add_argument("--output", required=True)
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "validate":
+            errors = validate(args.root)
+            result = {"passed": not errors, "errors": errors}
+            code = int(bool(errors))
+        elif args.command == "packet":
+            result = packet(args.root, args.role, args.skills, args.input, args.output)
+            code = 0
+        elif args.command == "doctor":
+            result, code = doctor(args.root), 0
+        elif args.command == "resource":
+            result, code = {"path": str(resource(args.root, args.skill, args.path)), "executed": False}, 0
+        else:
+            result, code = read_json(args.root, "registry/agents.json"), 0
+        print(json.dumps(result, ensure_ascii=True, indent=2))
+        return code
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(json.dumps({"error": str(exc)}, ensure_ascii=True))
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

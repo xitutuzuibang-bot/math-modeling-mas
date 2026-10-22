@@ -1,0 +1,16 @@
+{
+  "background": "#F7F8F5",
+  "text": "#28343C",
+  "grid": "#D8DEDD",
+  "categorical": {
+    "coastal_mineral": ["#506E85", "#6B8F86", "#A98B67", "#AB756D", "#837A95", "#868E91"],
+    "sage_clay": ["#57796D", "#8D9B7C", "#B2A185", "#AC8176", "#747A8A"]
+  },
+  "sequential": {
+    "slate_sand": ["#405F74", "#668A96", "#9DB6B2", "#C7CEBC", "#E5D6B2"]
+  },
+  "diverging": {"slate_clay": ["#506E85", "#A1B6BD", "#EEF0E9", "#C8AAA1", "#9B6D68"]},
+  "rules": ["deep text on light background", "ordered luminance for sequential fields", "shared limits for comparable fields", "explicit midpoint for diverging maps", "add line/shape redundancy for categories", "inspect printed-size and grayscale", "not a claim of calibrated perceptual uniformity or accessibility certification"],
+  "sources": ["https://seaborn.pydata.org/tutorial/color_palettes.html", "https://matplotlib.org/stable/users/explain/colors/colormaps.html", "https://colorcet.holoviz.org/user_guide/index.html"],
+  "palette_status": "project-designed muted choices; review on actual output"
+}

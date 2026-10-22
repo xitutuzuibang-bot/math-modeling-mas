@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "run_id": null,
+  "mode": null,
+  "execution_mode": null,
+  "competition": "CUMCM undergraduate A/B/C, one problem per run",
+  "year": null,
+  "selected_problem": null,
+  "deadline": null,
+  "budget": {"user_constraints": null, "observed_usage": []},
+  "stage": "intake",
+  "inputs": [],
+  "applicable_rules": [],
+  "requirements": [],
+  "tasks": [],
+  "decisions": [],
+  "claims": [],
+  "writing": {"outline": null, "outline_status": "pending", "draft": null, "style_pass": null, "mandatory_skill": "shuorenhua"},
+  "figures": {"plan": null, "manifest": null, "visual_review": null, "preference": "rich meaningful 3D, muted coherent colors"},
+  "human_checks": [],
+  "unresolved": [],
+  "next_action": "Inspect actual tools and available problem materials; ask only for missing requirements."
+}

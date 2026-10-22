@@ -1,0 +1,5 @@
+{
+  "figures": [],
+  "required_per_figure": ["id", "research_question", "requirement_ids", "dimension", "dimension_reason", "source_data", "quantity_and_units", "palette", "camera_or_projection", "paired_view", "body_or_gallery", "caption", "verification"],
+  "preference": "rich complementary 3D where meaningful; low-saturation coherent palettes; no fabricated scientific fields"
+}
