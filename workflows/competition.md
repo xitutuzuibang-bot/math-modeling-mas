@@ -6,11 +6,11 @@
 |---|---|---|
 | intake | controller、research；filesystem-context、markitdown | 原始材料只读副本、输入哈希、规则候选、缺失项。无题目不得进入求解。 |
 | selection | research、modeler；critical-thinking、brainstorming | 候选题结构、资料与算力需求、风险和用户真实选题；已选题可跳过。 |
-| formulation | research、data、modeler；EDA、units、hypothesis | 每问要求、变量单位、数据审计、依赖与可验证基线。 |
+| formulation | research、data、modeler；EDA、units、hypothesis | 从原题逐项建立 `evidence/requirements.json`，写清每问量、时间端点/间隔、空间位置、文件/工作表、精度及含糊解释；建立 `evidence/assumptions.json`。二者未就绪不得求解。 |
 | baseline | solver、verifier；具体数学技能 | 基础方法真实运行、可行性和至少一种独立检查；失败则定位原因。 |
 | route-choice | controller、modeler | 候选路线的证据、成本、创新价值与用户真实决策。 |
-| solving | solver；按结构选精确法、统计、优化或仿真技能 | 可复现代码、环境、日志、结果、约束检查。 |
-| verification | verifier；verification、units、统计/独立算法 | 关键结果复算、边界/反例/数据检验，未解决的重要问题不能通过。 |
+| solving | solver；按结构选精确法、统计、优化或仿真技能 | 高分辨率计算前先通过假设影响门槛；可复现代码、环境、日志、求解器与事件成功门槛、约束检查、断点。失败即停止下游。 |
+| verification | verifier；verification、units、统计/独立算法 | 按同实现复核/不同算法/外部原理三层登记。核心结论至少有后两层之一；另一个 agent 重跑同 RHS 只能记第一层。 |
 | outlining | outliner；scientific-writing、shuorenhua | 先交outline.json/outline.md、逐节要求/证据映射与figure-plan；结构ready才进入正文。 |
 | writing | writer；scientific-writing、shuorenhua、citation | 按就绪大纲写正文，与结果索引一致，不能先写整篇再倒补大纲。 |
 | illustrating | artist3d；Matplotlib、PyVista/Blender/Three.js按能力选 | 丰富、有意义的3D与必要切片/投影、低饱和配色、可复现图组；无真实数据只许标明示意。 |
@@ -18,7 +18,19 @@
 | visual-review | visual_reviewer；scientific-visualization、verification | 实际开图检查数据映射、尺度、遮挡、色标和印刷可读性。之后由writer真实编译并做PDF版面检查。 |
 | audit | auditor，新上下文 | 完整要求—结论链、格式、引用、复现和残留风险，修复有关闭证据。 |
 | human-review | controller＋用户 | 正式参赛逐项人工审查的真实反馈；训练记录其实际覆盖，不伪造。 |
-| delivery | controller | 可审阅 PDF/源码/代码/数据说明/验证与真实AI使用材料；缺失项明确。 |
+| delivery | controller | 用同一份题目要求清单核对实际 PDF 表格与附件全时空采样，再汇总假设、求解、验证、结果索引及版本来源；任何门槛失败不得标记已完成。 |
+
+## 可执行门槛与共用文件
+
+每次运行复制 `templates/requirements.json`、`assumptions.json`、`verification-evidence.json`、`solver-records.json`、`result-index.json`、`delivery-gates.json` 到运行目录 `evidence/`，填入真实题目、文件名和哈希。空模板只供填写，不是通过证据。`requirements.json` 是后续代码输出网格、论文表格计划和附件检查的共同规范；变更它后，结果索引关联产物全部变为 stale。含糊的终点、采样或域外位置须记录原题依据与解释。求解前运行 `quality_gates.py requirements-plan <清单> --root <运行目录>`，只校验原题、题号集合、清单结构和解释，不要求产物已存在；动态终点可先用 `stop_policy` 声明，求解后填入真实 `stop` 再运行完整 requirements 门槛。
+
+开始高分辨率前运行 `python tools/quality_gates.py assumptions runs/<项目>/evidence/assumptions.json`。高风险假设应有低成本对照的模型影响量和数值误差量，单位一致；缺参数无法定量时如实维持未通过，先补数据或由用户作真正需要的决策。不得将网格收敛误差当作物理模型有效性。
+
+求解器调用后立即用 `guard_solution(solution, require_event=..., constraints=...)` 拦截失败、未触发事件、非法值和物理约束失败，再输出 `solver-records.json` 的真实版本哈希。验证角色填 `verification-evidence.json`，核心结论若只重跑主求解器仍不能通过独立方法门槛。
+
+论文、图注、附件数字从 `result-index.json` 的同一 claim 值生成；`tools/artifact_pipeline.py render` 会在依赖过期时拒绝合稿。大表先用 `estimate` 估量，再用 `export` 流式生成 XLSX；长计算用 `save_checkpoint` / `load_checkpoint` 保存状态并核对输入与代码哈希。变更输入后用 `artifact_pipeline.py stale` 列出需重算的结果、图与文稿位置。
+
+交付前运行 `python tools/quality_gates.py delivery runs/<项目>/evidence/delivery-gates.json --root runs/<项目>`；它逐项读取实际文件，任何环节失败即退出非零。PDF 表格标题、工作表、全部时间行、空间列与四位精度需在 requirements 中声明，不能只数文件。运行开始用 `quality_gates.py provenance --input <原题> --output runs/<项目>/evidence/run-provenance.json` 保存系统提交号、技能锁摘要、环境和题目哈希。这个提交号代表运行开始时的系统版本，不以后来的仓库 HEAD 回填。
 
 ## 不可混淆的状态
 

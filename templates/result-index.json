@@ -1,0 +1,9 @@
+{
+  "results": [
+    {"claim_id": "C1", "requirement_id": "Q1-output", "status": "pending",
+     "dependencies": [{"path": "inputs/question.pdf", "sha256": "填写哈希"}],
+     "outputs": [{"path": "deliverables/result1.xlsx", "sha256": "填写哈希"}],
+     "verification_paths": ["evidence/verification.json"],
+     "paper_locations": ["第4章表1", "图3图注"]}
+  ]
+}

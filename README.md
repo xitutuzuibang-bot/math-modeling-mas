@@ -33,6 +33,8 @@
 
 主控先读 [统一技能调用协议](system/skill-protocol.md)，再读 [工作流](workflows/competition.md)。默认不要加载整库。
 
+**求解前先建立可执行题意清单。** 从 `templates/requirements.json` 逐问填原题依据、目标量、完整时间/空间网格、论文表格、附件文件/工作表与精度；`quality_gates.py` 在交付前逐行核对真实文件。高风险物理假设先做低成本影响比较；每段积分检查求解成功、事件和有限值；验证证据按方法独立程度分级。运行开始保存系统提交、技能锁及题目哈希。完整操作见 [交付门槛](docs/quality-gates.md)。
+
 **写作强制顺序：大纲 → 正文初稿 → shuorenhua保真润色 → 数值/图注核对 → 合稿。** outliner交付outline.json/outline.md和figure-plan，结构就绪后才允许writer任务包；writer与style_editor不能省略shuorenhua。artist3d主动制作有意义的丰富3D，visual_reviewer实际开图检查。用户参考版式见[版式研究](references/style-study/format-profile.md)，低饱和风格见[视觉方向](references/visual-direction.md)。
 
 ## 本地检查与实际分派
@@ -45,6 +47,7 @@ python tools/mm.py doctor
 python tools/mm.py roles
 python tools/mm.py resource uncertainty-and-units scripts/convert_units.py
 python -m unittest discover -s tests -v
+python tools/quality_gates.py requirements benchmarks/test003-requirements.json --root H:/数学建模/工作区test003
 ```
 
 例如，将优化技能具体交给求解 agent：
@@ -100,6 +103,7 @@ CLI读取CSV做结构检查，不自动训练，也不代替字段来源与折�
 可用`python tools/check_delivery.py H:/数学建模/工作区test003`快速检查交付文件哈希、
 记录的工作表行数和终点一致性。此检查不重新求解PDE或回读全部数据单元，
 原始证据仍在该工作区；人工审阅状态为pending。详见[演练反馈](docs/test003-feedback.md)。
+新增的 [事后题意清单](benchmarks/test003-requirements.json) 已重新读取四份 Excel 的全时间网格、空间表头、精度和论文六张表标题；[回溯登记](benchmarks/test003-retrospective.json) 区分原运行与后续仓库版本，不把新门槛冒充原演练已提前使用。[同预算对照协议](benchmarks/comparison-protocol.json) 尚未执行。
 
 源码已落地、可路由、完整性可检查，与“所有附带脚本都已运行”“已完成历年整题”“多智能体效果优于单智能体”是不同结论。实际已做和未做的检查见 [验证报告](docs/validation-report.md)。不要将未执行的评估描述为通过。
 

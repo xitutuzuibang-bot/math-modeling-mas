@@ -25,3 +25,6 @@
 现行格式规则按 references/official-sources.md 复核，不固定 25–29 页、四问或期刊 IMRaD。Word 可选，不能用改扩展名冒充转换。
 
 交付可编辑 LaTeX 工程、图表代码、PDF及版面检查证据、result.json。AI声明基于真实记录生成，人工核验部分等待真实反馈。
+# 同源数字合稿
+
+题定表格按 `evidence/requirements.json` 排列；论文关键数值与图注从 `result-index.json` 取值并记录 claim_id。稿件进入 passed 前运行要求门槛和结果索引哈希检查。若求解记录失败或索引 stale，不得使用旧数字润色成“已验证”。仍须遵守先大纲、shuorenhua保真润色的原有强制顺序。

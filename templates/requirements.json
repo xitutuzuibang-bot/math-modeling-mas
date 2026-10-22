@@ -1,0 +1,22 @@
+{
+  "problem": "填写题号和年份",
+  "source": {"path": "inputs/question.pdf", "sha256": "填写原题SHA-256"},
+  "question_count": 1,
+  "source_question_pattern": "问题\\s*(\\d+)",
+  "questions": [
+    {"id": "1", "source_basis": "原题第1页问题1", "quantities": ["温度", "水分浓度"],
+     "time": "1到60秒，每秒；论文列出指定时刻", "space": "0到2cm，每0.1cm；论文列出指定位置",
+     "artifact_ids": ["Q1-output"], "paper_tables": ["表 1 题目指定表名"], "precision_decimals": 4}
+  ],
+  "interpretations": [
+    {"requirement": "Q1-output", "basis": "题目原文页码、段落或官方补充通知", "decision": "说明含糊字段的具体解释"}
+  ],
+  "artifacts": [
+    {"requirement_id": "Q1-output", "path": "deliverables/result1.xlsx", "format": "xlsx", "ambiguous": true,
+      "exact_sheets": true, "sheets": [
+        {"name": "Sheet1", "columns": 3, "header": ["时间/s", "位置1", "位置2"],
+         "time": {"start": 1, "stop": 60, "step": 1, "include_stop": true}}
+      ]},
+    {"requirement_id": "Q1-paper", "path": "deliverables/paper.pdf", "format": "pdf", "table_captions": ["表 1 题目指定表名"]}
+  ]
+}

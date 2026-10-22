@@ -11,3 +11,6 @@ outline.json 遵循 templates/paper-outline.json：document_type=paper-outline�
 图表计划尽量丰富：几何和域、数据诊断、机理、关键场分布、响应面、可行域/网络、比较方案、独立验证、灵敏度与误差。具有空间/三变量含义时优先3D；每图写清要回答的问题、数据源、编码、色标、相机、标注和对应正文。重复视角进入附录图库，不挤占正文推导。数量不设机械上限，也不能用相似图片凑数。
 
 大纲语言也用shuorenhua轻量清理；保留学术术语、单位、否定和条件。不把“更像人”写成检测分数。交接writer时必须提供真实outline.json路径，不能只在聊天声称已有大纲。
+# 要求到论文表格的映射
+
+大纲列出的每张题定表格必须与 `evidence/requirements.json` 中各问 `paper_tables` 一一对应，并标明由 `result-index.json` 的哪个 claim 供数。若还没有要求清单或存在未解释的时间/空间采样要求，退回research，不进入正文。

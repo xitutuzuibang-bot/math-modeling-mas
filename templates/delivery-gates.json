@@ -1,0 +1,9 @@
+{
+  "requirements": "evidence/requirements.json",
+  "assumptions": "evidence/assumptions.json",
+  "verification": "evidence/verification.json",
+  "solver": "evidence/solver-records.json",
+  "results": "evidence/result-index.json",
+  "provenance": "evidence/run-provenance.json",
+  "paper": "deliverables/paper.pdf"
+}

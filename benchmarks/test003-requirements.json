@@ -1,0 +1,48 @@
+{
+  "problem": "2026 CUMCM A 药材的烘干问题；test003运行后重建的要求清单",
+  "source": {"path": "inputs/A题.pdf", "sha256": "052d8014bff5727c019b72e44fdffaf5c145ce04050dd938baaf3527db331736"},
+  "question_count": 4,
+  "source_question_pattern": "问题\\s*([1-4])",
+  "questions": [
+    {"id": "1", "source_basis": "原题第1页问题1及第2页附录1附件3", "quantities": ["温度", "水分浓度"],
+     "time": "附件从1到1800秒每秒；论文100、300、600、900、1200、1500、1800秒", "space": "附件0到2cm每0.1cm；论文0、0.5、1、1.5、2cm",
+     "artifact_ids": ["Q1-full"], "paper_tables": ["表 1 30 分钟内药材的温度", "表 2 30 分钟内药材的水分浓度"], "precision_decimals": 4},
+    {"id": "2", "source_basis": "原题第1页问题2及第2页附录1附件3", "quantities": ["温度", "水分浓度"],
+     "time": "附件整个烘干过程每秒；论文前3小时每0.5小时", "space": "附件0到2cm每0.1cm；论文0、0.5、1、1.5、2cm",
+     "artifact_ids": ["Q2-full"], "paper_tables": ["表 3 3 小时内药材的温度", "表 4 3 小时内药材的水分浓度"], "precision_decimals": 4},
+    {"id": "3", "source_basis": "原题第2页问题3及附录1附件3", "quantities": ["水分浓度", "严格达标时长"],
+     "time": "附件每60秒至达标终点；论文每6小时及结束时间", "space": "附件0到2cm每0.1cm；论文0到2cm每0.5cm",
+     "artifact_ids": ["Q3-full"], "paper_tables": ["表 5 固定尺寸药材全程水分浓度"], "precision_decimals": 4},
+    {"id": "4", "source_basis": "原题第2页问题4及附录1附件3", "quantities": ["水分浓度", "严格达标时长", "表面位置"],
+     "time": "附件每60秒至达标终点；论文每6小时及结束时间", "space": "附件固定物理位置每0.1cm并标表面；论文每0.5cm及表面",
+     "artifact_ids": ["Q4-full"], "paper_tables": ["表 6 考虑收缩时药材的水分浓度"], "precision_decimals": 4}
+  ],
+  "interpretations": [
+    {"requirement": "Q2-full", "basis": "原题第1页问题2称整个烘干过程；论文表3/4仅列前3小时；问题3给出严格达标终点", "decision": "result2每秒覆盖从1秒至固定尺寸模型严格达标整秒205810秒，而非止于3小时"},
+    {"requirement": "Q3-full", "basis": "原题第2页问题3每60秒完整结果；终点不是60的整数倍", "decision": "追加严格达标终点205810秒作为最后一行"},
+    {"requirement": "Q4-full", "basis": "原题第2页问题4每60秒、0.1 cm完整结果；收缩使固定物理半径可能位于域外", "decision": "固定物理半径列域外留空，另列真实表面及其半径；追加严格达标终点182968秒"}
+  ],
+  "artifacts": [
+    {"requirement_id": "Q1-full", "path": "deliverables/result1.xlsx", "format": "xlsx", "exact_sheets": true,
+      "sheets": [
+        {"name": "温度", "columns": 22, "precision_decimals": 4, "time": {"start": 1, "stop": 1800, "step": 1, "include_stop": true}, "space": {"start": 0, "stop": 2, "step": 0.1}},
+        {"name": "水分浓度", "columns": 22, "precision_decimals": 4, "time": {"start": 1, "stop": 1800, "step": 1, "include_stop": true}, "space": {"start": 0, "stop": 2, "step": 0.1}}
+      ]},
+    {"requirement_id": "Q2-full", "path": "deliverables/result2.xlsx", "format": "xlsx", "ambiguous": true, "exact_sheets": true,
+      "sheets": [
+        {"name": "温度", "columns": 22, "precision_decimals": 4, "time": {"start": 1, "stop": 205810, "step": 1, "include_stop": true}, "space": {"start": 0, "stop": 2, "step": 0.1}},
+        {"name": "水分浓度", "columns": 22, "precision_decimals": 4, "time": {"start": 1, "stop": 205810, "step": 1, "include_stop": true}, "space": {"start": 0, "stop": 2, "step": 0.1}}
+      ]},
+    {"requirement_id": "Q3-full", "path": "deliverables/result3.xlsx", "format": "xlsx", "ambiguous": true, "exact_sheets": true,
+      "sheets": [
+        {"name": "Sheet1", "columns": 22, "precision_decimals": 4, "time": {"start": 60, "stop": 205810, "step": 60, "include_stop": true}, "space": {"start": 0, "stop": 2, "step": 0.1}}
+      ]},
+    {"requirement_id": "Q4-full", "path": "deliverables/result4.xlsx", "format": "xlsx", "ambiguous": true, "exact_sheets": true,
+      "sheets": [
+        {"name": "Sheet1", "columns": 23, "precision_decimals": 4, "time": {"start": 60, "stop": 182968, "step": 60, "include_stop": true}, "space": {"start": 0, "stop": 2, "step": 0.1}},
+        {"name": "表面位置", "columns": 2, "time": {"start": 60, "stop": 182968, "step": 60, "include_stop": true}}
+      ]},
+    {"requirement_id": "Q1-Q4-paper", "path": "deliverables/A题论文_第一版.pdf", "format": "pdf",
+      "table_captions": ["表 1 30 分钟内药材的温度", "表 2 30 分钟内药材的水分浓度", "表 3 3 小时内药材的温度", "表 4 3 小时内药材的水分浓度", "表 5 固定尺寸药材全程水分浓度", "表 6 考虑收缩时药材的水分浓度"]}
+  ]
+}

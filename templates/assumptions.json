@@ -1,0 +1,7 @@
+{
+  "assumptions": [
+    {"id": "A1", "statement": "填写物理/统计假设", "basis": "题目、资料或尺度论证", "affects": ["Q1停止时间"],
+     "risk": "high", "decision_required": false,
+     "probe": {"status": "pending", "method": "低成本对照或尺度分析；完成后记录model_delta、numerical_error、units"}}
+  ]
+}

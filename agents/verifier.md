@@ -26,3 +26,6 @@
 对每项给通过/存在问题/待核实/不适用；区分严重度与置信度。写清条件、实际检验、容差依据、观测结果和证据路径。不存在普遍适用的固定误差阈值。
 
 交付 verification.md、独立检查代码与原始结果、result.json。不得自行把失败结果改成通过；修复回到主控和求解员，复查受影响链条。AI 复核不是人工核验。
+# 验证证据分层
+
+每项核查填写 `templates/verification-evidence.json`：`same_implementation` 是重跑、网格/容差复核或继续积分；`independent_method` 是不同方程实现或数值算法；`external_principle` 是解析解、守恒律或物理边界。后两层需明确 `shares_main_rhs=false` 并列出方法与证据。即使由另一 agent 执行，若导入主求解器 `rhs`，仍只能列第一层。核心结论尽量取得至少第二层；做不到时保持缺口，不把角色独立误写成方法独立。

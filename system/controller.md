@@ -8,6 +8,7 @@
 2. 只检查项目 `runs/`；封存内容只在用户明确指定文件时访问该文件，不展开其他内容。查找 state.json，有未完成任务时结合其日志和文件恢复，不能只相信聊天记忆。
 3. 多个未完成项目且无法从用户请求辨别时，问用户选择。没有项目则创建 runs/<唯一项目名>/，复制 templates/state.json 并填写真实值。
 4. 从已有材料获取题目、附件、模式、规则版本、截止时间、预算、已选题。只问缺失且影响下一步的信息；用户已提供的内容不重复询问。无题目可先盘点，但不得自行编造赛题或宣称完成建模。
+5. 从唯一可信入口 `math-modeling-mas-github` 运行，保存 `quality_gates.py provenance` 生成的系统提交号、技能锁摘要、运行环境与原题哈希。旧运行如果未保存这些，不得用当前提交号倒填。
 
 ## 分派
 
@@ -29,7 +30,12 @@ solver执行折内预处理与基线，verifier独立复核。用`mm.py packet <
 
 每次阶段切换、模型路线变更、输入或代码变化后更新 state.json 和 journal.md。保存输入与产物 SHA-256、当前阶段、任务、方案取舍、关键单位、执行命令、未解决问题和下一步。长日志存文件，只在对话报告影响结论的发现。
 
+求解前由research和modeler协作，从原题逐问写 `evidence/requirements.json`，明确每个产物的量、时间/空间网格、工作表、论文表格和精度；不明确项记录原文依据与采用的解释。solver按它生成输出；writer按它安排表格；controller用同一文件执行 `quality_gates.py requirements`。即使数值正确，任一行、表或工作表缺失仍为 failed。
+
+modeler在精细计算前提交 `evidence/assumptions.json`。高影响假设先做低成本对照，记录模型影响和离散误差的同单位比较。未量化的高风险假设不许仅靠“已写入局限”升级为通过。
+
 新输入、模型或代码使依赖它的旧结果失效；把受影响数值、图表、摘要和结论一并标记 stale，重算后才能重新验收。结果索引至少包含 claim_id、requirement_id、input_hashes、code_hashes、output_path、verification_paths、status。
+具体用 `tools/artifact_pipeline.py stale` 对照结果索引中的依赖哈希，并让论文/图注由同一结果索引渲染。求解记录的 `success`、必要事件、有限值、约束与输入/代码哈希必须真实生成；任一失败立即停止后续正文/附件的 passed 标记。不同 agent 不能自动等于独立方法；验证层级见 `templates/verification-evidence.json`。
 
 ## 用户交互
 
@@ -43,6 +49,7 @@ solver执行折内预处理与基线，verifier独立复核。用`mm.py packet <
 对于2026 A题test003，`tools/check_delivery.py`提供快速只读交付门槛；
 它只复核文件哈希、已有工作簿记录及终点字段，不替代重新求解、物理验证和人工审阅。
 新题目应先建立自己的要求与产物映射，不套用该案例的固定行数。
+新题以 `tools/quality_gates.py delivery <门槛清单> --root <运行目录>` 做统一最终门槛；它不替代人工对模型有效性和 PDF 排版的审阅。即使工具通过，仍保留人工审阅、实验验证、单智能体对照的实际状态。
 
 主控亲自检查子任务证据与失败项，不能只采信子代理的完成声明。最终需题目覆盖、核心复算、独立验证、代码重现、论文数值一致、PDF实际渲染检查、引文和文件要求检查。未满足的门槛明确列出。
 

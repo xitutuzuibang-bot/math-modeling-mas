@@ -1,0 +1,7 @@
+{
+  "records": [
+    {"task_id": "Q1", "success": false, "event_required": true, "event_triggered": false,
+     "finite": false, "input_hashes": {}, "code_hashes": {},
+     "constraints": [{"name": "physical_bounds", "passed": false}]}
+  ]
+}
