@@ -1,0 +1,23 @@
+{
+  "document_type": "ml-data-contract",
+  "status": "draft",
+  "task": "regression",
+  "prediction_question": null,
+  "sample_unit": null,
+  "prediction_horizon": null,
+  "data_path": "runs/PROJECT/inputs/labeled-with-partitions.csv",
+  "row_id": "record_id",
+  "target": "target",
+  "features": [],
+  "feature_availability": {},
+  "split": {
+    "strategy": "iid",
+    "column": "partition",
+    "group_column": null,
+    "time_column": null,
+    "gap_seconds": 0,
+    "rationale": null,
+    "random_seed": null
+  },
+  "notes": "复制后填写字段与来源依据。feature_availability每列需available_at_prediction=true和非空basis；ready指设计契约就绪，不代表数据审查已通过。"
+}

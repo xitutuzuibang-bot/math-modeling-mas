@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "scope": "automated_structural_checks_only",
+  "semantic_review_required": true,
+  "availability_declarations_independently_verified": false,
+  "input_sha256": "cf58b35072ef0a1a4b068e9e1ff05076adf5e99e7889ad13b3ab23b2d265a3b2",
+  "contract_sha256": "1f9c28e8f5f7642c9b8c86d63280b7900d4755e3cd2e4561b6aab60965ab310a",
+  "strategy": "iid",
+  "counts": {
+    "train": 2,
+    "validation": 1,
+    "test": 1
+  },
+  "missing_features": {
+    "x": 0
+  },
+  "errors": [],
+  "warnings": [
+    "iid_independence_not_verified"
+  ],
+  "not_checked": [
+    "target-derived feature semantics",
+    "prediction-time availability evidence",
+    "fold-local fitting",
+    "near duplicates",
+    "label-window overlap",
+    "test-set tuning history",
+    "model validity"
+  ]
+}

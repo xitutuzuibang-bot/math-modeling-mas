@@ -22,6 +22,10 @@
 
 ## 不可混淆的状态
 
+监督学习数据在formulation后、baseline前进入[机器学习数据处理管线](ml-data.md)。它复用data、solver、verifier，
+覆盖iid、group、time契约与防泄漏门槛；输出ready是契约就绪，结构passed是自动检查结果，均不等于整条ML支线passed。
+完整证据通过后回主流程；未使用机器学习的题目记为not_applicable并说明理由。
+
 `pending` 未做；`running` 正在执行；`passed` 有证据通过；`failed` 有证据不满足；`blocked` 缺少必要外部条件；`stale` 输入已变更；`not_applicable` 有明确不适用理由。代码退出0、数学正确、模型有效、人工核验为不同检查项。
 
 ## 时间与预算

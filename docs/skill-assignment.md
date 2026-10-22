@@ -16,6 +16,10 @@ Three.js来源仓库约3.7k星；PyVista和Blender来源不足100星，领域适
 
 ## 初版来源筛选（2026-10-21）
 
+2026-10-23新增[机器学习数据支线](../workflows/ml-data.md)：data绑定并实际读取exploratory-data-analysis和scikit-learn，
+solver读取scikit-learn，verifier读取scikit-learn与verification-before-completion；
+`--pipeline ml-data`自动补充这些技能，不改变50技能、12角色的总数。
+
 先按 find-skills 查 skills.sh，再核查 GitHub 原始技能、完整目录和许可证。精确 stars、提交与维护时间在 references/source-lock.json。仓库星数不是单技能质量或运行证明。
 
 - Scientific Agent Skills：27项，计算、数据、方法、论文和图表。
@@ -39,7 +43,7 @@ literature-review、citation-management、scientific-critical-thinking、markitd
 
 ## 数据 data
 
-exploratory-data-analysis、uncertainty-and-units、polars、statistical-analysis、statsmodels、geopandas、markitdown。
+exploratory-data-analysis、scikit-learn、uncertainty-and-units、polars、statistical-analysis、statsmodels、geopandas、markitdown。
 
 首次材料检查用 EDA＋units；大表处理加 polars；地理数据加 geopandas；实际推断再加统计技能。原始数据保持只读，训练/验证边界先于任何拟合型预处理。
 
@@ -57,7 +61,7 @@ sympy、statsmodels、scikit-learn、pymc、pymoo、networkx、simpy、matlab、
 
 ## 独立验证 verifier
 
-verification-before-completion、uncertainty-and-units、scientific-critical-thinking、statistical-analysis、statistical-power、sympy、shap、evaluation、systematic-debugging、experimental-design。
+verification-before-completion、uncertainty-and-units、scientific-critical-thinking、statistical-analysis、statistical-power、sympy、shap、scikit-learn、evaluation、systematic-debugging、experimental-design。
 
 默认 verification＋units，再按所检验的数学问题选独立方法。统计功效不是所有题目的必检项，SHAP也不用于证明因果或模型正确。
 

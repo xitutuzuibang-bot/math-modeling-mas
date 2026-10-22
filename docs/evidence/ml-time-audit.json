@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "scope": "automated_structural_checks_only",
+  "semantic_review_required": true,
+  "availability_declarations_independently_verified": false,
+  "input_sha256": "cf58b35072ef0a1a4b068e9e1ff05076adf5e99e7889ad13b3ab23b2d265a3b2",
+  "contract_sha256": "8085cb9692a5b645df84441d0ac63069ea7444893c968126d2b123ff35b8bf8a",
+  "strategy": "time",
+  "counts": {
+    "train": 2,
+    "validation": 1,
+    "test": 1
+  },
+  "missing_features": {
+    "x": 0
+  },
+  "errors": [],
+  "warnings": [],
+  "not_checked": [
+    "target-derived feature semantics",
+    "prediction-time availability evidence",
+    "fold-local fitting",
+    "near duplicates",
+    "label-window overlap",
+    "test-set tuning history",
+    "model validity"
+  ]
+}

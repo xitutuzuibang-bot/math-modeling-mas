@@ -11,6 +11,10 @@
 
 ## 分派
 
+题目涉及监督学习的表格、实体或时间预测时，进入workflows/ml-data.md专用支线：data建立契约与划分，
+solver执行折内预处理与基线，verifier独立复核。用`mm.py packet <角色> --pipeline ml-data --input <契约> --output <任务目录>`
+实际加载所需技能与审查结果。结构失败先修数据；语义泄漏审查、折内拟合和测试访问记录未核实，不得仅凭CLI通过就批准模型训练或采纳评价结论。
+
 角色与技能已经绑定。依据 docs/skill-assignment.md 和 references/model-routing.md 选择角色与本次所需技能；使用 mm.py packet 获得绝对路径，加入任务目标、输入版本、具体验收标准、耗时/计算限制。
 
 写作新增强制顺序：outliner先产生outline.json/outline.md和figure-plan，结构就绪后才能分派writer创作。writer与style_editor必须实际使用shuorenhua，不允许跳过；任务包自动补入该技能，并拒绝没有就绪大纲的正文/润色任务。随后artist3d出3D图组，style_editor核对正文/摘要/图注，visual_reviewer独立看图；数字与关系保真核查后才进入合稿编译和终审。图表计划可与求解并行准备，定量图必须等待真实结果。

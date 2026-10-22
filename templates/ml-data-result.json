@@ -1,0 +1,31 @@
+{
+  "document_type": "ml-data-result",
+  "status": "pending",
+  "contract_sha256": null,
+  "input_sha256": null,
+  "split_manifest": null,
+  "data_dictionary": null,
+  "structural_audit": null,
+  "semantic_review": {
+    "status": "pending",
+    "availability_evidence": [],
+    "target_derived_features_review": null,
+    "duplicate_and_near_duplicate_review": null,
+    "label_window_overlap_review": null,
+    "unresolved_findings": []
+  },
+  "preprocessing": {
+    "code_path": null,
+    "code_sha256": null,
+    "numeric_features": [],
+    "categorical_features": [],
+    "fold_fit_evidence": [],
+    "fitted_on_row_ids_sha256": null,
+    "validation_transform_only_evidence": null,
+    "holdout_extreme_value_test": null
+  },
+  "environment": null,
+  "independent_verification": null,
+  "test_set_access_log": [],
+  "not_run": []
+}

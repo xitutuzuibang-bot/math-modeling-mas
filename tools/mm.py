@@ -160,13 +160,26 @@ def resource(root, skill_id, upstream_path):
     return candidate
 
 
-def packet(root, role, selected, inputs, output):
+def ml_module():
+    spec = importlib.util.spec_from_file_location('mm_ml_data', Path(__file__).with_name('ml_data.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def packet(root, role, selected, inputs, output, pipeline=None):
     root = Path(root).resolve()
     skills, agents = catalog(root)
     if role not in agents:
         raise ValueError(f"unknown role: {role}")
     agent = agents[role]
     selected = list(dict.fromkeys(selected if selected is not None else agent.get("default_skills", [])))
+    pipeline_context = None
+    if pipeline is not None:
+        if pipeline != 'ml-data':
+            raise ValueError('unknown pipeline')
+        pipeline_context, pipeline_skills = ml_module().prepare(root, role, inputs)
+        selected = list(dict.fromkeys(selected + pipeline_skills))
     selected = list(dict.fromkeys(selected + agent.get("required_skills", [])))
     for name in selected:
         if name not in agent["skills"]:
@@ -218,10 +231,14 @@ def packet(root, role, selected, inputs, output):
         "Write only to the assigned output directory. Return evidence paths, checks actually run, "
         "findings, uncertainty and remaining blockers. Never fabricate execution or human review."
     )
+    if pipeline_context:
+        instructions += f" Read pipeline workflow {pipeline_context['workflow']} and its contract. "
+        instructions += "Structural audit is not semantic leakage clearance. Follow the data, solver and verifier gates."
     return {"role": role, "role_file": str(contained(root, agent["file"])),
             "protocol": str(protocol), "skills": selected_paths,
             "inputs": [str(p) for p in resolved_inputs], "output": str(out), "outline": str(outline) if outline else None,
             "instructions": instructions,
+            "pipeline": pipeline_context,
             "host_execution": "controller must call the real host subagent tool; this CLI does not spawn agents"}
 
 
@@ -256,6 +273,9 @@ def main(argv=None):
     pack.add_argument("--skills", nargs="*")
     pack.add_argument("--input", action="append", default=[])
     pack.add_argument("--output", required=True)
+    pack.add_argument("--pipeline", choices=['ml-data'])
+    ml_audit = sub.add_parser('ml-audit', help='Read-only CSV split/feature structural audit')
+    ml_audit.add_argument('--contract', required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "validate":
@@ -263,8 +283,11 @@ def main(argv=None):
             result = {"passed": not errors, "errors": errors}
             code = int(bool(errors))
         elif args.command == "packet":
-            result = packet(args.root, args.role, args.skills, args.input, args.output)
+            result = packet(args.root, args.role, args.skills, args.input, args.output, pipeline=args.pipeline)
             code = 0
+        elif args.command == 'ml-audit':
+            result = ml_module().audit(args.root, args.contract)
+            code = int(not result['passed'])
         elif args.command == "doctor":
             result, code = doctor(args.root), 0
         elif args.command == "resource":

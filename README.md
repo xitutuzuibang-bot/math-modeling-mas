@@ -61,6 +61,23 @@ python tools/mm.py packet solver --skills pymoo sympy --output runs/demo/solver
 
 `doctor` 只检查模块可发现性，不证明包能正常运行；`validate` 检查包完整性与路由，不证明数学结论成立。未安装的科学计算库须按本题实际需求配置。不要一次性安装所有技能所涉及的软件。
 
+## 机器学习数据处理专线
+
+监督分类、回归或预测题，主控自动进入[ML数据管线](workflows/ml-data.md)：
+预测目标/字段时点 → 普通表格或实体/时间划分 → 结构及语义泄漏审查 → 训练折内预处理 → 独立验证。
+复用data、solver、verifier三个角色，不增加角色数量；scikit-learn技能已分配给三者。
+
+```powershell
+python tools/mm.py ml-audit --contract examples/ml-data/iid.json
+python tools/mm.py ml-audit --contract examples/ml-data/group.json
+python tools/mm.py ml-audit --contract examples/ml-data/time.json
+python tools/mm.py packet data --pipeline ml-data --input examples/ml-data/iid.json --output runs/demo/ml-data
+```
+
+上述都是合成小例。真实任务复制templates/ml-data-contract.json，填写后才可设ready；
+CLI读取CSV做结构检查，不自动训练，也不代替字段来源与折内fit证据审查。
+完整交付结构见templates/ml-data-result.json。
+
 ## 目录
 
 - `system/`：主控与统一调用协议。

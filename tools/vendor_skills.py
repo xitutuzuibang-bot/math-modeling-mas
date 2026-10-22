@@ -27,10 +27,10 @@ MODULES = {
 ROLES = {
     "controller": ("主控", "multi-agent-patterns filesystem-context context-compression evaluation memory-systems tool-design context-degradation dispatching-parallel-agents verification-before-completion find-skills", "filesystem-context multi-agent-patterns"),
     "research": ("题意与文献", "literature-review citation-management scientific-critical-thinking markitdown hypothesis-generation", "literature-review"),
-    "data": ("数据分析", "exploratory-data-analysis polars statistical-analysis statsmodels uncertainty-and-units geopandas markitdown", "exploratory-data-analysis uncertainty-and-units"),
+    "data": ("数据分析", "exploratory-data-analysis scikit-learn polars statistical-analysis statsmodels uncertainty-and-units geopandas markitdown", "exploratory-data-analysis uncertainty-and-units"),
     "modeler": ("模型设计", "scientific-brainstorming hypothesis-generation experimental-design uncertainty-and-units sympy statistical-analysis networkx pymoo", "scientific-brainstorming uncertainty-and-units"),
     "solver": ("计算求解", "sympy statsmodels scikit-learn pymc pymoo networkx simpy matlab polars geopandas systematic-debugging test-driven-development", "systematic-debugging"),
-    "verifier": ("独立验证", "verification-before-completion scientific-critical-thinking statistical-analysis statistical-power uncertainty-and-units sympy shap evaluation systematic-debugging experimental-design", "verification-before-completion uncertainty-and-units"),
+    "verifier": ("独立验证", "verification-before-completion scientific-critical-thinking statistical-analysis statistical-power uncertainty-and-units sympy shap scikit-learn evaluation systematic-debugging experimental-design", "verification-before-completion uncertainty-and-units"),
     "writer": ("论文与图表", "scientific-writing scientific-visualization matplotlib seaborn citation-management markitdown", "scientific-writing scientific-visualization"),
     "auditor": ("最终审计", "peer-review evaluation verification-before-completion scientific-critical-thinking uncertainty-and-units citation-management", "peer-review verification-before-completion"),
 }

@@ -1,0 +1,49 @@
+test_classification_requires_training_classes_and_known_holdout_labels (test_ml_data.MLDataTests.test_classification_requires_training_classes_and_known_holdout_labels) ... ok
+test_contract_must_be_ready_with_evidence_basis (test_ml_data.MLDataTests.test_contract_must_be_ready_with_evidence_basis) ... ok
+test_cross_split_equal_features_require_investigation (test_ml_data.MLDataTests.test_cross_split_equal_features_require_investigation) ... ok
+test_disjoint_groups_pass (test_ml_data.MLDataTests.test_disjoint_groups_pass) ... ok
+test_duplicate_id_and_missing_partition_are_rejected (test_ml_data.MLDataTests.test_duplicate_id_and_missing_partition_are_rejected) ... ok
+test_empty_partition_and_missing_group_are_rejected (test_ml_data.MLDataTests.test_empty_partition_and_missing_group_are_rejected) ... ok
+test_group_overlap_is_rejected (test_ml_data.MLDataTests.test_group_overlap_is_rejected) ... ok
+test_malformed_csv_and_absent_labels_are_rejected (test_ml_data.MLDataTests.test_malformed_csv_and_absent_labels_are_rejected) ... ok
+test_malformed_header_has_structured_error_type (test_ml_data.MLDataTests.test_malformed_header_has_structured_error_type) ... ok
+test_ordered_times_pass (test_ml_data.MLDataTests.test_ordered_times_pass) ... ok
+test_path_escape_and_boolean_gap_are_rejected (test_ml_data.MLDataTests.test_path_escape_and_boolean_gap_are_rejected) ... ok
+test_route_loads_skills_workflow_and_contract (test_ml_data.MLDataTests.test_route_loads_skills_workflow_and_contract) ... ok
+test_route_requires_contract_and_correct_role_without_creating_output (test_ml_data.MLDataTests.test_route_requires_contract_and_correct_role_without_creating_output) ... ok
+test_solver_is_blocked_but_verifier_can_investigate_failed_audit (test_ml_data.MLDataTests.test_solver_is_blocked_but_verifier_can_investigate_failed_audit) ... ok
+test_target_and_future_feature_are_rejected (test_ml_data.MLDataTests.test_target_and_future_feature_are_rejected) ... ok
+test_time_gap_is_enforced (test_ml_data.MLDataTests.test_time_gap_is_enforced) ... ok
+test_time_inversion_is_rejected (test_ml_data.MLDataTests.test_time_inversion_is_rejected) ... ok
+test_timezones_and_strict_boundary_are_required (test_ml_data.MLDataTests.test_timezones_and_strict_boundary_are_required) ... ok
+test_valid_iid_is_readonly_and_records_input_hash (test_ml_data.MLDataTests.test_valid_iid_is_readonly_and_records_input_hash) ... ok
+test_cli_roundtrips_non_ascii_path_through_ascii_pipe (test_runtime.RuntimeTests.test_cli_roundtrips_non_ascii_path_through_ascii_pipe) ... ok
+test_corrupt_sidecar_is_detected (test_runtime.RuntimeTests.test_corrupt_sidecar_is_detected) ... ok
+test_duplicate_skill_ids_are_detected (test_runtime.RuntimeTests.test_duplicate_skill_ids_are_detected) ... ok
+test_empty_agent_registry_is_rejected (test_runtime.RuntimeTests.test_empty_agent_registry_is_rejected) ... ok
+test_empty_registries_are_rejected (test_runtime.RuntimeTests.test_empty_registries_are_rejected) ... ok
+test_invalid_packet_does_not_create_output (test_runtime.RuntimeTests.test_invalid_packet_does_not_create_output) ... ok
+test_missing_protocol_is_detected (test_runtime.RuntimeTests.test_missing_protocol_is_detected) ... ok
+test_missing_required_role_is_rejected (test_runtime.RuntimeTests.test_missing_required_role_is_rejected) ... ok
+test_missing_root_readme_is_detected (test_runtime.RuntimeTests.test_missing_root_readme_is_detected) ... ok
+test_missing_sidecar_is_detected (test_runtime.RuntimeTests.test_missing_sidecar_is_detected) ... ok
+test_output_cannot_escape_project (test_runtime.RuntimeTests.test_output_cannot_escape_project) ... ok
+test_packet_resolves_unicode_inputs_and_only_selected_skill (test_runtime.RuntimeTests.test_packet_resolves_unicode_inputs_and_only_selected_skill) ... ok
+test_registry_path_escape_is_detected (test_runtime.RuntimeTests.test_registry_path_escape_is_detected) ... ok
+test_resource_cannot_cross_skill_boundary (test_runtime.RuntimeTests.test_resource_cannot_cross_skill_boundary) ... ok
+test_role_skill_binding_must_be_list_not_string (test_runtime.RuntimeTests.test_role_skill_binding_must_be_list_not_string) ... ok
+test_source_license_must_be_locked (test_runtime.RuntimeTests.test_source_license_must_be_locked) ... ok
+test_unassigned_skill_is_rejected (test_runtime.RuntimeTests.test_unassigned_skill_is_rejected) ... ok
+test_unknown_role_skill_is_detected (test_runtime.RuntimeTests.test_unknown_role_skill_is_detected) ... ok
+test_unlocked_reference_and_new_script_are_rejected (test_runtime.RuntimeTests.test_unlocked_reference_and_new_script_are_rejected) ... ok
+test_upstream_script_prefix_is_resolved_to_local_skill (test_runtime.RuntimeTests.test_upstream_script_prefix_is_resolved_to_local_skill) ... ok
+test_valid_package_and_readonly_validation (test_runtime.RuntimeTests.test_valid_package_and_readonly_validation) ... ok
+test_mandatory_humanizing_skill_is_added_to_explicit_selection (test_writing_pipeline.WritingPipelineTests.test_mandatory_humanizing_skill_is_added_to_explicit_selection) ... ok
+test_outline_missing_section_purpose_is_rejected (test_writing_pipeline.WritingPipelineTests.test_outline_missing_section_purpose_is_rejected) ... ok
+test_stale_and_empty_outlines_are_rejected (test_writing_pipeline.WritingPipelineTests.test_stale_and_empty_outlines_are_rejected) ... ok
+test_writer_without_outline_is_rejected_before_output_creation (test_writing_pipeline.WritingPipelineTests.test_writer_without_outline_is_rejected_before_output_creation) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 1.711s
+
+OK

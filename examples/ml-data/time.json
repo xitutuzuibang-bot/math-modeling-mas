@@ -1,0 +1,15 @@
+{
+  "document_type": "ml-data-contract",
+  "status": "ready",
+  "task": "regression",
+  "prediction_question": "Synthetic chronological split demonstration",
+  "sample_unit": "one synthetic time-stamped record",
+  "data_path": "examples/ml-data/data.csv",
+  "row_id": "id",
+  "target": "y",
+  "features": ["x"],
+  "feature_availability": {
+    "x": {"available_at_prediction": true, "basis": "Synthetic feature assigned before synthetic label; demonstration only"}
+  },
+  "split": {"strategy": "time", "column": "partition", "group_column": null, "time_column": "time", "gap_seconds": 86400}
+}

@@ -1,0 +1,15 @@
+{
+  "document_type": "ml-data-contract",
+  "status": "ready",
+  "task": "regression",
+  "prediction_question": "Synthetic group isolation demonstration",
+  "sample_unit": "one synthetic entity record",
+  "data_path": "examples/ml-data/data.csv",
+  "row_id": "id",
+  "target": "y",
+  "features": ["x"],
+  "feature_availability": {
+    "x": {"available_at_prediction": true, "basis": "Synthetic feature assigned before synthetic label; demonstration only"}
+  },
+  "split": {"strategy": "group", "column": "partition", "group_column": "entity", "time_column": null, "gap_seconds": 0}
+}
