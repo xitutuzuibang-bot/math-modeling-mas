@@ -181,6 +181,30 @@
       ]
     },
     {
+      "id": "abstract_editor",
+      "name": "摘要主编",
+      "file": "agents/abstract_editor.md",
+      "skills": [
+        "scientific-writing",
+        "shuorenhua",
+        "scientific-critical-thinking",
+        "uncertainty-and-units",
+        "citation-management",
+        "peer-review"
+      ],
+      "default_skills": [
+        "scientific-writing",
+        "shuorenhua",
+        "scientific-critical-thinking"
+      ],
+      "required_skills": [
+        "scientific-writing",
+        "shuorenhua"
+      ],
+      "requires_outline": true,
+      "requires_verified_claims": true
+    },
+    {
       "id": "style_editor",
       "name": "学术语言编辑",
       "file": "agents/style_editor.md",
@@ -251,6 +275,7 @@
     "writer",
     "auditor",
     "outliner",
+    "abstract_editor",
     "style_editor",
     "artist3d",
     "visual_reviewer"

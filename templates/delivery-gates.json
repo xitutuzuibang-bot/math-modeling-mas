@@ -1,9 +1,15 @@
 {
+  "schema_version": 2,
   "requirements": "evidence/requirements.json",
   "assumptions": "evidence/assumptions.json",
   "verification": "evidence/verification.json",
   "solver": "evidence/solver-records.json",
   "results": "evidence/result-index.json",
   "provenance": "evidence/run-provenance.json",
+  "official_format": "evidence/official-format.json",
+  "claim_ledger": "evidence/claim-ledger.json",
+  "abstract_brief": "evidence/abstract-brief.json",
+  "innovation": "evidence/innovation-decision.json",
+  "figure_argument": "evidence/figure-plan.json",
   "paper": "deliverables/paper.pdf"
 }

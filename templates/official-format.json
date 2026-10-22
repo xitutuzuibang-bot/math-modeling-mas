@@ -1,0 +1,15 @@
+{
+  "rules_year": 2026,
+  "official_source": "https://www.mcm.edu.cn/html_cn/node/4cd596519c9eb9fbd866398f6df0caa3.html",
+  "rules_snapshot": {"path": "inputs/official-format-2026.pdf", "sha256": "填写实际哈希"},
+  "paper": "deliverables/paper.pdf",
+  "abstract_markers": ["摘要"],
+  "appendix_markers": ["附录"],
+  "body_start_page": 2,
+  "appendix_start_page": null,
+  "identity_terms": [],
+  "support_archive": "deliverables/support.zip",
+  "support_files": [],
+  "support_not_applicable_reason": null,
+  "human_review": {"page_numbering": {"status": "pending"}, "image_identity": {"status": "pending"}, "identity_text": {"status": "pending"}, "support_identity": {"status": "pending"}, "paper_electronic_equivalence": {"status": "pending"}, "code_executability": {"status": "pending"}}
+}

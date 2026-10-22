@@ -8,19 +8,22 @@
 | selection | research、modeler；critical-thinking、brainstorming | 候选题结构、资料与算力需求、风险和用户真实选题；已选题可跳过。 |
 | formulation | research、data、modeler；EDA、units、hypothesis | 从原题逐项建立 `evidence/requirements.json`，写清每问量、时间端点/间隔、空间位置、文件/工作表、精度及含糊解释；建立 `evidence/assumptions.json`。二者未就绪不得求解。 |
 | baseline | solver、verifier；具体数学技能 | 基础方法真实运行、可行性和至少一种独立检查；失败则定位原因。 |
-| route-choice | controller、modeler | 候选路线的证据、成本、创新价值与用户真实决策。 |
+| route-choice | controller、modeler | 简单基线先通过；`innovation-decision.json` 记录候选收益、代价、消融证据和保留/淘汰理由，不设创新数量配额。 |
 | solving | solver；按结构选精确法、统计、优化或仿真技能 | 高分辨率计算前先通过假设影响门槛；可复现代码、环境、日志、求解器与事件成功门槛、约束检查、断点。失败即停止下游。 |
 | verification | verifier；verification、units、统计/独立算法 | 按同实现复核/不同算法/外部原理三层登记。核心结论至少有后两层之一；另一个 agent 重跑同 RHS 只能记第一层。 |
-| outlining | outliner；scientific-writing、shuorenhua | 先交outline.json/outline.md、逐节要求/证据映射与figure-plan；结构ready才进入正文。 |
+| outlining | outliner；scientific-writing、shuorenhua | 先交outline.json/outline.md、逐节要求/证据映射、claim-ledger与figure-plan；核心结论证据链就绪才进入确定性正文。 |
 | writing | writer；scientific-writing、shuorenhua、citation | 按就绪大纲写正文，与结果索引一致，不能先写整篇再倒补大纲。 |
+| abstract-editing | abstract_editor；scientific-writing、shuorenhua、critical-thinking | 正文与核心结果就绪后做证据矩阵、两版摘要候选、逐句反证和取舍；`abstract-brief.json` 覆盖每问及核心结论，再与PDF首页核对。 |
 | illustrating | artist3d；Matplotlib、PyVista/Blender/Three.js按能力选 | 丰富、有意义的3D与必要切片/投影、低饱和配色、可复现图组；无真实数据只许标明示意。 |
 | style-review | style_editor；shuorenhua强制，scientific-writing | 保真与残留套话两遍检查，正文/摘要/图注均覆盖，保存style-pass。 |
-| visual-review | visual_reviewer；scientific-visualization、verification | 实际开图检查数据映射、尺度、遮挡、色标和印刷可读性。之后由writer真实编译并做PDF版面检查。 |
+| visual-review | visual_reviewer；scientific-visualization、verification | 实际开图检查数据映射、尺度、遮挡、色标和印刷可读性；正文图须有独立论证目的，定量3D须配2D/切片/曲线。之后由writer真实编译并做PDF版面检查。 |
 | audit | auditor，新上下文 | 完整要求—结论链、格式、引用、复现和残留风险，修复有关闭证据。 |
 | human-review | controller＋用户 | 正式参赛逐项人工审查的真实反馈；训练记录其实际覆盖，不伪造。 |
 | delivery | controller | 用同一份题目要求清单核对实际 PDF 表格与附件全时空采样，再汇总假设、求解、验证、结果索引及版本来源；任何门槛失败不得标记已完成。 |
 
 ## 可执行门槛与共用文件
+
+新版运行还须复制 `templates/official-format.json`、`claim-ledger.json`、`innovation-decision.json`、`figure-plan.json`、`abstract-brief.json`；`delivery-gates.json` 使用 schema_version=2。旧案例的 schema_version=1 只报告为 legacy-v1，不能称为通过新版门槛。
 
 每次运行复制 `templates/requirements.json`、`assumptions.json`、`verification-evidence.json`、`solver-records.json`、`result-index.json`、`delivery-gates.json` 到运行目录 `evidence/`，填入真实题目、文件名和哈希。空模板只供填写，不是通过证据。`requirements.json` 是后续代码输出网格、论文表格计划和附件检查的共同规范；变更它后，结果索引关联产物全部变为 stale。含糊的终点、采样或域外位置须记录原题依据与解释。求解前运行 `quality_gates.py requirements-plan <清单> --root <运行目录>`，只校验原题、题号集合、清单结构和解释，不要求产物已存在；动态终点可先用 `stop_policy` 声明，求解后填入真实 `stop` 再运行完整 requirements 门槛。
 

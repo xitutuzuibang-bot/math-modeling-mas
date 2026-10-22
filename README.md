@@ -6,7 +6,7 @@
 
 ## 技能已经接入
 
-项目内已保存 **50 个技能完整目录**，分配给 **12 个角色**，包括用户指定的shuorenhua和新接入的3D绘图技能。请读取本地 `SKILL.md` 和需要的参考文件；它们通过角色任务包显式加载，无须修改全局技能配置。
+项目内已保存 **50 个技能完整目录**，分配给 **13 个角色**，包括用户指定的shuorenhua、摘要主编和3D绘图技能。请读取本地 `SKILL.md` 和需要的参考文件；它们通过角色任务包显式加载，无须修改全局技能配置。
 
 | 角色 | 文件 | 技能重点 |
 |---|---|---|
@@ -19,6 +19,7 @@
 | 论文与图表 | [writer](agents/writer.md) | 科学写作、Matplotlib、Seaborn、图表审计 |
 | 最终审计 | [auditor](agents/auditor.md) | 同行审查方法、引文与整体验收 |
 | 论文大纲 | [outliner](agents/outliner.md) | 先建立章节、证据与图表计划，再写正文 |
+| 摘要主编 | [abstract_editor](agents/abstract_editor.md) | 逐问选材、两版候选、逐句证据与反证、首页核对 |
 | 学术语言编辑 | [style_editor](agents/style_editor.md) | 强制shuorenhua，保留事实、公式与学术语域 |
 | 三维科学绘图师 | [artist3d](agents/artist3d.md) | PyVista、Blender、Three.js、Matplotlib3D与低饱和图组 |
 | 图像与配色审查 | [visual_reviewer](agents/visual_reviewer.md) | 实际开图检查数据映射、色标、遮挡与印刷可读性 |
@@ -35,7 +36,9 @@
 
 **求解前先建立可执行题意清单。** 从 `templates/requirements.json` 逐问填原题依据、目标量、完整时间/空间网格、论文表格、附件文件/工作表与精度；`quality_gates.py` 在交付前逐行核对真实文件。高风险物理假设先做低成本影响比较；每段积分检查求解成功、事件和有限值；验证证据按方法独立程度分级。运行开始保存系统提交、技能锁及题目哈希。完整操作见 [交付门槛](docs/quality-gates.md)。
 
-**写作强制顺序：大纲 → 正文初稿 → shuorenhua保真润色 → 数值/图注核对 → 合稿。** outliner交付outline.json/outline.md和figure-plan，结构就绪后才允许writer任务包；writer与style_editor不能省略shuorenhua。artist3d主动制作有意义的丰富3D，visual_reviewer实际开图检查。用户参考版式见[版式研究](references/style-study/format-profile.md)，低饱和风格见[视觉方向](references/visual-direction.md)。
+新版交付还检查[官方格式、结论级证据链、创新对照、PDF数字与图像论证](docs/quality-gates.md#6-新版论文推理与创新门槛schema_version2)：模板位于 `templates/official-format.json`、`claim-ledger.json`、`innovation-decision.json`、`figure-plan.json`，由 `delivery-gates.json` 的 `schema_version=2` 强制调用。历史运行显示 `legacy-v1`，不追认其通过新版检查。
+
+**写作强制顺序：大纲 → 正文初稿 → 摘要主编逐句创作 → shuorenhua保真润色 → 数值/图注核对 → 合稿。** outliner交付outline.json/outline.md和figure-plan，结构就绪后才允许writer任务包；abstract_editor要求已验证结论与结果索引；writer、abstract_editor和style_editor不能省略shuorenhua。artist3d主动制作有意义的丰富3D，visual_reviewer实际开图检查。用户参考版式见[版式研究](references/style-study/format-profile.md)，低饱和风格见[视觉方向](references/visual-direction.md)。
 
 ## 本地检查与实际分派
 

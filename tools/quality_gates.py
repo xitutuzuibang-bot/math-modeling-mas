@@ -442,6 +442,335 @@ def check_solver_records(records, root=None):
     return {"passed": not errors, "errors": errors}
 
 
+def _verified_file(root, item, label, errors):
+    try:
+        path = within(root, item["path"])
+        if not path.is_file() or sha256(path) != item["sha256"]:
+            errors.append(f"{label}: missing or stale evidence {item['path']}")
+    except (KeyError, OSError, ValueError, TypeError):
+        errors.append(f"{label}: invalid evidence file/hash")
+
+
+def _text_extractable(value):
+    """PDFs without usable ToUnicode maps may return replacement characters."""
+    visible = [char for char in value if not char.isspace()]
+    return bool(visible) and value.count("\ufffd") / len(visible) < 0.01
+
+
+def _pdf_text_reliable(texts, abstract_markers=("摘要",)):
+    """Treat a missing abstract marker as undecidable: bad CMap and bad paper look alike."""
+    if not texts or not all(_text_extractable(text) for text in texts):
+        return False
+    first = re.sub(r"\s+", "", texts[0])
+    return any(re.sub(r"\s+", "", marker) in first for marker in abstract_markers)
+
+
+def check_claim_ledger(root, ledger):
+    """Block unsupported core conclusions before they reach the abstract."""
+    errors = []
+    claims = ledger.get("claims", [])
+    if not claims:
+        errors.append("claim ledger empty")
+    ids = [item.get("claim_id") for item in claims]
+    if len(ids) != len(set(ids)) or any(not item for item in ids):
+        errors.append("claim ids missing or duplicated")
+    for item in claims:
+        label = item.get("claim_id", "<unnamed>")
+        if not item.get("critical"):
+            continue
+        if item.get("status") != "passed":
+            errors.append(f"{label}: critical claim not passed")
+        if not isinstance(item.get("abstract_required"), bool):
+            errors.append(f"{label}: abstract_required must be explicit true/false")
+        for field in ("requirement_ids", "assumption_ids", "data_sources", "derivation_or_method", "falsifier", "limitations", "paper_locations"):
+            if not item.get(field):
+                errors.append(f"{label}: missing {field}")
+        if not item.get("evidence"):
+            errors.append(f"{label}: evidence missing")
+        for evidence in item.get("evidence", []):
+            _verified_file(root, evidence, label, errors)
+    return {"passed": not errors, "errors": errors}
+
+
+def check_innovation_decision(root, plan):
+    """A selected complexity must have a demonstrated purpose over a baseline."""
+    errors = []
+    if plan.get("baseline_status") != "passed":
+        errors.append("innovation: working baseline not passed")
+    for item in plan.get("candidates", []):
+        label = item.get("id", "<unnamed>")
+        if item.get("status") != "selected":
+            continue
+        for field in ("baseline", "change", "benefit_type", "target_claim_id", "cost", "decision_rationale", "novelty_wording"):
+            if not item.get(field):
+                errors.append(f"{label}: missing {field}")
+        wording = item.get("novelty_wording", "")
+        if re.search(r"首次|首创|first\s+(?:ever|to)|novel\s+for\s+the\s+first", wording, re.I) and not item.get("prior_art_review"):
+            errors.append(f"{label}: priority/novelty claim lacks prior-art review")
+        comparison = item.get("comparison", {})
+        if comparison.get("status") != "done":
+            errors.append(f"{label}: baseline comparison not completed")
+            continue
+        for field in ("metric", "direction", "units", "control_conditions", "predeclared_success_rule", "ablation", "evidence"):
+            if not comparison.get(field):
+                errors.append(f"{label}: comparison missing {field}")
+        if comparison.get("evidence"):
+            _verified_file(root, comparison["evidence"], label, errors)
+        try:
+            baseline = float(comparison["baseline_value"])
+            candidate = float(comparison["candidate_value"])
+            direction = comparison["direction"]
+            if not (math.isfinite(baseline) and math.isfinite(candidate)):
+                raise ValueError("nonfinite values")
+            if direction not in ("lower", "higher") or not (candidate < baseline if direction == "lower" else candidate > baseline):
+                errors.append(f"{label}: selected candidate does not improve declared metric")
+        except (KeyError, TypeError, ValueError):
+            errors.append(f"{label}: invalid baseline/candidate comparison")
+    return {"passed": not errors, "errors": errors}
+
+
+def check_official_format(root, spec):
+    """Check objective PDF/ZIP rules; report visual and identity limits separately."""
+    errors = []
+    appendix_text = ""
+    extractable = False
+    if not spec.get("rules_year") or not str(spec.get("official_source", "")).startswith("https://www.mcm.edu.cn/"):
+        errors.append("format: applicable official year/source missing")
+    if not spec.get("rules_snapshot"):
+        errors.append("format: official rules snapshot/hash missing")
+    else:
+        _verified_file(root, spec["rules_snapshot"], "format rules", errors)
+    try:
+        paper = within(root, spec["paper"])
+        if paper.suffix.lower() != ".pdf" or not paper.is_file():
+            raise ValueError("paper must be an existing single PDF")
+        if paper.stat().st_size > 20_000_000:
+            errors.append("format: paper exceeds 20 MB")
+        import fitz
+        with fitz.open(paper) as doc:
+            if len(doc) < 2:
+                errors.append("format: abstract and body pages missing")
+            else:
+                texts = [page.get_text() for page in doc]
+                first = texts[0]
+                extractable = _pdf_text_reliable(texts, spec.get("abstract_markers", ["摘要"]))
+                if extractable and any(marker in first for marker in ("承诺书", "编号专用页")):
+                    errors.append("format: commitment/number page in electronic paper")
+                if extractable and any(re.search(r"^\s*目\s*录(?:\s|$)", text, re.M) for text in texts):
+                    errors.append("format: 目录 page/heading present")
+                start, appendix = spec.get("body_start_page"), spec.get("appendix_start_page")
+                if start != 2 or not isinstance(appendix, int) or not 2 < appendix <= len(doc):
+                    errors.append("format: invalid body/appendix page boundaries")
+                else:
+                    if appendix - start > 30:
+                        errors.append("format: body exceeds 30 pages")
+                    if extractable and not any(marker in texts[appendix - 1] for marker in spec.get("appendix_markers", ["附录"])):
+                        errors.append("format: declared appendix page lacks appendix marker")
+                for page in doc:
+                    rect = page.rect
+                    if abs(rect.width - 595.28) > 3 or abs(rect.height - 841.89) > 3:
+                        errors.append("format: non-A4 page")
+                        break
+                    for block in page.get_text("blocks"):
+                        if len(block) < 5 or not str(block[4]).strip():
+                            continue
+                        x0, y0, x1, y1 = block[:4]
+                        # A centered page number may sit below the main text margin.
+                        is_page_number = str(block[4]).strip().isdigit() and y0 > rect.height - 71
+                        if not is_page_number and (x0 < 70.8 or x1 > rect.width - 70.8 or y0 < 70.8 or y1 > rect.height - 70.8):
+                            errors.append(f"format: content violates 2.5 cm margin on page {page.number + 1}")
+                            break
+                if extractable and isinstance(appendix, int) and 2 < appendix <= len(doc):
+                    appendix_text = "\n".join(texts[appendix - 1:])
+                    if "支撑材料" not in appendix_text or not re.search(r"源程序|程序代码|本论文没有用到程序", appendix_text):
+                        errors.append("format: appendix lacks support-material list or code declaration")
+                identity = "\n".join(texts) + "\n" + "\n".join(str(v) for v in doc.metadata.values())
+                for term in spec.get("identity_terms", []) if extractable else []:
+                    if term and term in identity:
+                        errors.append(f"format: 身份信息匹配 {term}")
+    except (KeyError, OSError, ValueError, ImportError) as exc:
+        errors.append(f"format: {exc}")
+    archive = spec.get("support_archive")
+    if archive:
+        try:
+            path = within(root, archive)
+            if path.suffix.lower() not in (".zip", ".rar") or not path.is_file() or path.stat().st_size > 20_000_000:
+                errors.append("format: support archive missing, wrong type or exceeds 20 MB")
+            elif path.suffix.lower() == ".zip":
+                from zipfile import ZipFile, BadZipFile
+                try:
+                    with ZipFile(path) as packed:
+                        names = set(packed.namelist())
+                        expected = set(spec.get("support_files", []))
+                        if not expected or not expected.issubset(names):
+                            errors.append("format: support file list missing or disagrees with ZIP")
+                        for name in expected:
+                            if extractable and name not in appendix_text:
+                                errors.append(f"format: support file {name} absent from appendix list")
+                except BadZipFile:
+                    errors.append("format: invalid support ZIP")
+        except (OSError, ValueError):
+            errors.append("format: support archive path invalid")
+    elif not spec.get("support_not_applicable_reason"):
+        errors.append("format: support archive or non-applicability reason required")
+    reviews = spec.get("human_review", {})
+    review_names = ["page_numbering", "image_identity", "identity_text", "support_identity", "paper_electronic_equivalence", "code_executability"]
+    if not extractable:
+        review_names += ["abstract_and_no_toc", "appendix_contents", "support_list"]
+    for name in review_names:
+        record = reviews.get(name, {})
+        if record.get("status") == "passed":
+            if not record.get("reviewer") or not record.get("notes"):
+                errors.append(f"format: human review {name} lacks reviewer/notes")
+        elif record.get("status") == "not_applicable":
+            if not record.get("reason"):
+                errors.append(f"format: human review {name} lacks reason")
+        else:
+            errors.append(f"format: human review {name} pending/failed")
+    return {"passed": not errors, "errors": errors, "text_extractable": extractable,
+            "manual_checks": ["page numbering and visual layout", "identity in images/attachments", "printed/electronic equivalence", "appendix code executability and support consistency", "RAR contents when a RAR archive is used"]}
+
+
+def check_paper_numbers(root, paper_path, ledger, result_index):
+    """Compare declared core numeric mentions on actual PDF pages with the result index."""
+    errors = []
+    indexed = {item.get("claim_id"): item for item in result_index.get("results", [])}
+    try:
+        import fitz
+        paper = within(root, paper_path)
+        with fitz.open(paper) as doc:
+            texts = [" ".join(page.get_text().split()) for page in doc]
+    except (OSError, ValueError, ImportError) as exc:
+        return {"passed": False, "errors": [f"paper numbers: {exc}"]}
+    for claim in ledger.get("claims", []):
+        if not claim.get("critical"):
+            continue
+        label = claim.get("claim_id", "<unnamed>")
+        values = indexed.get(label, {}).get("values", {})
+        if values and not _pdf_text_reliable(texts):
+            review = claim.get("manual_numeric_review", {})
+            index_digest = hashlib.sha256(json.dumps(result_index, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+            if (review.get("status") != "passed" or not review.get("reviewer") or not review.get("notes")
+                    or review.get("paper_sha256") != sha256(paper) or review.get("result_index_sha256") != index_digest):
+                errors.append(f"{label}: PDF text unextractable; current manual numeric review required")
+            else:
+                _verified_file(root, review.get("evidence", {}), f"{label} manual numeric review", errors)
+            continue
+        mentions = claim.get("paper_mentions", [])
+        if values and not mentions:
+            errors.append(f"{label}: numeric claim has no PDF mention plan")
+        for key in values:
+            if not any(item.get("value_key") == key for item in mentions):
+                errors.append(f"{label}: result value {key} has no PDF mention")
+        roles = {item.get("role") for item in mentions}
+        if values and not roles.intersection({"body", "conclusion"}):
+            errors.append(f"{label}: core numeric claim needs body/conclusion mention")
+        if values and claim.get("abstract_required") and "abstract" not in roles:
+            errors.append(f"{label}: featured numeric claim needs abstract mention")
+        for mention in mentions:
+            page = mention.get("page")
+            key = mention.get("value_key")
+            display = values.get(key, {}).get("display")
+            if not isinstance(page, int) or not 1 <= page <= len(texts) or not display:
+                errors.append(f"{label}: invalid PDF mention/page/value {key}")
+                continue
+            text = texts[page - 1]
+            number = re.search(r"(?<![0-9.])" + re.escape(str(display)) + r"(?![0-9.])", text)
+            nearby = text[max(0, number.start() - 80):number.end() + 80] if number else ""
+            tokens = (mention.get("unit"), mention.get("condition"))
+            if not number or any(not token or " ".join(str(token).split()) not in nearby for token in tokens):
+                errors.append(f"{label}: PDF page {page} missing value/unit/condition for {key}")
+            if mention.get("role") == "abstract" and page != 1:
+                errors.append(f"{label}: abstract mention must be on page 1")
+    return {"passed": not errors, "errors": errors}
+
+
+def check_figure_argument(root, plan):
+    """A paper figure must answer a distinct question, with a quantitative pair for 3D."""
+    errors = []
+    figures = plan.get("figures", [])
+    by_id = {item.get("id"): item for item in figures}
+    ids = set(by_id)
+    if len(ids) != len(figures) or None in ids:
+        errors.append("figures: duplicate/missing IDs")
+    for item in figures:
+        label = item.get("id", "<unnamed>")
+        if item.get("body_or_gallery") != "body":
+            continue
+        for field in ("research_question", "distinct_contribution", "dimension", "verification"):
+            if not item.get(field):
+                errors.append(f"{label}: missing {field}")
+        if not item.get("source_data"):
+            errors.append(f"{label}: source data missing")
+        else:
+            _verified_file(root, item["source_data"], label, errors)
+        if item.get("dimension") == "3D" and item.get("quantitative"):
+            paired = by_id.get(item.get("paired_view"))
+            if not paired or paired is item or paired.get("dimension") == "3D":
+                errors.append(f"{label}: quantitative 3D needs a linked 2D/cross-section/curve view")
+    return {"passed": not errors, "errors": errors}
+
+
+def check_abstract_brief(root, brief, requirements, ledger, paper_path):
+    """Require an evidence-mapped, question-complete abstract actually present in the PDF."""
+    errors = []
+    if brief.get("status") != "ready" or not brief.get("critical_review"):
+        errors.append("abstract: brief/review not ready")
+    if not brief.get("style_pass"):
+        errors.append("abstract: shuorenhua style-pass evidence missing")
+    else:
+        _verified_file(root, brief["style_pass"], "abstract style pass", errors)
+    questions = {item.get("id") for item in requirements.get("questions", [])}
+    supported = {item.get("claim_id") for item in ledger.get("claims", []) if item.get("critical") and item.get("status") == "passed"}
+    featured = {item.get("claim_id") for item in ledger.get("claims", []) if item.get("critical") and item.get("abstract_required") and item.get("status") == "passed"}
+    covered, used = set(), set()
+    sentences = brief.get("sentences", [])
+    if not sentences:
+        errors.append("abstract: no planned sentences")
+    paper_hash = None
+    try:
+        import fitz
+        paper = within(root, paper_path)
+        paper_hash = sha256(paper)
+        with fitz.open(paper) as doc:
+            first = doc[0].get_text() if len(doc) else ""
+    except (OSError, ValueError, ImportError) as exc:
+        errors.append(f"abstract: PDF unavailable: {exc}")
+        first = ""
+    reliable = _pdf_text_reliable([first])
+    normalized = re.sub(r"\s+", "", first)
+    for item in sentences:
+        label = item.get("id", "<unnamed>")
+        if not item.get("text") or item.get("purpose") not in ("problem", "method", "result", "verification", "limitation"):
+            errors.append(f"abstract sentence {label}: text/purpose missing")
+        qids = set(item.get("question_ids", []))
+        cids = set(item.get("claim_ids", []))
+        covered |= qids
+        used |= cids
+        for value in qids - questions:
+            errors.append(f"abstract sentence {label}: unknown question {value}")
+        for value in cids - supported:
+            errors.append(f"abstract sentence {label}: unsupported claim {value}")
+        if item.get("purpose") in ("result", "verification") and not cids:
+            errors.append(f"abstract sentence {label}: result/verification lacks claim_id")
+        if reliable and re.sub(r"\s+", "", item.get("text", "")) not in normalized:
+            errors.append(f"abstract sentence {label}: not found on PDF first page")
+    for value in questions - covered:
+        errors.append(f"abstract: question {value} omitted")
+    for value in featured - used:
+        errors.append(f"abstract: core claim {value} omitted")
+    result_covered = set().union(*(set(item.get("question_ids", [])) for item in sentences
+                                  if item.get("purpose") == "result" and item.get("claim_ids")))
+    for value in questions - result_covered:
+        errors.append(f"abstract: question {value} lacks a supported result sentence")
+    if not reliable:
+        review = brief.get("manual_abstract_review", {})
+        if (review.get("status") != "passed" or not review.get("reviewer") or not review.get("notes")
+                or review.get("paper_sha256") != paper_hash):
+            errors.append("abstract: PDF text unreliable; current manual page/wording review required")
+    return {"passed": not errors, "errors": errors, "text_extractable": reliable}
+
+
 def check_delivery_bundle(root, bundle):
     """One final gate: no downstream 'passed' if any upstream stage failed."""
     root = Path(root).resolve()
@@ -476,6 +805,38 @@ def check_delivery_bundle(root, bundle):
         for claim in source_data["verification"].get("core_claims", []):
             if claim not in claim_ids:
                 errors.append(f"cross-reference: verified core claim {claim} absent from result index")
+    if bundle.get("schema_version", 1) >= 2:
+        for key, checker in (
+            ("official_format", lambda data: check_official_format(root, data)),
+            ("claim_ledger", lambda data: check_claim_ledger(root, data)),
+            ("innovation", lambda data: check_innovation_decision(root, data)),
+            ("figure_argument", lambda data: check_figure_argument(root, data)),
+        ):
+            try:
+                data = json.loads(within(root, bundle[key]).read_text(encoding="utf-8-sig"))
+                source_data[key] = data
+                gates[key] = checker(data)
+                errors.extend(f"{key}: {message}" for message in gates[key]["errors"])
+            except (KeyError, OSError, ValueError, ImportError) as exc:
+                errors.append(f"{key}: {exc}")
+        if "claim_ledger" in source_data and "results" in source_data:
+            claim_ids = {row.get("claim_id") for row in source_data["claim_ledger"].get("claims", []) if row.get("critical")}
+            result_ids = {row.get("claim_id") for row in source_data["results"].get("results", [])}
+            for claim in claim_ids - result_ids:
+                errors.append(f"cross-reference: critical claim {claim} absent from result index")
+            try:
+                gates["paper_numbers"] = check_paper_numbers(root, bundle["paper"], source_data["claim_ledger"], source_data["results"])
+                errors.extend(f"paper_numbers: {message}" for message in gates["paper_numbers"]["errors"])
+            except (KeyError, OSError, ValueError) as exc:
+                errors.append(f"paper_numbers: {exc}")
+        try:
+            abstract = json.loads(within(root, bundle["abstract_brief"]).read_text(encoding="utf-8-sig"))
+            if "requirements" in source_data and "claim_ledger" in source_data:
+                gates["abstract_brief"] = check_abstract_brief(root, abstract, source_data["requirements"],
+                                                                 source_data["claim_ledger"], bundle["paper"])
+                errors.extend(f"abstract_brief: {message}" for message in gates["abstract_brief"]["errors"])
+        except (KeyError, OSError, ValueError) as exc:
+            errors.append(f"abstract_brief: {exc}")
     try:
         provenance = json.loads(within(root, bundle["provenance"]).read_text(encoding="utf-8-sig"))
         if not provenance.get("system_commit") or not provenance.get("skill_lock_sha256") or not provenance.get("question_inputs"):
@@ -497,7 +858,8 @@ def check_delivery_bundle(root, bundle):
             errors.append("paper: missing or empty")
     except (KeyError, OSError, ValueError) as exc:
         errors.append(f"paper: {exc}")
-    return {"passed": not errors, "errors": errors, "gates": gates}
+    return {"passed": not errors, "errors": errors, "gates": gates,
+            "profile": "hardened-v2" if bundle.get("schema_version", 1) >= 2 else "legacy-v1"}
 
 
 def snapshot_provenance(system_root, question_paths, run_root):
@@ -527,10 +889,10 @@ def estimate_xlsx(rows, columns, sheets=1):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("requirements-plan", "requirements", "assumptions", "verification", "results", "delivery"):
+    for name in ("requirements-plan", "requirements", "assumptions", "verification", "results", "official-format", "claim-ledger", "innovation", "figure-argument", "delivery"):
         cmd = sub.add_parser(name)
         cmd.add_argument("manifest", type=Path)
-        if name in ("requirements-plan", "requirements", "results", "delivery"):
+        if name in ("requirements-plan", "requirements", "results", "official-format", "claim-ledger", "innovation", "figure-argument", "delivery"):
             cmd.add_argument("--root", type=Path, required=True)
     prov = sub.add_parser("provenance")
     prov.add_argument("--system-root", type=Path, default=Path(__file__).resolve().parents[1])
@@ -550,6 +912,10 @@ def main():
                   "assumptions": lambda: check_assumptions(data),
                   "verification": lambda: check_verifications(data["verifications"], data.get("core_claims")),
                   "results": lambda: check_result_index(args.root, data),
+                  "official-format": lambda: check_official_format(args.root, data),
+                  "claim-ledger": lambda: check_claim_ledger(args.root, data),
+                  "innovation": lambda: check_innovation_decision(args.root, data),
+                  "figure-argument": lambda: check_figure_argument(args.root, data),
                   "delivery": lambda: check_delivery_bundle(args.root, data)}[args.command]()
     print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
     raise SystemExit(int(result.get("passed") is False))

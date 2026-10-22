@@ -57,6 +57,8 @@ def catalog(root):
                 string_list(row.get("required_skills", []), f"{row['id']}.required_skills")
                 if not isinstance(row.get("requires_outline", False), bool):
                     raise ValueError("schema: requires_outline must be boolean")
+                if not isinstance(row.get("requires_verified_claims", False), bool):
+                    raise ValueError("schema: requires_verified_claims must be boolean")
         if len(ids) != len(set(ids)):
             raise ValueError(f"duplicate {label} ids")
     required = string_list(agent_data.get("required_roles"), "required_roles")
@@ -215,6 +217,24 @@ def packet(root, role, selected, inputs, output, pipeline=None):
                 break
         if outline is None:
             raise ValueError("writing requires an input paper-outline JSON before drafting")
+    if agent.get("requires_verified_claims"):
+        supplied = []
+        for path in resolved_inputs:
+            if path.is_file() and path.suffix.lower() == ".json":
+                try:
+                    supplied.append(json.loads(path.read_text(encoding="utf-8-sig")))
+                except (ValueError, OSError):
+                    continue
+        ledger = next((data for data in supplied if isinstance(data, dict) and isinstance(data.get("claims"), list)), None)
+        if not ledger or not ledger["claims"]:
+            raise ValueError("abstract editor requires a claim ledger input")
+        results = next((data for data in supplied if isinstance(data, dict) and isinstance(data.get("results"), list)), None)
+        if not results or not results["results"]:
+            raise ValueError("abstract editor requires a result index input")
+        verified = {row.get("claim_id") for row in results["results"] if row.get("status") == "passed"}
+        if any(row.get("critical") and (row.get("status") != "passed" or row.get("claim_id") not in verified)
+               for row in ledger["claims"]):
+            raise ValueError("abstract editor requires every core verified claim in the result index")
     out = contained(root, output)
     if not out.is_relative_to(root / "runs") or out == root / "runs":
         raise ValueError("output must be a task directory under runs/")

@@ -19,10 +19,13 @@ class WritingPipelineTests(unittest.TestCase):
             (self.root / name).mkdir(parents=True)
         (self.root / "README.md").write_text("entry")
         (self.root / "agents/writer.md").write_text("writer")
+        (self.root / "agents/abstract_editor.md").write_text("abstract editor")
         (self.root / "system/skill-protocol.md").write_text("protocol")
         self.write("registry/skills.json", {"skills": [{"id": "scientific-writing", "entry": "README.md"}, {"id": "shuorenhua", "entry": "README.md"}]})
         self.write("registry/file-lock.json", {"files": [{"path": "README.md", "sha256": __import__('hashlib').sha256(b"entry").hexdigest()}]})
-        self.write("registry/agents.json", {"required_roles": ["writer"], "agents": [{"id": "writer", "file": "agents/writer.md", "skills": ["scientific-writing", "shuorenhua"], "default_skills": ["scientific-writing"], "required_skills": ["shuorenhua"], "requires_outline": True}]})
+        self.write("registry/agents.json", {"required_roles": ["writer", "abstract_editor"], "agents": [
+            {"id": "writer", "file": "agents/writer.md", "skills": ["scientific-writing", "shuorenhua"], "default_skills": ["scientific-writing"], "required_skills": ["shuorenhua"], "requires_outline": True},
+            {"id": "abstract_editor", "file": "agents/abstract_editor.md", "skills": ["scientific-writing", "shuorenhua"], "default_skills": ["scientific-writing"], "required_skills": ["shuorenhua"], "requires_outline": True, "requires_verified_claims": True}]})
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -56,6 +59,19 @@ class WritingPipelineTests(unittest.TestCase):
         path = self.outline(sections=[{"title": "模型", "requirement_ids": ["Q1"]}])
         with self.assertRaisesRegex(ValueError, "outline"):
             self.mm.packet(self.root, "writer", None, [path], "runs/case/writer")
+
+    def test_abstract_editor_requires_verified_claims_and_result_index(self):
+        outline = self.outline()
+        with self.assertRaisesRegex(ValueError, "claim ledger"):
+            self.mm.packet(self.root, "abstract_editor", None, [outline], "runs/case/abstract")
+        self.write("runs/case/inputs/claims.json", {"claims": [{"claim_id": "C1", "critical": True, "status": "pending"}]})
+        self.write("runs/case/inputs/results.json", {"results": [{"claim_id": "C1", "status": "passed"}]})
+        inputs = [outline, "runs/case/inputs/claims.json", "runs/case/inputs/results.json"]
+        with self.assertRaisesRegex(ValueError, "verified claim"):
+            self.mm.packet(self.root, "abstract_editor", None, inputs, "runs/case/abstract")
+        self.write("runs/case/inputs/claims.json", {"claims": [{"claim_id": "C1", "critical": True, "status": "passed"}]})
+        packet = self.mm.packet(self.root, "abstract_editor", None, inputs, "runs/case/abstract")
+        self.assertIn("shuorenhua", [s["id"] for s in packet["skills"]])
 
 
 if __name__ == "__main__":

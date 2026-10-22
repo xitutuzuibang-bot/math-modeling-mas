@@ -1,0 +1,22 @@
+{
+  "claims": [
+    {
+      "claim_id": "C1",
+      "critical": true,
+      "abstract_required": true,
+      "status": "pending",
+      "requirement_ids": ["Q1"],
+      "assumption_ids": ["A1"],
+      "data_sources": ["inputs/question.pdf"],
+      "derivation_or_method": "填写方程、算法及适用域",
+      "evidence": [{"path": "evidence/check-C1.json", "sha256": "填写实际哈希"}],
+      "falsifier": "填写会推翻该结论的反例或检验阈值",
+      "limitations": "填写结论边界",
+      "paper_locations": ["摘要", "正文"],
+      "paper_mentions": [
+        {"role": "abstract", "page": 1, "value_key": "result", "unit": "填写单位", "condition": "填写适用条件"},
+        {"role": "body", "page": 2, "value_key": "result", "unit": "填写单位", "condition": "填写适用条件"}
+      ]
+    }
+  ]
+}

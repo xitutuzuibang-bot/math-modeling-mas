@@ -18,6 +18,8 @@
 
 主控提供已核实结果索引和题意映射。变量、单位和名称全篇一致，重要模型集中总括；摘要中的核心数字指向结果表。图表从代码生成，不能手工调整数据使之更美观。
 
+正文与结果就绪后将事实素材交 `abstract_editor`，由其完成最终摘要。writer可提供草稿，但不能用正文自动缩写代替摘要主编的逐句证据审查；摘要主编退回的数值或结论矛盾须先修复再排版。
+
 读取 references/style-study/format-profile.md 参考用户样文的摘要、标题、公式、表和成组图排版。图表计划提前给artist3d；优先采用有科学意义的3D，主动补充互补图、切片、投影和局部细节。低饱和配色贯穿全篇。最终图像须经visual_reviewer实际打开检查，图注须经shuorenhua；正文合理精选，多余有价值视角放附录图库。
 
 优先用户/当年模板；没有模板时可使用 templates/paper/main.tex 起稿，但它不冒充官方模板。运行真实编译并保留日志；再用实际可用 PDF 工具渲染检查页码、图表、公式、乱码和溢出。宿主有 documents/pdf/spreadsheets 等技能时按其规范调用，缺失则具体报告，不借用别人的本机绝对路径。
@@ -28,3 +30,5 @@
 # 同源数字合稿
 
 题定表格按 `evidence/requirements.json` 排列；论文关键数值与图注从 `result-index.json` 取值并记录 claim_id。稿件进入 passed 前运行要求门槛和结果索引哈希检查。若求解记录失败或索引 stale，不得使用旧数字润色成“已验证”。仍须遵守先大纲、shuorenhua保真润色的原有强制顺序。
+
+摘要、正文、结论、表格与图注的核心数值写入 `claim-ledger.json` 的 `paper_mentions`，标注PDF页码、role、value_key、单位和适用条件。编译后运行 `quality_gates.py delivery` 读取真实PDF文本与 `result-index.json` 的显示值；任何数值变更使相关文字待重核。`official-format.json` 锁定当届官方文件及哈希，自动检查只覆盖可读取项目，人工复核状态未完成不得报正式交付。

@@ -1,0 +1,9 @@
+{
+  "status": "pending",
+  "critical_review": "填写逐句反证与取舍结论",
+  "sentences": [
+    {"id": "S1", "purpose": "result", "text": "填写最终摘要原句", "question_ids": ["Q1"], "claim_ids": ["C1"]}
+  ],
+  "style_pass": {"path": "evidence/abstract-style-pass.json", "sha256": "填写实际哈希"},
+  "manual_abstract_review": {"status": "pending", "reviewer": null, "notes": null, "paper_sha256": null}
+}

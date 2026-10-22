@@ -1,0 +1,20 @@
+{
+  "case": "test003 historical A-problem delivery",
+  "status": "partial_retrospective_probe_not_v2_delivery",
+  "paper": "H:/数学建模/工作区test003/deliverables/A题论文_第一版.pdf",
+  "paper_sha256": "76e3b115d9cb5a9ae6c583397a7be911dc0b952a3fc43290054803615eff1422",
+  "checks_run": {
+    "pdf_pages": 24,
+    "pdf_size_mb_decimal": 1.06,
+    "page_size_first": "A4: 595.28 x 841.89 pt",
+    "toc_text_pages": [],
+    "content_blocks_inside_2_5cm_margin": false,
+    "margin_violating_text_blocks": 32,
+    "margin_violation_examples": [
+      {"page": 1, "bbox_pt": [70.9, 168.8, 533.2, 180.8]},
+      {"page": 2, "bbox_pt": [94.9, 210.3, 533.1, 223.5]}
+    ]
+  },
+  "interpretation": "The current checker would flag text extending beyond the 2.5 cm right margin. This is a retrospective geometric check, not a full v2 delivery run. The old paper was created before the new official-format, claim, innovation, abstract and figure evidence manifests existed.",
+  "not_run": ["official-rule snapshot verification", "complete identity scan", "support archive inspection", "manual paper/electronic comparison", "all v2 gate inputs"]
+}

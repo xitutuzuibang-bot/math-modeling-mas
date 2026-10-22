@@ -1,11 +1,12 @@
 # 实际技能分派
 
-2026-10-22更新：现为50项技能、12角色。初版四源39项继续保留；新增shuorenhua（本地MIT完整快照）、Three.js七项、PyVista一项、Blender渲染和资产检查两项。精确入口以registry和skill-catalog为准。
+2026-10-23更新：现为50项技能、13角色。初版四源39项继续保留；新增shuorenhua（本地MIT完整快照）、Three.js七项、PyVista一项、Blender渲染和资产检查两项。精确入口以registry和skill-catalog为准。
 
 ## 新增强制写作与3D分派
 
 - outliner：scientific-writing、shuorenhua必读，另配scientific-brainstorming、citation-management。先交outline与figure-plan。
 - writer：必读scientific-writing、shuorenhua，必须输入ready大纲；原有绘图与引用技能继续保留。
+- abstract_editor：必读scientific-writing、shuorenhua，默认加scientific-critical-thinking；按需用units、citation-management、peer-review。必须输入ready大纲、已验证claim-ledger和result-index，再逐句构造摘要。
 - style_editor：shuorenhua强制，scientific-writing、citation-management辅助；正文/摘要/图注均保真核对。
 - artist3d：scientific-visualization、matplotlib、units＋pyvista-visualization＋blender-rendering-workflow/blender-asset-validation＋threejs-fundamentals/geometry/materials/lighting/shaders/postprocessing/performance。
 - visual_reviewer：scientific-visualization、verification、units、critical-thinking、matplotlib、blender-asset-validation和threejs-performance；实际看图独立验收。
@@ -18,7 +19,7 @@ Three.js来源仓库约3.7k星；PyVista和Blender来源不足100星，领域适
 
 2026-10-23新增[机器学习数据支线](../workflows/ml-data.md)：data绑定并实际读取exploratory-data-analysis和scikit-learn，
 solver读取scikit-learn，verifier读取scikit-learn与verification-before-completion；
-`--pipeline ml-data`自动补充这些技能，不改变50技能、12角色的总数。
+`--pipeline ml-data`自动补充这些技能；摘要主编加入后仍为50技能、现为13角色。
 
 先按 find-skills 查 skills.sh，再核查 GitHub 原始技能、完整目录和许可证。精确 stars、提交与维护时间在 references/source-lock.json。仓库星数不是单技能质量或运行证明。
 

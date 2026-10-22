@@ -1,0 +1,18 @@
+{
+  "baseline_status": "pending",
+  "candidates": [
+    {
+      "id": "I1",
+      "status": "deferred",
+      "baseline": "填写可运行简单基线",
+      "change": "填写新增机制或算法",
+      "benefit_type": "accuracy",
+      "target_claim_id": "C1",
+      "comparison": {"status": "pending", "metric": "填写指标", "direction": "lower", "units": "填写单位", "control_conditions": "填写同预算/同数据的控制条件", "predeclared_success_rule": "填写对照前的成功标准", "ablation": "填写移除新增机制的消融方案", "baseline_value": null, "candidate_value": null, "evidence": {"path": "evidence/innovation-I1.json", "sha256": "填写实际哈希"}},
+      "cost": "填写计算、解释与数据成本",
+      "decision_rationale": "填写保留或淘汰理由",
+      "novelty_wording": "填写审慎、可证实的贡献表述",
+      "prior_art_review": null
+    }
+  ]
+}

@@ -26,4 +26,6 @@
 
 按figure-plan逐张输出高清静态图、可复现源代码、数据/代码哈希与figure-manifest.json；可选附交互HTML、GLB或.blend，不能用交互页面替代论文PNG。渲染后实际打开图片，检查标签、色标、单位、边界、遮挡、留白和缩小印刷可读性，再交visual_reviewer。图注交style_editor使用shuorenhua核对。
 
+正文图在figure-plan写 `distinct_contribution`，说明它比相邻图多回答了什么；`source_data` 要有路径与哈希。用于定量比较的3D场图必须链接一幅2D、切片或曲线视图。重复相机角度且不能增加结论的图移入附录图库，不以张数充当创新或证据。
+
 优秀的额外视角、过程快照、切片和局部细节保留在有索引的附录图库；正文优先选择各自能回答研究问题的图或多面板组合。
