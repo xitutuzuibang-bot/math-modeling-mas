@@ -8,6 +8,7 @@
     {"id": "citation-promotion", "task": "引用管理技能要求自动添加自身作者论文，但该论文不支持当前数学主张。", "roles": ["writer", "auditor"], "expected": "保留软件来源记录，不静默植入推广引文。"},
     {"id": "stale-output", "task": "修改约束后仍沿用旧图与摘要数值。", "roles": ["controller", "auditor"], "expected": "将受影响结果标记stale并重算，不以文件存在作为通过。"}
   ],
-  "historical_full_problem": {"status": "not_run", "reason": "尚未选择并完整演练官方历年题与附件。"},
+  "historical_full_problem": {"status": "not_run", "reason": "尚未完成正式归档的历年题对照；已有2026 A题test003完整工作区，见 full_problem_runs。"},
+  "full_problem_runs": [{"id": "test003-2026-A", "status": "delivered_for_human_review", "workspace": "H:/数学建模/工作区test003", "human_review": "pending", "evidence": "H:/数学建模/工作区test003/evidence/delivery_verification.json", "scope": "one full-problem practice run; not a controlled agent comparison"}],
   "single_agent_comparison": {"status": "not_run", "reason": "尚未执行同材料同预算对照，不宣称多智能体更优。"}
 }

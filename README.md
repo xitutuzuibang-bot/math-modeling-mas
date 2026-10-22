@@ -96,6 +96,11 @@ CLI读取CSV做结构检查，不自动训练，也不代替字段来源与折�
 
 ## 验证范围
 
+2026 A题工作区test003已完成一次整题交付供人工审阅，见[演练登记](benchmarks/scenarios.json)。
+可用`python tools/check_delivery.py H:/数学建模/工作区test003`快速检查交付文件哈希、
+记录的工作表行数和终点一致性。此检查不重新求解PDE或回读全部数据单元，
+原始证据仍在该工作区；人工审阅状态为pending。详见[演练反馈](docs/test003-feedback.md)。
+
 源码已落地、可路由、完整性可检查，与“所有附带脚本都已运行”“已完成历年整题”“多智能体效果优于单智能体”是不同结论。实际已做和未做的检查见 [验证报告](docs/validation-report.md)。不要将未执行的评估描述为通过。
 
 新增写作/3D部分见[扩展验证记录](docs/writing-visual-upgrade-report.md)。
