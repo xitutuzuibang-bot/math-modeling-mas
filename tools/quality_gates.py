@@ -81,11 +81,17 @@ def _check_rows(rows, sheet_spec, label, errors):
             for value in row[1:]:
                 if value is None or value == "":
                     continue
-                if not isinstance(value, (int, float)) or not math.isfinite(value):
+                try:
+                    numeric = float(value)
+                except (TypeError, ValueError):
                     errors.append(f"{label}: nonnumeric/nonfinite data at row {row_count}")
                     bad_value = True
                     break
-                if not math.isclose(value * scale, round(value * scale), rel_tol=0, abs_tol=1e-5):
+                if not math.isfinite(numeric):
+                    errors.append(f"{label}: nonnumeric/nonfinite data at row {row_count}")
+                    bad_value = True
+                    break
+                if not math.isclose(numeric * scale, round(numeric * scale), rel_tol=0, abs_tol=1e-5):
                     errors.append(f"{label}: precision exceeds {precision} decimals at row {row_count}")
                     bad_value = True
                     break
@@ -118,6 +124,13 @@ def _check_artifact_plan(item, errors, require_concrete):
     specs = item.get("sheets", []) if fmt == "xlsx" else [item] if fmt == "csv" else []
     if fmt == "xlsx" and (not specs or len({s.get("name") for s in specs}) != len(specs)):
         errors.append(f"{label}: missing/duplicate sheet declarations")
+    if fmt == "pdf" and item.get("table_captions"):
+        checks = item.get("table_checks", [])
+        if {entry.get("caption") for entry in checks} != set(item["table_captions"]):
+            errors.append(f"{label}: every table caption needs a row/content check")
+        for entry in checks:
+            if not entry.get("row_labels") or not isinstance(entry.get("min_numeric_cells"), int) or entry["min_numeric_cells"] < 1:
+                errors.append(f"{label}: table {entry.get('caption')} needs row labels and cell count")
     for spec in specs:
         part = f"{label}/{spec.get('name', 'csv')}"
         if not isinstance(spec.get("columns"), int) or spec["columns"] < 1:
@@ -141,6 +154,24 @@ def _check_artifact_plan(item, errors, require_concrete):
             errors.append(f"{part}: invalid precision")
 
 
+def _check_paper_tables(paper_text, item, label, errors):
+    normalized = " ".join(paper_text.split())
+    for entry in item.get("table_checks", []):
+        caption = " ".join(entry["caption"].split())
+        found = False
+        for match in re.finditer(re.escape(caption), normalized):
+            tail = normalized[match.end():match.end() + entry.get("max_chars", 2500)]
+            next_table = re.search(r"表\s*[1-9][0-9]*\s", tail)
+            if next_table:
+                tail = tail[:next_table.start()]
+            numeric_cells = len(re.findall(r"(?<![\w.])\d+(?:\.\d+)?(?![\w.])", tail))
+            if all(str(row) in tail for row in entry["row_labels"]) and numeric_cells >= entry["min_numeric_cells"]:
+                found = True
+                break
+        if not found:
+            errors.append(f"{label}: missing table body/rows for {caption}")
+
+
 def check_requirements(root, manifest, *, require_artifacts=True):
     """Validate every declared artifact against the same pre-solve requirements."""
     root = Path(root).resolve()
@@ -154,6 +185,7 @@ def check_requirements(root, manifest, *, require_artifacts=True):
     if len(ids) != len(set(ids)):
         errors.append("duplicate question ids")
     artifact_ids = {item.get("requirement_id") for item in manifest.get("artifacts", [])}
+    precision_by_requirement = {}
     paper_captions = {caption for item in manifest.get("artifacts", []) if item.get("format") == "pdf" for caption in item.get("table_captions", [])}
     for question in questions:
         label = question.get("id", "<unnamed>")
@@ -162,6 +194,7 @@ def check_requirements(root, manifest, *, require_artifacts=True):
         if "precision_decimals" not in question:
             errors.append(f"question {label}: precision undeclared")
         for identifier in question.get("artifact_ids", []):
+            precision_by_requirement[identifier] = question.get("precision_decimals")
             if identifier not in artifact_ids:
                 errors.append(f"question {label}: missing declared artifact {identifier}")
         for caption in question.get("paper_tables", []):
@@ -187,7 +220,15 @@ def check_requirements(root, manifest, *, require_artifacts=True):
         except ValueError as exc:
             errors.append(str(exc))
     interpretations = {x.get("requirement") for x in manifest.get("interpretations", []) if x.get("basis") and x.get("decision")}
-    for item in manifest.get("artifacts", []):
+    for original in manifest.get("artifacts", []):
+        item = dict(original)
+        precision = precision_by_requirement.get(item.get("requirement_id"))
+        if precision is not None:
+            if item.get("format") == "xlsx":
+                item["sheets"] = [dict(spec, precision_decimals=spec.get("precision_decimals", precision))
+                                  for spec in item.get("sheets", [])]
+            elif item.get("format") == "csv":
+                item.setdefault("precision_decimals", precision)
         label = item.get("path", "<missing path>")
         _check_artifact_plan(item, errors, require_artifacts)
         if not item.get("requirement_id"):
@@ -234,24 +275,32 @@ def check_requirements(root, manifest, *, require_artifacts=True):
                     for caption in item["table_captions"]:
                         if " ".join(caption.split()) not in paper_text:
                             errors.append(f"{label}: missing paper table caption {caption}")
+                    _check_paper_tables(paper_text, item, label, errors)
             else:
                 errors.append(f"{label}: unsupported format {fmt}")
         except (OSError, ValueError, KeyError, ImportError) as exc:
             errors.append(f"{label}: {exc}")
     return {"passed": not errors, "errors": errors,
             "scope": "pre-solve plan/source/interpretation" if not require_artifacts else
-                     "question coverage, actual files/sheets/PDF captions/full time and space grids/precision/source hash"}
+                     "question coverage, actual files/sheets/PDF table rows/full time and space grids/precision/source hash"}
 
 
-def guard_solution(solution, *, require_event=False, constraints=None):
-    """Call immediately after an integrator returns, before indexing its arrays."""
+def guard_solution(solution, *, require_event=False, event_index=0, expected_end=None,
+                   end_tolerance=1e-7, constraints=None):
+    """Call immediately after every integrator return, before indexing arrays."""
     if not getattr(solution, "success", False):
         raise RuntimeError("solver reported failure")
-    if require_event and not any(len(events) for events in getattr(solution, "t_events", [])):
-        raise RuntimeError("required termination event did not trigger")
+    if require_event:
+        events = getattr(solution, "t_events", [])
+        if event_index >= len(events) or len(events[event_index]) == 0:
+            raise RuntimeError("required termination event did not trigger")
+        if getattr(solution, "status", 1) != 1:
+            raise RuntimeError("solver did not terminate at required event")
     if len(getattr(solution, "t", [])) == 0 or len(getattr(solution, "y", [])) == 0:
         raise RuntimeError("solver returned empty result")
     def finite(values):
+        if isinstance(values, (str, bytes)):
+            return False
         try:
             return all(finite(v) for v in values)
         except TypeError:
@@ -261,10 +310,46 @@ def guard_solution(solution, *, require_event=False, constraints=None):
                 return False
     if not finite(getattr(solution, "y", [])) or not finite(getattr(solution, "t", [])):
         raise RuntimeError("solver returned nonfinite values")
+    if expected_end is not None and not math.isclose(float(solution.t[-1]), expected_end, rel_tol=0, abs_tol=end_tolerance):
+        raise RuntimeError(f"solver stopped at {solution.t[-1]} instead of expected end {expected_end}")
+    if require_event and not math.isclose(float(solution.t[-1]), float(solution.t_events[event_index][-1]), rel_tol=0, abs_tol=end_tolerance):
+        raise RuntimeError("recorded event does not match integration endpoint")
     for name, predicate in (constraints or {}).items():
         if not predicate(solution):
             raise RuntimeError(f"solver constraint failed: {name}")
     return solution
+
+
+def guard_strict_threshold(solution, *, threshold, concentration_rows, expected_end,
+                           end_tolerance=1e-7):
+    """Guard the short continuation from a continuous event to an integer second."""
+    guard_solution(solution, expected_end=expected_end, end_tolerance=end_tolerance)
+    if len(concentration_rows) == 0:
+        raise RuntimeError("concentration rows missing")
+    try:
+        maximum = max(float(solution.y[row, -1]) for row in concentration_rows)
+    except (IndexError, TypeError) as exc:
+        raise RuntimeError("concentration rows invalid") from exc
+    if not math.isfinite(maximum) or not maximum < threshold:
+        raise RuntimeError(f"strict threshold not met: max={maximum}, threshold={threshold}")
+    return solution
+
+
+def continue_to_strict_second(rhs, *, start, end, state, concentration_rows,
+                              threshold, integrator=None, **solve_options):
+    """Integrate a short tail; never expose an unchecked result to downstream code.
+
+    `integrator` defaults to scipy.solve_ivp and can be injected in a test. The
+    caller must still check that the preceding event really occurred.
+    """
+    if not end > start:
+        raise ValueError("short continuation end must exceed start")
+    if integrator is None:
+        from scipy.integrate import solve_ivp as integrator
+    result = integrator(rhs, (start, end), state, **solve_options)
+    return guard_strict_threshold(result, threshold=threshold,
+                                  concentration_rows=concentration_rows,
+                                  expected_end=end)
 
 
 def check_assumptions(register):
@@ -360,7 +445,7 @@ def check_solver_records(records, root=None):
 def check_delivery_bundle(root, bundle):
     """One final gate: no downstream 'passed' if any upstream stage failed."""
     root = Path(root).resolve()
-    errors, gates = [], {}
+    errors, gates, source_data = [], {}, {}
     for key, checker in (
         ("requirements", lambda data: check_requirements(root, data)),
         ("assumptions", check_assumptions),
@@ -370,18 +455,40 @@ def check_delivery_bundle(root, bundle):
     ):
         try:
             data = json.loads(within(root, bundle[key]).read_text(encoding="utf-8-sig"))
+            source_data[key] = data
             gates[key] = checker(data)
             errors.extend(f"{key}: {message}" for message in gates[key]["errors"])
         except (KeyError, OSError, ValueError, ImportError) as exc:
             errors.append(f"{key}: {exc}")
+    if "requirements" in source_data and "results" in source_data:
+        declared = {item.get("path"): item.get("requirement_id")
+                    for item in source_data["requirements"].get("artifacts", [])
+                    if item.get("format") not in ("pdf", "txt")}
+        indexed = {}
+        for row in source_data["results"].get("results", []):
+            for output in row.get("outputs", []):
+                indexed[output.get("path")] = row.get("requirement_id")
+        for path, requirement_id in declared.items():
+            if indexed.get(path) != requirement_id:
+                errors.append(f"cross-reference: requirement {requirement_id} output {path} missing/mismatched in result index")
+    if "verification" in source_data and "results" in source_data:
+        claim_ids = {row.get("claim_id") for row in source_data["results"].get("results", [])}
+        for claim in source_data["verification"].get("core_claims", []):
+            if claim not in claim_ids:
+                errors.append(f"cross-reference: verified core claim {claim} absent from result index")
     try:
         provenance = json.loads(within(root, bundle["provenance"]).read_text(encoding="utf-8-sig"))
         if not provenance.get("system_commit") or not provenance.get("skill_lock_sha256") or not provenance.get("question_inputs"):
             errors.append("provenance: system commit, skill lock and input hashes required")
         for item in provenance.get("question_inputs", []):
-            path = Path(item["path"])
+            path = within(root, item["path"])
             if not path.is_file() or sha256(path) != item["sha256"]:
                 errors.append(f"provenance: question input changed: {path}")
+        if "requirements" in source_data:
+            question = source_data["requirements"].get("source", {})
+            if not any(item.get("path") == question.get("path") and item.get("sha256") == question.get("sha256")
+                       for item in provenance.get("question_inputs", [])):
+                errors.append("cross-reference: provenance question hash disagrees with requirements")
     except (KeyError, OSError, ValueError) as exc:
         errors.append(f"provenance: {exc}")
     try:
@@ -393,13 +500,20 @@ def check_delivery_bundle(root, bundle):
     return {"passed": not errors, "errors": errors, "gates": gates}
 
 
-def snapshot_provenance(system_root, question_paths):
+def snapshot_provenance(system_root, question_paths, run_root):
     root = Path(system_root).resolve()
+    run_root = Path(run_root).resolve()
     git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=True)
     lock = root / "registry/file-lock.json"
+    question_inputs = []
+    for value in question_paths:
+        path = Path(value).resolve()
+        if not path.is_relative_to(run_root):
+            raise ValueError(f"question input outside run root: {path}")
+        question_inputs.append({"path": path.relative_to(run_root).as_posix(), "sha256": sha256(path)})
     return {"system_commit": git.stdout.strip(), "skill_lock_sha256": sha256(lock),
             "environment": {"python": sys.version.split()[0], "platform": platform.platform()},
-            "question_inputs": [{"path": str(Path(path).resolve()), "sha256": sha256(path)} for path in question_paths]}
+            "question_inputs": question_inputs}
 
 
 def estimate_xlsx(rows, columns, sheets=1):
@@ -420,11 +534,12 @@ def main():
             cmd.add_argument("--root", type=Path, required=True)
     prov = sub.add_parser("provenance")
     prov.add_argument("--system-root", type=Path, default=Path(__file__).resolve().parents[1])
+    prov.add_argument("--run-root", type=Path, required=True)
     prov.add_argument("--input", type=Path, action="append", required=True)
     prov.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.command == "provenance":
-        result = snapshot_provenance(args.system_root, args.input)
+        result = snapshot_provenance(args.system_root, args.input, args.run_root)
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")

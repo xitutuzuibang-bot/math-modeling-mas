@@ -103,7 +103,8 @@ CLI读取CSV做结构检查，不自动训练，也不代替字段来源与折�
 可用`python tools/check_delivery.py H:/数学建模/工作区test003`快速检查交付文件哈希、
 记录的工作表行数和终点一致性。此检查不重新求解PDE或回读全部数据单元，
 原始证据仍在该工作区；人工审阅状态为pending。详见[演练反馈](docs/test003-feedback.md)。
-新增的 [事后题意清单](benchmarks/test003-requirements.json) 已重新读取四份 Excel 的全时间网格、空间表头、精度和论文六张表标题；[回溯登记](benchmarks/test003-retrospective.json) 区分原运行与后续仓库版本，不把新门槛冒充原演练已提前使用。[同预算对照协议](benchmarks/comparison-protocol.json) 尚未执行。
+新增的 [事后题意清单](benchmarks/test003-requirements.json) 已重新读取四份 Excel 的全时间网格、空间表头、精度和论文六张表的标题与指定时间行；[回溯登记](benchmarks/test003-retrospective.json) 区分原运行与后续仓库版本，不把新门槛冒充原演练已提前使用。[同预算对照协议](benchmarks/comparison-protocol.json) 尚未执行。
+已有敏感性结果现按相同网格整理为 [假设影响对照](benchmarks/test003-assumption-impact.json)，旧审查证据按真实方法划入 [验证层级](benchmarks/test003-verification-tiers.json)；潜热、端面影响和非线性终点的不同实现核查仍待补证。
 
 源码已落地、可路由、完整性可检查，与“所有附带脚本都已运行”“已完成历年整题”“多智能体效果优于单智能体”是不同结论。实际已做和未做的检查见 [验证报告](docs/validation-report.md)。不要将未执行的评估描述为通过。
 

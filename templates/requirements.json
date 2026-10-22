@@ -17,6 +17,7 @@
         {"name": "Sheet1", "columns": 3, "header": ["时间/s", "位置1", "位置2"],
          "time": {"start": 1, "stop": 60, "step": 1, "include_stop": true}}
       ]},
-    {"requirement_id": "Q1-paper", "path": "deliverables/paper.pdf", "format": "pdf", "table_captions": ["表 1 题目指定表名"]}
+    {"requirement_id": "Q1-paper", "path": "deliverables/paper.pdf", "format": "pdf", "table_captions": ["表 1 题目指定表名"],
+     "table_checks": [{"caption": "表 1 题目指定表名", "row_labels": ["1.0000", "60.0000"], "min_numeric_cells": 6}]}
   ]
 }

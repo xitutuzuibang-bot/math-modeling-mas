@@ -1,0 +1,116 @@
+{
+  "effects": [
+    {
+      "problem": 3,
+      "scenario": "plateau",
+      "model_delta_s": 1090.5358340551913,
+      "same_grid_N": 160,
+      "coarse_grid_difference_s": 1.902306520350976,
+      "magnitude_over_coarse_grid_difference": 573.2703023348662
+    },
+    {
+      "problem": 3,
+      "scenario": "D_minus10",
+      "model_delta_s": 20242.245629018307,
+      "same_grid_N": 160,
+      "coarse_grid_difference_s": 1.902306520350976,
+      "magnitude_over_coarse_grid_difference": 10640.895887421764
+    },
+    {
+      "problem": 3,
+      "scenario": "D_plus10",
+      "model_delta_s": -16482.93448595378,
+      "same_grid_N": 160,
+      "coarse_grid_difference_s": 1.902306520350976,
+      "magnitude_over_coarse_grid_difference": 8664.71008200754
+    },
+    {
+      "problem": 3,
+      "scenario": "hm_minus10",
+      "model_delta_s": 2650.984697099807,
+      "same_grid_N": 160,
+      "coarse_grid_difference_s": 1.902306520350976,
+      "magnitude_over_coarse_grid_difference": 1393.563376216941
+    },
+    {
+      "problem": 3,
+      "scenario": "hm_plus10",
+      "model_delta_s": -2079.660132455044,
+      "same_grid_N": 160,
+      "coarse_grid_difference_s": 1.902306520350976,
+      "magnitude_over_coarse_grid_difference": 1093.2308280535915
+    },
+    {
+      "problem": 4,
+      "scenario": "plateau",
+      "model_delta_s": 958.9533795205995,
+      "same_grid_N": 160,
+      "coarse_grid_difference_s": 1.6470898413390387,
+      "magnitude_over_coarse_grid_difference": 582.2107303758225
+    },
+    {
+      "problem": 4,
+      "scenario": "D_minus10",
+      "model_delta_s": 17887.858397881893,
+      "same_grid_N": 160,
+      "coarse_grid_difference_s": 1.6470898413390387,
+      "magnitude_over_coarse_grid_difference": 10860.280932422944
+    },
+    {
+      "problem": 4,
+      "scenario": "D_plus10",
+      "model_delta_s": -14595.786832848811,
+      "same_grid_N": 160,
+      "coarse_grid_difference_s": 1.6470898413390387,
+      "magnitude_over_coarse_grid_difference": 8861.56083688965
+    },
+    {
+      "problem": 4,
+      "scenario": "hm_minus10",
+      "model_delta_s": 1049.1662690847734,
+      "same_grid_N": 160,
+      "coarse_grid_difference_s": 1.6470898413390387,
+      "magnitude_over_coarse_grid_difference": 636.981810434718
+    },
+    {
+      "problem": 4,
+      "scenario": "hm_plus10",
+      "model_delta_s": -795.7200443732262,
+      "same_grid_N": 160,
+      "coarse_grid_difference_s": 1.6470898413390387,
+      "magnitude_over_coarse_grid_difference": 483.1066432455972
+    },
+    {
+      "problem": 4,
+      "scenario": "radius_pchip",
+      "model_delta_s": -12.571631338758493,
+      "same_grid_N": 160,
+      "coarse_grid_difference_s": 1.6470898413390387,
+      "magnitude_over_coarse_grid_difference": 7.632632430382852
+    },
+    {
+      "problem": 4,
+      "scenario": "no_shrink",
+      "model_delta_s": 281771.6572608446,
+      "same_grid_N": 160,
+      "coarse_grid_difference_s": 1.6470898413390387,
+      "magnitude_over_coarse_grid_difference": 171072.42737395066
+    }
+  ],
+  "numerical_references": {
+    "3": {
+      "N160_vs_N320_s": 1.902306520350976,
+      "N640_vs_N1280_s": 0.1238369615166448
+    },
+    "4": {
+      "N160_vs_N320_s": 1.6470898413390387,
+      "N640_vs_N1280_s": 0.1035800606769044
+    }
+  },
+  "interpretation_limits": [
+    "Sensitivity perturbations are selected scenarios, not measured parameter uncertainty.",
+    "N160-vs-N320 is a grid difference, not a rigorous bound on total numerical error.",
+    "Latent heat, axial/end-surface transport and boundary thermodynamics have no paired model in this record."
+  ],
+  "summary_sha256": "ac14bb25f90e3b22476db19a892a1216c2aceb837d36749a6853949e468b5c93"
+}

@@ -17,7 +17,9 @@ class QualityGateTests(unittest.TestCase):
         cls.gates = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.gates)
         import artifact_pipeline
+        import assumption_impact
         cls.pipeline = artifact_pipeline
+        cls.impact = assumption_impact
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -38,6 +40,8 @@ class QualityGateTests(unittest.TestCase):
 
     def test_complete_and_truncated_export(self):
         self.assertTrue(self.gates.check_requirements(self.root, self.requirements)["passed"])
+        (self.root / "result.csv").write_text("time,value\n1,2.12345\n2,3\n3,4\n", encoding="utf-8")
+        self.assertFalse(self.gates.check_requirements(self.root, self.requirements)["passed"])
         (self.root / "result.csv").write_text("time,value\n1,2\n2,3\n", encoding="utf-8")
         result = self.gates.check_requirements(self.root, self.requirements)
         self.assertFalse(result["passed"])
@@ -67,6 +71,16 @@ class QualityGateTests(unittest.TestCase):
         item["sheets"][0]["time"]["step"] = 2
         self.assertFalse(self.gates.check_requirements(self.root, self.requirements)["passed"])
 
+    def test_paper_caption_without_rows_is_not_a_table(self):
+        item = {"table_checks": [{"caption": "Table 1 Results", "row_labels": ["1.0000", "2.0000"],
+                                  "min_numeric_cells": 6}]}
+        errors = []
+        self.gates._check_paper_tables("We discuss Table 1 Results later. Table 2 Other.", item, "paper", errors)
+        self.assertTrue(errors)
+        errors.clear()
+        self.gates._check_paper_tables("Table 1 Results Time A B 1.0000 2.1000 3.0000 2.0000 2.2000 3.1000 Table 2 Other", item, "paper", errors)
+        self.assertFalse(errors)
+
     def test_solver_failure_event_and_nonfinite_are_fatal(self):
         class Solution:
             success = False
@@ -83,6 +97,33 @@ class QualityGateTests(unittest.TestCase):
         Solution.y = [[float("nan")]]
         with self.assertRaisesRegex(RuntimeError, "nonfinite"):
             self.gates.guard_solution(Solution(), require_event=True)
+
+    def test_short_continuation_checks_end_and_strict_threshold(self):
+        import numpy as np
+        class Solution:
+            success = True
+            status = 0
+            t = np.array([1.2, 2.0])
+            y = np.array([[30., 30.], [.151, .149]])
+        self.gates.guard_strict_threshold(Solution(), threshold=.15, concentration_rows=[1], expected_end=2)
+        Solution.t = np.array([1.2, 1.8])
+        with self.assertRaisesRegex(RuntimeError, "expected end"):
+            self.gates.guard_strict_threshold(Solution(), threshold=.15, concentration_rows=[1], expected_end=2)
+        Solution.t = np.array([1.2, 2.0])
+        Solution.y = np.array([[30., 30.], [.151, .150]])
+        with self.assertRaisesRegex(RuntimeError, "strict threshold"):
+            self.gates.guard_strict_threshold(Solution(), threshold=.15, concentration_rows=[1], expected_end=2)
+
+    def test_short_continuation_wrapper_does_not_expose_failed_result(self):
+        import numpy as np
+        class Failed:
+            success = False
+            t = np.array([1.2])
+            y = np.array([[30.], [.151]])
+        with self.assertRaisesRegex(RuntimeError, "solver reported failure"):
+            self.gates.continue_to_strict_second(lambda t, y: y, start=1.2, end=2,
+                state=np.array([30., .151]), concentration_rows=[1], threshold=.15,
+                integrator=lambda *args, **kwargs: Failed())
 
     def test_assumption_impact_before_refinement(self):
         register = {"assumptions": [{"id": "A1", "statement": "no latent heat", "basis": "simplification",
@@ -146,7 +187,7 @@ class QualityGateTests(unittest.TestCase):
                 "affects": ["C"], "risk": "low"}]},
             "verification.json": {"core_claims": ["C"], "verifications": [{"claim_id": "C", "tier": "external_principle",
                 "method": "analytic bound", "shares_main_rhs": False, "status": "passed"}]},
-            "results.json": {"results": [{"claim_id": "C", "status": "passed",
+            "results.json": {"results": [{"claim_id": "C", "requirement_id": "R1", "status": "passed",
                 "dependencies": [{"path": "question.txt", "sha256": source_hash}],
                 "outputs": [{"path": "result.csv", "sha256": output_hash}]}]},
             "solver.json": {"records": [{"task_id": "C", "success": False, "finite": True,
@@ -154,7 +195,7 @@ class QualityGateTests(unittest.TestCase):
                 "input_hashes": {"question.txt": source_hash}, "code_hashes": {"result.csv": output_hash},
                 "constraints": [{"name": "bound", "passed": True}]}]},
             "provenance.json": {"system_commit": "fixture", "skill_lock_sha256": "fixture",
-                "question_inputs": [{"path": str(self.root / "question.txt"), "sha256": source_hash}]}
+                "question_inputs": [{"path": "question.txt", "sha256": source_hash}]}
         }
         for name, data in files.items():
             (self.root / name).write_text(json.dumps(data), encoding="utf-8")
@@ -172,6 +213,27 @@ class QualityGateTests(unittest.TestCase):
         files["solver.json"]["records"][0]["event_triggered"] = True
         (self.root / "solver.json").write_text(json.dumps(files["solver.json"]), encoding="utf-8")
         self.assertTrue(self.gates.check_delivery_bundle(self.root, bundle)["passed"])
+        files["results.json"]["results"][0]["requirement_id"] = "wrong-question"
+        (self.root / "results.json").write_text(json.dumps(files["results.json"]), encoding="utf-8")
+        self.assertTrue(any("cross-reference" in error for error in
+                            self.gates.check_delivery_bundle(self.root, bundle)["errors"]))
+
+    def test_assumption_report_uses_same_grid_baseline(self):
+        summary = {"sensitivity_baselines": {"3": 10.0},
+            "convergence": [{"problem": 3, "n": 160, "delta_stop_s": 2.0}],
+            "final_convergence": [{"problem": 3, "n": 1280, "delta_stop_s": .1}],
+            "sensitivity": [{"problem": 3, "n": 160, "scenario": "alternative", "stop_h": 10.01}]}
+        report = self.impact.analyze(summary)
+        self.assertAlmostEqual(report["effects"][0]["model_delta_s"], 36)
+        self.assertAlmostEqual(report["effects"][0]["magnitude_over_coarse_grid_difference"], 18)
+        summary["sensitivity"][0]["n"] = 320
+        with self.assertRaisesRegex(ValueError, "same grid"):
+            self.impact.analyze(summary)
+
+    def test_provenance_uses_relative_input_paths(self):
+        snapshot = self.gates.snapshot_provenance(TOOL.parent.parent, [self.root / "question.txt"], self.root)
+        self.assertEqual(snapshot["question_inputs"][0]["path"], "question.txt")
+        self.assertEqual(len(snapshot["system_commit"]), 40)
 
 
 if __name__ == "__main__":

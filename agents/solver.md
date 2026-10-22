@@ -36,3 +36,5 @@
 # 求解后立即阻断失败
 
 凡使用带成功状态的数值求解器，取得返回值后、索引状态数组或写附件之前立即调用 `tools/quality_gates.py` 中的 `guard_solution` 等价检查：成功标志、所需终止事件、数组有限性和物理/约束条件。严格达标整数秒的短区间继续积分也同样检查；不得只检查长区间。记录 `solver-records.json` 的输入与代码哈希。长计算保存可恢复状态，恢复时先核对依赖哈希；导出大表前估算行列规模，百万单元格以上采用 `tools/artifact_pipeline.py export` 的流式写入。
+
+SciPy 的严格阈值续积分优先使用 `continue_to_strict_second` 包装，必须传入浓度行索引、阈值与目标整数秒；它会在暴露积分结果前检查 `success`、到达目标时间、所有状态有限且最大浓度严格小于阈值。事件主积分还需先经 `guard_solution(require_event=True)`，不能由续积分成功倒推终止事件已触发。

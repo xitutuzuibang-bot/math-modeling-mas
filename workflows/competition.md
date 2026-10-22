@@ -30,7 +30,7 @@
 
 论文、图注、附件数字从 `result-index.json` 的同一 claim 值生成；`tools/artifact_pipeline.py render` 会在依赖过期时拒绝合稿。大表先用 `estimate` 估量，再用 `export` 流式生成 XLSX；长计算用 `save_checkpoint` / `load_checkpoint` 保存状态并核对输入与代码哈希。变更输入后用 `artifact_pipeline.py stale` 列出需重算的结果、图与文稿位置。
 
-交付前运行 `python tools/quality_gates.py delivery runs/<项目>/evidence/delivery-gates.json --root runs/<项目>`；它逐项读取实际文件，任何环节失败即退出非零。PDF 表格标题、工作表、全部时间行、空间列与四位精度需在 requirements 中声明，不能只数文件。运行开始用 `quality_gates.py provenance --input <原题> --output runs/<项目>/evidence/run-provenance.json` 保存系统提交号、技能锁摘要、环境和题目哈希。这个提交号代表运行开始时的系统版本，不以后来的仓库 HEAD 回填。
+交付前运行 `python tools/quality_gates.py delivery runs/<项目>/evidence/delivery-gates.json --root runs/<项目>`；它逐项读取实际文件并交叉核对要求与结果索引，任何环节失败即退出非零。PDF 表格标题、工作表、全部时间行、空间列与四位精度需在 requirements 中声明，不能只数文件。运行开始用 `quality_gates.py provenance --run-root runs/<项目> --input runs/<项目>/inputs/<原题> --output runs/<项目>/evidence/run-provenance.json` 保存系统提交号、技能锁摘要、环境和题目哈希。这个提交号代表运行开始时的系统版本，不以后来的仓库 HEAD 回填。
 
 ## 不可混淆的状态
 

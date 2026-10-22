@@ -1,0 +1,36 @@
+{
+  "id": "test003-2026-A-retrospective-verification-classification",
+  "source": "H:/数学建模/工作区test003/tasks/model_audit/final_audit.md",
+  "principle": "另一个agent并不自动构成方法独立；按实际使用的方程、算法和外部参照分类。",
+  "claims": [
+    {
+      "claim_id": "constant_D_cylinder_discretization",
+      "highest_supported_tier": "external_principle",
+      "method": "Robin圆柱常扩散系数Bessel解析解与有限体积解对照",
+      "evidence": "tasks/model_audit/bessel_reference.csv; tasks/model_audit/final_audit.md",
+      "scope": "简化常系数模型的空间离散与边界实现；不能直接验证实际非线性模型的终点"
+    },
+    {
+      "claim_id": "Q3_strict_integer_stop",
+      "highest_supported_tier": "same_implementation",
+      "method": "更紧容差的短区间继续积分和N640/N1280网格复核，均沿用主Model.rhs",
+      "evidence": "tasks/model_audit/check_final.py; evidence/summary.json",
+      "gap": "核心非线性终点缺不同方程实现或不同算法的交叉计算"
+    },
+    {
+      "claim_id": "Q4_strict_integer_stop",
+      "highest_supported_tier": "same_implementation",
+      "method": "更紧容差的短区间继续积分和N640/N1280网格复核，均沿用主Model.rhs",
+      "evidence": "tasks/model_audit/check_final.py; evidence/summary.json",
+      "gap": "收缩域非线性终点缺不同方程实现或不同算法的交叉计算"
+    },
+    {
+      "claim_id": "xlsx_delivery_rows_and_values",
+      "highest_supported_tier": "artifact_readback",
+      "method": "与舍入数值矩阵逐格回读比较、文件哈希与题意清单核对",
+      "evidence": "evidence/workbook_verification.json; benchmarks/test003-requirements.json",
+      "scope": "证明交付数据与既有数值矩阵一致，不证明矩阵来自物理正确的模型"
+    }
+  ],
+  "overall_core_endpoint_method_independence": "pending"
+}

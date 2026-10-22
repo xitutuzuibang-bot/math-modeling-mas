@@ -11,9 +11,11 @@
   "retrospective_checks": {
     "legacy_delivery_gate": "passed; hashes, seven recorded sheets and endpoint consistency",
     "new_requirements_gate": "passed; reread actual PDF captions and full CSV/XLSX time/space grids, four-decimal values",
-    "early_assumptions_impact_gate": "not_run_at_original_time; no quantitative comparison for all high-risk assumptions",
-    "solver_guard_in_original_refine_script": "failed; short continue-integrate branch did not test si.success",
+    "early_assumptions_impact_gate": "not_run_at_original_time; retrospective same-grid comparison now available for selected scenarios, but latent heat and axial effects remain untested",
+    "retrospective_assumption_report": "benchmarks/test003-assumption-impact.json",
+    "solver_guard_in_original_refine_script": "failed; original short continue-integrate branch did not test si.success; historical package kept unchanged",
     "independent_verification": "partial; constant-coefficient Bessel and conservation checks exist, but final continue-integration reuses main Model/rhs",
+    "verification_tiers": "benchmarks/test003-verification-tiers.json",
     "human_model_review": "pending",
     "experimental_validation": "not_run",
     "single_agent_same_budget_comparison": "not_run"
