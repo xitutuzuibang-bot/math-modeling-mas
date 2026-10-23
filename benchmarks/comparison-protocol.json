@@ -1,5 +1,6 @@
 {
-  "status": "not_run",
+  "status": "design_pilot_completed_full_numerical_comparison_not_run",
+  "pilot_evaluation": "benchmarks/comparison-small/evaluation.json",
   "candidate_task": "2026 A题问题2输出契约与简化数值基线",
   "input_material": ["原题PDF固定哈希", "相同附件副本", "相同质量检查器"],
   "arms": ["single_agent", "multi_agent"],

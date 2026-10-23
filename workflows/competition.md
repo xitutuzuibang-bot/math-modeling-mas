@@ -23,6 +23,8 @@
 
 ## 可执行门槛与共用文件
 
+主控通过 `tools/run_control.py` 复算门槛后推进阶段，依赖变更执行传递失效。核心验证保存可复算比较证据，不能只自报passed；数据连接、时序与方案稳定性接口见 [执行加固](../docs/execution-hardening.md)。
+
 数据规模可能超过内存或重复扫描成本较高时，由data进入 [大文件管线](big-data.md)，交付Parquet分片manifest、磁盘索引审计与可复现性能记录，再由verifier检查；不会自动替代ML语义防泄漏门槛。
 
 新版运行还须复制 `templates/official-format.json`、`claim-ledger.json`、`innovation-decision.json`、`figure-plan.json`、`abstract-brief.json`；`delivery-gates.json` 使用 schema_version=2。旧案例的 schema_version=1 只报告为 legacy-v1，不能称为通过新版门槛。

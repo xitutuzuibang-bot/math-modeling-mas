@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "role": "multi_agent_first_draft",
+  "scope": "问题2输出契约与简化常系数径向扩散基线；未求解",
+  "source_read": ["H:/数学建模/工作区test003/tasks/model_audit/problem.txt"],
+  "source_not_read": ["旧解答", "其他组文件", "附件1", "附件3模板"],
+  "requirements": {
+    "paper_tables": [
+      {"number": 3, "quantity": "temperature", "unit": "degC", "times_h": [0.5,1,1.5,2,2.5,3], "radii_cm": [0,0.5,1,1.5,2], "shape": [6,5]},
+      {"number": 4, "quantity": "dry_basis_moisture", "unit": "kg_water/kg_dry_material", "times_h": [0.5,1,1.5,2,2.5,3], "radii_cm": [0,0.5,1,1.5,2], "shape": [6,5]}
+    ],
+    "workbook": {
+      "filename": "result2.xlsx",
+      "sheets": [{"name": "温度", "unit": "degC"},{"name": "水分浓度", "unit": "kg/kg_dry"}],
+      "column_A": "time_s",
+      "row_1_from_column_B": "radius_cm",
+      "radial_grid": {"start_cm":0,"end_cm":2,"step_cm":0.1,"node_count":21},
+      "time_grid": {"start_s":0,"step_s":1,"end_s":"configurable_T_end_s","include_initial_state":true},
+      "template_layout": "按附件3核对后填写；未读取模板，不能声称模板行数或初始行要求已确认"
+    },
+    "precision": {"decimal_places":4,"apply_to":"所有呈现的数值结果","internal_calculation":"保留浮点全精度，仅输出时舍入；表格与Excel使用同一数值源","excel_number_format":"0.0000"},
+    "duration_interpretation": {
+      "explicit_fact": "论文表3、表4覆盖3小时；附件只规定每隔1秒，未明确终止时刻；一般持续2至3天是背景描述",
+      "provisional_export_end_s":10800,
+      "provisional_reason": "暂按与本问论文表一致的3小时生成最小明确窗口，不能据此声称整个烘干过程仅有3小时",
+      "provisional_time_count_including_zero":10801,
+      "provisional_data_cells_per_sheet":226821,
+      "full_process": "模型支持延长时域；附件完整结果时长需由模板、补充说明或用户确认，不擅自指定2天或3天",
+      "question3_threshold": "问题3明确规定各处低于0.15 kg/kg，不能无说明地将该阈值当成问题2已给定的附件终止规则"
+    }
+  },
+  "physical_contract": {
+    "geometry": {"radius_m":0.02,"length_m":0.25,"approximation":"轴对称、仅径向、一维固定半径圆柱；忽略端面与收缩，需说明近似限制"},
+    "initial_state": {"temperature_degC":28,"temperature_K":301.15,"moisture_kg_per_kg_dry":2.55,"spatial_distribution":"均匀；沿用题目1给定的同一药材初始状态，标明此跨问继承假设"},
+    "units": {"solver_radius":"m","solver_time":"s","solver_temperature":"K or degC for differences; D formula strictly K","output_radius":"cm","paper_time":"h","workbook_time":"s","conversion":"r_m=r_cm/100; t_s=3600*t_h; T_K=T_degC+273.15"},
+    "appendix3_formulas": {
+      "rho":"650+128*C [kg/m^3]",
+      "cp":"1450+2736*C/(C+1) [J/(kg K)]",
+      "k":"0.21+0.38*C/(C+1) [W/(m K)]",
+      "D":"2.4e-3*exp(-0.45/C)*exp(-3850/T_K) [m^2/s]",
+      "C_zero_limit":"C趋近0的正侧时D趋近0，数值处理不得除零"
+    },
+    "full_model_outline": ["rho(C)*cp(C)*dT/dt=(1/r)*d/dr[r*k(C)*dT/dr]", "dC/dt=(1/r)*d/dr[r*D(C,T_K)*dC/dr]"],
+    "moisture_convention": "上述C方程是有效干基含水率扩散建模约定；kg/kg不能直接当kg/m^3，质量积分需采用明确的干物质密度约定",
+    "boundary_conditions": {
+      "axis": "dT/dr=0 and dC/dr=0 at r=0",
+      "surface_heat": "-k*dT/dr=h*(T_surface-T_air(t)) at r=R",
+      "surface_moisture": "-D*dC/dr=h_m*(C_surface-C_air(t)) at r=R；要求C_air与C采用兼容的kg/kg驱动力定义",
+      "transfer_coefficients": {"h_W_per_m2_K":25,"h_m_m_per_s":8e-7,"status":"题目1附录2给定；问题2未重列，基线暂继承为假设，须核对阶段变化"},
+      "missing_physics": "蒸发潜热、端面换热、收缩未纳入该简化基线；不能以其替代完整耦合模型结论"
+    },
+    "stage_handling": "输入T_air(t)、C_air(t)及阶段转换时刻；附录3统一物性经验公式。未获得后期环境与转换规则前，不从1800秒自动认定恒温阶段开始，也不无说明外推附件1末值"
+  },
+  "constant_coefficient_baseline": {
+    "purpose": "用于实现与独立核验的简化基线，不能作为满足题目2变系数要求的最终模型",
+    "freeze_reference": {"C_ref":2.55,"T_ref_K":301.15,"choice":"在初态冻结附录3物性，未计算具体物性值"},
+    "definitions": ["rho0=rho(C_ref)","cp0=cp(C_ref)","k0=k(C_ref)","D0=D(C_ref,T_ref_K)","alpha0=k0/(rho0*cp0)"],
+    "equations": ["dT/dt=alpha0*(T_rr+T_r/r)","dC/dt=D0*(C_rr+C_r/r)"],
+    "initial_boundary_conditions": "沿用physical_contract，Robin条件使用k0和D0",
+    "numerics": {
+      "method":"柱坐标守恒有限体积空间离散，隐式Euler时间推进；输出间隔1秒不等于必须以1秒为内部步长",
+      "axis_handling":"r=0使用中心控制体或极限径向算子2*u_rr，禁止直接除以0",
+      "surface_handling":"外边界以Robin通量进入末控制体，明确边界节点/半控制体约定",
+      "sampling":"内部网格包含指定输出半径；内部步长对齐整数秒或采用经验证的时间插值",
+      "accuracy":"空间网格和时间步长分别加密，比较指定表格节点与全域极值；四位小数是输出格式，不自动代表1e-4数值误差"
+    }
+  },
+  "data_gaps": [
+    {"item":"附件1环境温湿数据","impact":"无法数值构造T_air(t)、C_air(t)，也无法检查采样范围与插值规则"},
+    {"item":"恒温干燥环境和阶段转换条件","impact":"完整过程边界驱动不确定；后期外推需明确假设并做敏感性检查"},
+    {"item":"附件3的result2.xlsx模板","impact":"不能核对终止时长、既有时间行与布局细节"},
+    {"item":"问题2阶段传热传质系数适用性","impact":"继承附录2系数须标注假设"},
+    {"item":"边界空气水分浓度与药材干基含水率的驱动力解释","impact":"需确认经验传质边界约定，不得混用空气湿度与体积浓度"}
+  ],
+  "independent_checks": [
+    {"name":"常系数恒定环境圆柱Robin解析级数","design":"对独立测试工况令环境恒定，将T或C归一化，使用J0贝塞尔特征函数；特征根满足mu*J1(mu)=Bi*J0(mu)，Bi分别为h*R/k0、h_m*R/D0，与数值径向解在中心、表面和中间半径比较","status":"仅设计，未计算"},
+    {"name":"守恒通量核对","design":"对常系数C基线验证d/dt integral_0^R C*r dr=-R*h_m*(C_s-C_air)，热方程验证rho0*cp0*d/dt integral_0^R T*r dr=-R*h*(T_s-T_air)；可乘2*pi*L得到整体量，水质量另需干物质密度","status":"仅设计，未计算"},
+    {"name":"均匀平衡不变性","design":"初始全域等于恒定环境，数值解应保持不变；检查轴心处理和边界符号","status":"仅设计，未计算"},
+    {"name":"文件与表格一致性","design":"检查时间递增1秒、半径0至2厘米共21点、两工作表结果无缺失非数、六个论文时刻从同一Excel数据提取，初态与四位格式正确","status":"仅设计，未执行"}
+  ],
+  "completion": {"done":["仅读取指定题面","提取第二问交付要求","明确时长歧义与数据缺口","设计初边值及常系数基线","设计独立验证"],"not_done":["未读取真实附件","未数值求解","未生成result2.xlsx","未执行收敛或解析检查","未声称任何温度或含水率计算结果"],"actual_tool_calls":2}
+}

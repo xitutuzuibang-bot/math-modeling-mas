@@ -395,7 +395,7 @@ def check_assumptions(register):
 
 
 @gate_boundary
-def check_verifications(records, core_claims=None):
+def check_verifications(records, core_claims=None, root=None):
     tiers = {"same_implementation": 1, "independent_method": 2, "external_principle": 3}
     errors, best = [], {}
     for row in records:
@@ -406,6 +406,30 @@ def check_verifications(records, core_claims=None):
         if tier != "same_implementation" and row.get("shares_main_rhs") is not False:
             errors.append(f"{claim}: method independence unproved; shared main RHS or unspecified")
             continue
+        if root is not None and claim in (core_claims or []):
+            evidence = row.get('evidence', {})
+            if evidence.get('kind') == 'analytic_review':
+                _verified_file(root, evidence, claim, errors)
+                review = evidence.get('human_review', {})
+                if review.get('status') != 'passed' or not review.get('reviewer') or not review.get('notes'):
+                    errors.append(f'{claim}: analytic proof requires actual human review')
+                    continue
+                best[claim] = max(best.get(claim, 0), tiers[tier])
+                continue
+            if evidence.get('kind') != 'numeric_comparison':
+                errors.append(f'{claim}: recomputable numeric evidence missing; analytic proof needs explicit separate review')
+                continue
+            _verified_file(root, evidence, claim, errors)
+            for category in ('input_files', 'code_files'):
+                if not evidence.get(category):
+                    errors.append(f'{claim}: {category} missing')
+                for file in evidence.get(category, []):
+                    _verified_file(root, file, claim, errors)
+            from run_control import compare
+            comparison = compare(root, evidence['path'], atol=evidence['atol'], rtol=evidence['rtol'])
+            if not comparison['passed']:
+                errors.append(f'{claim}: recomputed comparison failed')
+                continue
         best[claim] = max(best.get(claim, 0), tiers[tier])
     for claim in core_claims or []:
         if best.get(claim, 0) < 2:
@@ -816,7 +840,7 @@ def check_delivery_bundle(root, bundle):
     for key, checker in (
         ("requirements", lambda data: check_requirements(root, data)),
         ("assumptions", check_assumptions),
-        ("verification", lambda data: check_verifications(data["verifications"], data.get("core_claims"))),
+        ("verification", lambda data: check_verifications(data["verifications"], data.get("core_claims"), root=root if bundle.get('schema_version') == 2 else None)),
         ("results", lambda data: check_result_index(root, data)),
         ("solver", lambda data: check_solver_records(data["records"], root)),
     ):

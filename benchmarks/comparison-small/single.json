@@ -1,0 +1,82 @@
+{
+  "task": "question_2",
+  "status": "design_only_no_numerical_solution",
+  "source": "H:/数学建模/工作区test003/tasks/model_audit/problem.txt",
+  "source_scope": "Only problem.txt read; no attachments, previous solutions, repositories or other group files inspected.",
+  "contract": {
+    "paper_tables": [
+      {"number": 3, "quantity": "temperature", "unit": "degC", "times_h": [0.5,1,1.5,2,2.5,3], "times_s": [1800,3600,5400,7200,9000,10800], "radii_cm": [0,0.5,1,1.5,2], "shape": [6,5]},
+      {"number": 4, "quantity": "dry_basis_moisture", "unit": "kg_water/kg_dry_solid", "times_h": [0.5,1,1.5,2,2.5,3], "times_s": [1800,3600,5400,7200,9000,10800], "radii_cm": [0,0.5,1,1.5,2], "shape": [6,5]}
+    ],
+    "workbook": {
+      "filename": "result2.xlsx",
+      "sheets": [{"name": "温度", "unit": "degC"},{"name": "水分浓度", "unit": "kg_water/kg_dry_solid"}],
+      "layout": {"time_column": "A", "time_unit": "s", "radius_header_row": 1, "radius_unit": "cm", "first_data_cell": "B2", "radius_columns": "B:V", "A1": "preserve template label when available"},
+      "radius_grid": {"start_cm": 0, "stop_cm": 2, "step_cm": 0.1, "include_both_endpoints": true, "count": 21},
+      "time_grid": {"start_s": 0, "step_s": 1, "stop_s": "H_export_s", "include_both_endpoints": true, "count": "H_export_s + 1 for integer H_export_s"},
+      "primary_provisional_horizon_s": 10800,
+      "primary_provisional_time_count": 10801,
+      "precision": {"decimal_places": 4, "excel_number_format": "0.0000", "round_only_on_export": true, "paper_and_workbook_values_must_match": true, "accuracy_claim": "Four decimal places are a reporting requirement, not demonstrated physical or numerical accuracy."}
+    },
+    "horizon_interpretation": {
+      "explicit": "Paper tables cover 3 h; workbook sampling interval is 1 s, but its terminal time is not explicitly specified.",
+      "context": "The whole process generally lasts 2-3 days. This is contextual information and supplies neither a unique final time nor an exact stopping rule for question 2.",
+      "provisional_choice": "Use 0-10800 s inclusive for the deliverable baseline, mark it provisional, and retain a configurable H_export_s for a subsequently confirmed whole-process horizon.",
+      "alternative": "If complete results means the entire drying process, extend the same grid to a confirmed end time. Do not silently select 48 h or 72 h; do not import question 3's threshold as a question 2 requirement.",
+      "initial_row": "Including t=0 is an explicit output convention; inspect the supplied template or obtain confirmation before final delivery."
+    }
+  },
+  "physical_model": {
+    "geometry": {"radius_m": 0.02, "length_m": 0.25, "coordinate": "radial distance r from cylinder axis", "domain": "0 <= r <= R", "approximation": "Axisymmetric radial model, uniform along the axis, fixed geometry, neglecting end-face transport; simplified baseline rather than a validated full model."},
+    "fields": {"T": "temperature in degC for output and heat equation", "C": "dry-basis moisture in kg_water/kg_dry_solid", "t": "s", "r": "m"},
+    "initial_conditions": {"T(r,0)_degC": 28, "C(r,0)_kg_per_kg": 2.55, "provenance": "Question 1 initial state carried over as an explicit assumption for the same material and full drying process; confirm if question 2 resets the start."},
+    "appendix_3_required_full_model_properties": {
+      "rho_kg_m3": "650 + 128*C",
+      "cp_J_kg_K": "1450 + 2736*C/(C+1)",
+      "k_W_m_K": "0.21 + 0.38*C/(C+1)",
+      "D_m2_s": "2.4e-3 * exp(-0.45/C) * exp(-3850/(T_degC+273.15))",
+      "scope": "Use appendix 3 uniformly across question 2 stages, rather than substituting appendix 2 material properties during preheating. Full variable-property coupled solution is outside this baseline.",
+      "domain_note": "C > 0; define the limiting value D=0 as C approaches 0 from above if required; avoid evaluating the expression at zero or at negative moisture."
+    },
+    "constant_coefficient_baseline": {
+      "reference_state": {"T_ref_degC": 28, "T_ref_K": 301.15, "C_ref": 2.55, "selection": "Freeze appendix 3 material properties at the initial state; this is an explicit surrogate choice, not an empirical full-process fit."},
+      "constants": {"rho0": "rho(C_ref)", "cp0": "cp(C_ref)", "k0": "k(C_ref)", "D0": "D(C_ref,T_ref_K)", "alpha0_m2_s": "k0/(rho0*cp0)"},
+      "equations": ["dT/dt = alpha0 * (1/r) * d/dr(r*dT/dr)", "dC/dt = D0 * (1/r) * d/dr(r*dC/dr)"],
+      "center_conditions": ["dT/dr(0,t)=0", "dC/dr(0,t)=0"],
+      "center_operator_limit": "For smooth radial u, lim[r->0](u_rr + u_r/r)=2*u_rr(0); never divide directly by r=0.",
+      "surface_conditions": ["-k0*dT/dr(R,t)=hT*(T(R,t)-T_air(t))", "-D0*dC/dr(R,t)=hC*(C(R,t)-C_eq(t))"],
+      "boundary_units": {"hT": "W/(m2*K)", "hC": "m/s only under the explicitly adopted dry-basis Robin convention", "C_eq": "same dry-basis kg/kg as material C, obtained from a stated equilibrium relation or an explicit simplifying assumption"},
+      "boundary_caution": "Ambient kg/kg values must not automatically be equated with material equilibrium dry-basis moisture. Establish the ambient concentration basis and an equilibrium or partition relation. The Robin moisture equation models a concentration-like field; physical water-mass flux would additionally need a consistent dry-solid density or basis conversion.",
+      "stage_handling": "Use a supplied or confirmed transition time and piecewise ambient histories; maintain T and C continuity across the transition. Constants remain frozen in this baseline.",
+      "omitted_effects": ["variable material coefficients and resulting thermal-moisture coupling", "latent-heat coupling unless subsequently specified", "shrinkage", "axial and end-face transport"],
+      "limitation": "This baseline cannot be presented as satisfying the complete variable-property whole-process modeling request."
+    }
+  },
+  "numerical_design": {
+    "method": "Conservative axisymmetric finite volumes with annular volumes and radial face areas; backward Euler in time and implicit Robin surface fluxes; center face area zero.",
+    "spatial_grid": "Use a computational mesh with explicit boundary traces at r=0 and R; choose and refine independently of the 0.1 cm output grid. Interpolate interior output locations consistently and evaluate surface trace from the boundary discretization.",
+    "time_grid": "Take integer-second output steps initially; split steps at any noninteger stage transition or forcing breakpoint and sample exact integer output times. Refine internal steps for convergence.",
+    "forcing": "Use a declared interpolation of attachment 1 after its data and time span are inspected; do not extrapolate it over the constant-temperature stage without an explicit rule.",
+    "precision_check": "Refine mesh and halve internal time steps. Compare all required table entries and relevant export values before rounding. A nominal change below 5e-5 in each field's output unit is a useful target; also verify identical four-decimal rounding because values near rounding boundaries can disagree despite smaller changes."
+  },
+  "missing_inputs": [
+    {"item": "Attachment 1 ambient temperature and concentration series", "consequence": "Cannot construct numerical forcing, identify available duration or stage values from problem.txt alone."},
+    {"item": "Attachment 3 result2.xlsx template", "consequence": "Sheet names and axes are specified in the text, but exact template cells, initial row convention and final time layout remain unverified."},
+    {"item": "Whole-process ambient schedule and stage transition rule", "consequence": "Need preheating duration and constant-stage environmental values, including any explicit continuation beyond attachment 1."},
+    {"item": "Question 2 heat and mass transfer coefficients", "consequence": "Appendix 2 states hT=25 W/(m2*K) and hC=8e-7 m/s for question 1. Reuse in question 2 only as a labeled assumption unless independently confirmed."},
+    {"item": "Ambient moisture basis and material equilibrium relation", "consequence": "Need a justified mapping from air kg/kg to surface equilibrium dry-basis moisture for the Robin condition."},
+    {"item": "Workbook terminal time", "consequence": "Must distinguish provisional 3 h export from a confirmed whole-process export."}
+  ],
+  "independent_checks": [
+    {"name": "Bessel eigenmode decay", "design": "For either constant diffusion equation with homogeneous Robin boundary, let beta=h/Diffusivity (heat beta=hT/k0; moisture beta=hC/D0). Solve lambda*J1(lambda*R)=beta*J0(lambda*R). Compare a small exact mode u(r,t)=J0(lambda*r)*exp(-a*lambda^2*t) against the numerical solver on a separate synthetic case, with a=alpha0 or D0. Verify center regularity and convergence; no data fitting or production forcing is involved.", "performed": false},
+    {"name": "Conservation and bounds", "design": "Check annular volume-weighted content change equals integrated surface flux for both fields under their stated conventions; with nonnegative inputs and positive coefficients verify nonnegative moisture and the applicable maximum principle. Do not claim physical total water conservation without a defined dry-solid density basis.", "performed": false},
+    {"name": "Output consistency", "design": "Check sheet names, monotonically increasing integer seconds, 21 radius entries, endpoint inclusion, four-decimal display, absence of NaN and infinity, and exact agreement of paper tables with matching workbook samples.", "performed": false}
+  ],
+  "self_audit": {
+    "performed": ["Read only the authorized problem statement", "Mapped both question 2 paper tables and workbook axes", "Separated explicit requirements from horizon and boundary assumptions", "Checked Celsius-to-Kelvin conversion and center singularity handling", "Designed an independent analytic check without claiming execution"],
+    "not_performed": ["Read attachments", "Computed material coefficients or drying predictions", "Ran PDE solver or convergence study", "Created result2.xlsx", "Executed independent numerical checks", "Validated against experimental data"],
+    "numeric_results": null,
+    "tool_calls_actual": 3,
+    "tool_call_plan": ["Read problem.txt", "Write this JSON", "Parse written JSON and verify core contract fields"]
+  }
+}

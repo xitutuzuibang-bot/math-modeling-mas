@@ -152,6 +152,7 @@ class NewGateTests(unittest.TestCase):
         (self.root / "question.txt").write_text("Q1", encoding="utf-8")
         (self.root / "result.csv").write_text("time,value\n1,1\n2,2\n", encoding="utf-8")
         (self.root / "proof.txt").write_text("independent proof", encoding="utf-8")
+        (self.root / "comparison.csv").write_text("observed,reference\n2,2\n", encoding="utf-8")
         qh = gates.sha256(self.root / "question.txt")
         rh = gates.sha256(self.root / "result.csv")
         ledger = {"claims": [{"claim_id": "C1", "critical": True, "abstract_required": True, "status": "passed", "requirement_ids": ["Q1"],
@@ -167,7 +168,9 @@ class NewGateTests(unittest.TestCase):
                 "artifacts": [{"requirement_id": "R1", "path": "result.csv", "format": "csv", "columns": 2,
                 "time": {"start": 1, "stop": 2, "step": 1}}]},
             "assumptions": {"assumptions": [{"id": "A1", "statement": "constant", "basis": "fixture", "affects": ["C1"], "risk": "low"}]},
-            "verification": {"core_claims": ["C1"], "verifications": [{"claim_id": "C1", "tier": "external_principle", "method": "closed form", "shares_main_rhs": False, "status": "passed"}]},
+            "verification": {"core_claims": ["C1"], "verifications": [{"claim_id": "C1", "tier": "external_principle", "method": "closed form", "shares_main_rhs": False, "status": "passed",
+                "evidence": {"kind":"numeric_comparison", "path":"comparison.csv", "sha256":gates.sha256(self.root/'comparison.csv'), "atol":0., "rtol":0.,
+                "input_files":[{"path":"question.txt","sha256":qh}], "code_files":[{"path":"proof.txt","sha256":gates.sha256(self.root/'proof.txt')}]}}]},
             "results": {"results": [{"claim_id": "C1", "requirement_id": "R1", "status": "passed", "values": {"result": {"display": "2.0000"}},
                 "dependencies": [{"path": "question.txt", "sha256": qh}], "outputs": [{"path": "result.csv", "sha256": rh}]}]},
             "solver": {"records": [{"task_id": "C1", "success": True, "finite": True, "event_required": False,

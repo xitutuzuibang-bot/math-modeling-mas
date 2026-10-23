@@ -72,6 +72,22 @@ class BigDataTests(unittest.TestCase):
         values = dict(pl.read_parquet(target).select('partition', 'sum').iter_rows())
         self.assertEqual(values, {'train': 1., 'test': 0., 'validation': 3.})
 
+    def test_disk_write_failure_preserves_recoverable_manifest(self):
+        from unittest.mock import patch
+        original = b.os.replace
+        def fail_shard(source, target):
+            if str(target).endswith('.parquet'):
+                raise OSError('injected disk full')
+            return original(source, target)
+        with patch.object(b.os, 'replace', side_effect=fail_shard):
+            with self.assertRaisesRegex(OSError, 'disk full'):
+                b.ingest(self.source, self.out, self.schema, batch_rows=1)
+        manifest = json.loads((self.out/'manifest.json').read_text(encoding='utf-8'))
+        self.assertFalse(manifest['complete'])
+        self.assertEqual(manifest['rows'], 0)
+        recovered = b.ingest(self.source, self.out, self.schema, batch_rows=1, resume=True)
+        self.assertEqual(recovered['rows'], 3)
+
 
 if __name__ == '__main__':
     unittest.main()

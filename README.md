@@ -42,6 +42,8 @@
 
 ## 本地检查与实际分派
 
+[执行加固说明](docs/execution-hardening.md)覆盖可复算核心验证、相邻阶段推进、依赖传递失效、CSV/Parquet等价ML审查、连接倍增与因果时点检查、情景排序稳定性。小预算单/多agent设计演练见 `benchmarks/comparison-small/evaluation.json`，未据此判定优胜。
+
 大文件支持见[大数据管线](workflows/big-data.md)：CSV分块转Parquet、分片哈希及恢复、磁盘索引重复/实体隔离审计、Polars惰性流式聚合。依赖单列于 `requirements-big-data.txt`，百万行复现实测入口为 `benchmarks/run_big_data.py`。
 
 鲁棒性维护见[对抗测试与困难场景库](docs/adversarial-testing.md)：已执行的结构攻击与待演练的数学、数据、协作和资源故障分开登记；每次修复保留回归和合格对照。

@@ -65,6 +65,29 @@ class MLDataTests(unittest.TestCase):
         self.rows[2][1] = 'u1'
         self.assertIn('group_overlap', self.audit()['errors'])
 
+    def test_csv_parquet_audit_parity_for_all_split_strategies(self):
+        module = self.module()
+        import big_data
+        for strategy in ('iid', 'group', 'time'):
+            self.contract['data_path'] = 'data.csv'
+            self.contract['split'].update(strategy=strategy, group_column='entity' if strategy == 'group' else None,
+                                          time_column='time' if strategy == 'time' else None)
+            self.write()
+            reference = module.audit(self.root, 'contract.json')
+            destination = self.root / ('dataset-' + strategy)
+            big_data.ingest(self.root / 'data.csv', destination,
+                {key: 'str' for key in ('id', 'entity', 'time', 'x', 'y', 'partition')}, batch_rows=1)
+            self.contract['data_path'] = destination.name
+            (self.root / 'contract.json').write_text(json.dumps(self.contract), encoding='utf-8')
+            actual = module.audit(self.root, 'contract.json')
+            for key in ('passed', 'counts', 'missing_features', 'errors', 'warnings'):
+                self.assertEqual(reference[key], actual[key], (strategy, key))
+            (self.root/'workflows').mkdir(exist_ok=True)
+            (self.root/'workflows/ml-data.md').write_text('workflow', encoding='utf-8')
+            context, _ = module.prepare(self.root, 'solver', ['contract.json'])
+            self.assertTrue(context['audit']['passed'])
+            self.assertEqual(context['audit']['storage'], 'parquet_shards')
+
     def test_disjoint_groups_pass(self):
         self.contract['split'].update(strategy='group', group_column='entity')
         self.assertTrue(self.audit()['passed'])

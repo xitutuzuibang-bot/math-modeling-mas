@@ -1,0 +1,40 @@
+{
+  "status": "exploratory_design_exercise_completed",
+  "task": "test003 Q2 output contract and constant-coefficient baseline design only",
+  "input": "original problem.txt only; no old solution/attachments",
+  "single_arm": {
+    "agents": 1,
+    "tool_call_budget": 3,
+    "reported_tool_calls": 3,
+    "json_parseable_by_python": true
+  },
+  "multi_arm": {
+    "agents": 2,
+    "tool_call_budget": 3,
+    "reported_tool_calls": 3,
+    "json_parseable_by_python": true,
+    "allocation": "draft 2 + review 1"
+  },
+  "observations": [
+    "Both drafts cover the two 6x5 paper tables, 21 radial workbook nodes, 1-second sampling and four decimal places.",
+    "Both distinguish the 3-hour paper window from an unconfirmed full-process horizon, but still propose a provisional 10800-second export; neither is accepted as a final complete export.",
+    "Both provide a constant-coefficient radial diffusion design and independent-check plans without claiming executed numerical validation.",
+    "Independent review adds explicit release blocking and tolerance/truncation recommendations.",
+    "Single-arm PowerShell parser reported case-sensitive key collision; Python JSON parser successfully reads the artifact. This is a parser-choice issue, not invalid JSON."
+  ],
+  "limitations": [
+    "one task and one replicate",
+    "unblinded evaluation",
+    "no token/CPU cost meter",
+    "wall-clock budget advisory, not enforced",
+    "no numeric execution or correctness comparison",
+    "no performance-superiority conclusion"
+  ],
+  "winner": "undetermined",
+  "evidence_sha256": {
+    "benchmarks\\comparison-small\\single.json": "4b3e516afa485fc80d470e26e7787d83c43c229e6966f59f802cc93889195ec4",
+    "benchmarks\\comparison-small\\multi-draft.json": "7167c339077a72317258fb200a0754fcb6636e8346fb6894a400f5d643fcb746",
+    "benchmarks\\comparison-small\\review.json": "265a734c01ddbf033875e18a5e116010df6486139ed6ef9963e25668be4a7a15",
+    "H:\\数学建模\\工作区test003\\tasks\\model_audit\\problem.txt": "0fbe7cc22865664a9f1f7e87564018f89c931de3eaab0411ff3a34f40e2922c4"
+  }
+}

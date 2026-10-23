@@ -5,7 +5,11 @@ import hashlib
 import io
 import json
 import math
+import sqlite3
+import tempfile
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 PARTITIONS = ('train', 'validation', 'test')
 ROLE_SKILLS = {
@@ -71,19 +75,47 @@ def load_contract(root, contract_path):
         if not isinstance(item.get('basis'), str) or not item['basis'].strip():
             raise ValueError(f'prediction availability basis missing for {feature}')
     data_file = inside(root, contract.get('data_path'))
-    if data_file.suffix.lower() != '.csv' or not data_file.is_file():
-        raise ValueError('data_path must reference an existing UTF-8 CSV')
+    if not (data_file.is_dir() and (data_file / 'manifest.json').is_file()) and (data_file.suffix.lower() != '.csv' or not data_file.is_file()):
+        raise ValueError('data_path must reference UTF-8 CSV or a verified Parquet dataset')
     return contract, contract_file, data_file
 
 
 def audit(root, contract_path):
+    with tempfile.TemporaryDirectory(dir=Path(root)) as scratch:
+        connection = sqlite3.connect(str(Path(scratch) / 'audit.sqlite'))
+        connection.execute('PRAGMA cache_size=-8192')
+        connection.execute('PRAGMA temp_store=FILE')
+        try:
+            return _audit(root, contract_path, connection)
+        except csv.Error as exc:
+            raise ValueError('CSV parsing failed') from exc
+        finally:
+            connection.close()
+
+
+def _audit(root, contract_path, connection):
     contract, contract_file, data_file = load_contract(root, contract_path)
-    content = data_file.read_bytes()
-    reader = csv.DictReader(io.StringIO(content.decode('utf-8-sig'), newline=''), strict=True)
-    try:
-        columns = reader.fieldnames
-    except csv.Error as exc:
-        raise ValueError('CSV parsing failed') from exc
+    from quality_gates import sha256
+    from disk_state import DiskMap, TimeBounds
+    if data_file.is_dir():
+        from big_data import validate_dataset
+        import polars as pl
+        manifest = validate_dataset(data_file)
+        columns = list(manifest['schema'])
+        def parquet_rows():
+            for shard in manifest['shards']:
+                for row in pl.read_parquet(data_file / shard['path']).iter_rows(named=True):
+                    yield {k: '' if v is None else str(v) for k, v in row.items()}
+        reader = parquet_rows()
+        input_hash = sha256(data_file / 'manifest.json')
+    else:
+        input_hash = sha256(data_file)
+        with data_file.open(encoding='utf-8-sig', newline='') as stream:
+            columns = csv.DictReader(stream, strict=True).fieldnames
+        def csv_rows():
+            with data_file.open(encoding='utf-8-sig', newline='') as stream:
+                yield from csv.DictReader(stream, strict=True)
+        reader = csv_rows()
     if not columns or len(columns) != len(set(columns)) or any(not name for name in columns):
         raise ValueError('CSV needs unique nonempty column headers')
     split = contract['split']
@@ -93,12 +125,12 @@ def audit(root, contract_path):
         raise ValueError('CSV missing required columns: ' + ', '.join(sorted(required.difference(columns))))
     errors, warnings = set(), set()
     counts = dict.fromkeys(PARTITIONS, 0)
-    ids, groups, feature_splits = set(), {}, {}
-    times = {part: [] for part in PARTITIONS}
+    ids, groups, feature_splits = (DiskMap(connection, name) for name in ('ids', 'groups', 'features'))
+    times = {part: TimeBounds() for part in PARTITIONS}
     labels = {part: set() for part in PARTITIONS}
     missing = dict.fromkeys(contract['features'], 0)
     try:
-        rows = list(reader)
+        rows = reader
     except csv.Error as exc:
         raise ValueError('CSV parsing failed') from exc
     for row in rows:
@@ -118,7 +150,10 @@ def audit(root, contract_path):
             errors.add('missing_target')
         if partition not in counts:
             continue
-        labels[partition].add(row[contract['target']])
+        if contract['task'] == 'classification':
+            labels[partition].add(row[contract['target']])
+            if len(labels[partition]) > 20_000:
+                raise ValueError('classification label cardinality exceeds audit budget; review task definition')
         for feature in missing:
             missing[feature] += int(not row[feature].strip())
         group_column = split.get('group_column')
@@ -155,10 +190,15 @@ def audit(root, contract_path):
             errors.add('unseen_target_class')
     if split['strategy'] == 'iid':
         warnings.add('iid_independence_not_verified')
+    current_hash = sha256(data_file / 'manifest.json' if data_file.is_dir() else data_file)
+    if current_hash != input_hash:
+        errors.add('input_changed_during_audit')
     return {
         'passed': not errors, 'scope': 'automated_structural_checks_only',
         'semantic_review_required': True, 'availability_declarations_independently_verified': False,
-        'input_sha256': hashlib.sha256(content).hexdigest(),
+        'input_sha256': input_hash,
+        'storage': 'parquet_shards' if data_file.is_dir() else 'streamed_csv',
+        'index_backend': 'sqlite_disk',
         'contract_sha256': hashlib.sha256(contract_file.read_bytes()).hexdigest(),
         'strategy': split['strategy'], 'counts': counts, 'missing_features': missing,
         'errors': sorted(errors), 'warnings': sorted(warnings),

@@ -1,0 +1,9 @@
+{
+  "tool_calls": 1,
+  "draft_acceptable": true,
+  "findings": [
+    {"severity":"medium","issue":"10800 seconds is provisional, not confirmed whole-process export","correction":"Separate paper's 3-hour window from the confirmed whole-process export horizon."},
+    {"severity":"low","issue":"Independent checks lack predeclared tolerances and series truncation bounds","correction":"Define componentwise errors, tolerances and independent mesh/time refinement before execution."}
+  ],
+  "not_run": ["attachment inspection", "numerical solution", "independent checks", "Excel delivery"]
+}

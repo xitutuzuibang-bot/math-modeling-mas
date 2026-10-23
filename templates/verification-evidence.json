@@ -2,6 +2,8 @@
   "core_claims": ["C1"],
   "verifications": [
     {"claim_id": "C1", "tier": "same_implementation", "agent": "verifier", "method": "重跑与容差复核", "shares_main_rhs": true, "status": "pending"},
-    {"claim_id": "C1", "tier": "external_principle", "agent": "verifier", "method": "解析极限、守恒或物理边界", "shares_main_rhs": false, "status": "pending"}
+    {"claim_id": "C1", "tier": "external_principle", "agent": "verifier", "method": "解析极限、守恒或物理边界", "shares_main_rhs": false, "status": "pending",
+     "evidence": {"kind":"numeric_comparison", "path":"evidence/independent-comparison.csv", "sha256":"填写哈希", "atol":0.0001, "rtol":0.0,
+       "input_files":[{"path":"inputs/question.pdf","sha256":"填写哈希"}], "code_files":[{"path":"code/independent_check.py","sha256":"填写哈希"}]}}
   ]
 }
