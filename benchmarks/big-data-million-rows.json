@@ -1,0 +1,29 @@
+{
+  "rows": 1000000,
+  "source_bytes": 29122254,
+  "shards": 20,
+  "ingest_seconds": 2.4042977999779396,
+  "audit_seconds": 2.852665100013837,
+  "batch_rows": 50000,
+  "max_observed_batch_bytes": 14011690,
+  "audit": {
+    "passed": true,
+    "rows": 1000000,
+    "nulls": {
+      "row_id": 0,
+      "entity_id": 0,
+      "partition": 0,
+      "value": 0
+    },
+    "duplicate_keys": 0,
+    "group_overlap_rows": 0,
+    "missing_keys": 0,
+    "manifest_sha256": "4bcf387865e8c203099e497521a373de3a7f6c5e7ca50d2fa70eb19520a45f99",
+    "scope": "exact ID and strict entity isolation; not full ML semantic leakage clearance"
+  },
+  "note": "Synthetic benchmark on current machine; no claim of a hard RSS cap or semantic leakage clearance.",
+  "aggregate_total": 49500000,
+  "aggregate_rows": 1000000,
+  "polars_version": "1.42.0",
+  "code_sha256": "bd9373c68afde29ef0f4a6594345487f90a4b1b325dbaee9facd9352988dc8b6"
+}

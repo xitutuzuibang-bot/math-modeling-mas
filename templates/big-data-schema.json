@@ -1,0 +1,6 @@
+{
+  "row_id": "str",
+  "entity_id": "str",
+  "partition": "str",
+  "value": "float"
+}

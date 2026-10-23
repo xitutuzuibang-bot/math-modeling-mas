@@ -20,11 +20,16 @@ def export_csv_sheets(sheet_files, output, *, decimals=4):
         if len(name) > 31 or not name or any(ch in name for ch in "[]:*?/\\"):
             raise ValueError("invalid worksheet name")
         with Path(csv_path).open(newline="", encoding="utf-8-sig") as stream:
-            widths = [len(row) for row in csv.reader(stream)]
-        if not widths or len(set(widths)) != 1:
+            count, width, ragged = 0, None, False
+            for row in csv.reader(stream):
+                count += 1
+                if width is None:
+                    width = len(row)
+                ragged |= len(row) != width
+        if not count or ragged:
             raise ValueError(f"empty or ragged CSV: {csv_path}")
-        estimate_xlsx(max(len(widths) - 1, 1), widths[0])
-        plans.append({"name": name, "path": csv_path, "rows": len(widths) - 1, "columns": widths[0]})
+        estimate_xlsx(max(count - 1, 1), width)
+        plans.append({"name": name, "path": csv_path, "rows": count - 1, "columns": width})
     if len({plan["name"] for plan in plans}) != len(plans):
         raise ValueError("duplicate worksheet names")
     total_cells = sum((plan["rows"] + 1) * plan["columns"] for plan in plans)
