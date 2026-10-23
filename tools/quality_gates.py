@@ -14,6 +14,18 @@ import platform
 import re
 import subprocess
 import sys
+from functools import wraps
+
+
+def gate_boundary(checker):
+    """Malformed evidence is a failed check, never a pass or an unhandled crash."""
+    @wraps(checker)
+    def guarded(*args, **kwargs):
+        try:
+            return checker(*args, **kwargs)
+        except (TypeError, AttributeError, KeyError, ValueError, OverflowError, OSError) as exc:
+            return {"passed": False, "errors": [f"{checker.__name__}: invalid evidence ({type(exc).__name__}): {exc}"]}
+    return guarded
 
 
 def sha256(path):
@@ -172,6 +184,7 @@ def _check_paper_tables(paper_text, item, label, errors):
             errors.append(f"{label}: missing table body/rows for {caption}")
 
 
+@gate_boundary
 def check_requirements(root, manifest, *, require_artifacts=True):
     """Validate every declared artifact against the same pre-solve requirements."""
     root = Path(root).resolve()
@@ -352,6 +365,7 @@ def continue_to_strict_second(rhs, *, start, end, state, concentration_rows,
                                   expected_end=end)
 
 
+@gate_boundary
 def check_assumptions(register):
     errors, comparisons = [], []
     for item in register.get("assumptions", []):
@@ -359,12 +373,18 @@ def check_assumptions(register):
         if not all(item.get(k) for k in ("statement", "basis", "affects", "risk")):
             errors.append(f"{label}: statement/basis/affected results/risk required")
         probe = item.get("probe", {})
+        if item.get("risk") not in ("low", "medium", "high", "critical"):
+            errors.append(f"{label}: invalid risk level")
         if item.get("risk") in ("high", "critical"):
             if probe.get("status") != "done":
                 errors.append(f"{label}: high-impact assumption needs a completed cheap comparison before refinement")
             elif not all(k in probe for k in ("model_delta", "numerical_error", "units", "method")):
                 errors.append(f"{label}: compare assumption effect with numerical error using same units")
         if probe.get("status") == "done" and all(k in probe for k in ("model_delta", "numerical_error")):
+            if any(type(probe[k]) not in (int, float) or not math.isfinite(probe[k])
+                   for k in ("model_delta", "numerical_error")):
+                errors.append(f"{label}: impact/error must be finite numeric values, not booleans")
+                continue
             a, n = abs(probe["model_delta"]), abs(probe["numerical_error"])
             comparisons.append({"assumption_id": label, "dominant": "assumption" if a > n else "numerical" if n > a else "tie", "ratio": a / n if n else (None if a else 1)})
         if item.get("decision_required") and item.get("decision") not in ("accepted", "rejected"):
@@ -374,6 +394,7 @@ def check_assumptions(register):
     return {"passed": not errors, "errors": errors, "comparisons": comparisons}
 
 
+@gate_boundary
 def check_verifications(records, core_claims=None):
     tiers = {"same_implementation": 1, "independent_method": 2, "external_principle": 3}
     errors, best = [], {}
@@ -392,8 +413,12 @@ def check_verifications(records, core_claims=None):
     return {"passed": not errors, "errors": errors, "highest_tier": best}
 
 
+@gate_boundary
 def check_result_index(root, index):
     errors = []
+    ids = [row.get("claim_id") for row in index.get("results", [])]
+    if len(ids) != len(set(ids)) or any(not value for value in ids):
+        errors.append("result claim ids missing or duplicated (duplicate IDs)")
     for row in index.get("results", []):
         claim = row.get("claim_id", "<unnamed>")
         if row.get("status") != "passed":
@@ -413,6 +438,7 @@ def check_result_index(root, index):
     return {"passed": not errors, "errors": errors}
 
 
+@gate_boundary
 def check_solver_records(records, root=None):
     errors = []
     if not records:
@@ -465,12 +491,15 @@ def _pdf_text_reliable(texts, abstract_markers=("摘要",)):
     return any(re.sub(r"\s+", "", marker) in first for marker in abstract_markers)
 
 
+@gate_boundary
 def check_claim_ledger(root, ledger):
     """Block unsupported core conclusions before they reach the abstract."""
     errors = []
     claims = ledger.get("claims", [])
     if not claims:
         errors.append("claim ledger empty")
+    if not any(item.get("critical") is True for item in claims):
+        errors.append("claim ledger requires at least one explicit core claim")
     ids = [item.get("claim_id") for item in claims]
     if len(ids) != len(set(ids)) or any(not item for item in ids):
         errors.append("claim ids missing or duplicated")
@@ -492,6 +521,7 @@ def check_claim_ledger(root, ledger):
     return {"passed": not errors, "errors": errors}
 
 
+@gate_boundary
 def check_innovation_decision(root, plan):
     """A selected complexity must have a demonstrated purpose over a baseline."""
     errors = []
@@ -529,6 +559,7 @@ def check_innovation_decision(root, plan):
     return {"passed": not errors, "errors": errors}
 
 
+@gate_boundary
 def check_official_format(root, spec):
     """Check objective PDF/ZIP rules; report visual and identity limits separately."""
     errors = []
@@ -631,6 +662,7 @@ def check_official_format(root, spec):
             "manual_checks": ["page numbering and visual layout", "identity in images/attachments", "printed/electronic equivalence", "appendix code executability and support consistency", "RAR contents when a RAR archive is used"]}
 
 
+@gate_boundary
 def check_paper_numbers(root, paper_path, ledger, result_index):
     """Compare declared core numeric mentions on actual PDF pages with the result index."""
     errors = []
@@ -685,6 +717,7 @@ def check_paper_numbers(root, paper_path, ledger, result_index):
     return {"passed": not errors, "errors": errors}
 
 
+@gate_boundary
 def check_figure_argument(root, plan):
     """A paper figure must answer a distinct question, with a quantitative pair for 3D."""
     errors = []
@@ -711,6 +744,7 @@ def check_figure_argument(root, plan):
     return {"passed": not errors, "errors": errors}
 
 
+@gate_boundary
 def check_abstract_brief(root, brief, requirements, ledger, paper_path):
     """Require an evidence-mapped, question-complete abstract actually present in the PDF."""
     errors = []
@@ -771,10 +805,14 @@ def check_abstract_brief(root, brief, requirements, ledger, paper_path):
     return {"passed": not errors, "errors": errors, "text_extractable": reliable}
 
 
+@gate_boundary
 def check_delivery_bundle(root, bundle):
     """One final gate: no downstream 'passed' if any upstream stage failed."""
     root = Path(root).resolve()
     errors, gates, source_data = [], {}, {}
+    version = bundle.get("schema_version", 1)
+    if type(version) is not int or version not in (1, 2):
+        return {"passed": False, "errors": ["schema_version must be integer 1 (historical) or 2"], "gates": {}}
     for key, checker in (
         ("requirements", lambda data: check_requirements(root, data)),
         ("assumptions", check_assumptions),
@@ -821,6 +859,16 @@ def check_delivery_bundle(root, bundle):
                 errors.append(f"{key}: {exc}")
         if "claim_ledger" in source_data and "results" in source_data:
             claim_ids = {row.get("claim_id") for row in source_data["claim_ledger"].get("claims", []) if row.get("critical")}
+            verified_core = set(source_data.get("verification", {}).get("core_claims", []))
+            for claim in claim_ids - verified_core:
+                errors.append(f"cross-reference: core claim {claim} absent from verification core list")
+            question_ids = {row.get("id") for row in source_data.get("requirements", {}).get("questions", [])}
+            assumption_ids = {row.get("id") for row in source_data.get("assumptions", {}).get("assumptions", [])}
+            for row in source_data["claim_ledger"].get("claims", []):
+                for question in set(row.get("requirement_ids", [])) - question_ids:
+                    errors.append(f"cross-reference: claim {row.get('claim_id')} unknown question {question}")
+                for assumption in set(row.get("assumption_ids", [])) - assumption_ids:
+                    errors.append(f"cross-reference: claim {row.get('claim_id')} unknown assumption {assumption}")
             result_ids = {row.get("claim_id") for row in source_data["results"].get("results", [])}
             for claim in claim_ids - result_ids:
                 errors.append(f"cross-reference: critical claim {claim} absent from result index")
@@ -829,6 +877,9 @@ def check_delivery_bundle(root, bundle):
                 errors.extend(f"paper_numbers: {message}" for message in gates["paper_numbers"]["errors"])
             except (KeyError, OSError, ValueError) as exc:
                 errors.append(f"paper_numbers: {exc}")
+        if "official_format" in source_data:
+            if within(root, source_data["official_format"]["paper"]) != within(root, bundle["paper"]):
+                errors.append("cross-reference: format paper differs from delivered paper")
         try:
             abstract = json.loads(within(root, bundle["abstract_brief"]).read_text(encoding="utf-8-sig"))
             if "requirements" in source_data and "claim_ledger" in source_data:
@@ -894,6 +945,8 @@ def main():
         cmd.add_argument("manifest", type=Path)
         if name in ("requirements-plan", "requirements", "results", "official-format", "claim-ledger", "innovation", "figure-argument", "delivery"):
             cmd.add_argument("--root", type=Path, required=True)
+        if name == "delivery":
+            cmd.add_argument("--allow-legacy", action="store_true", help="Explicit historical inspection only; never use to release a new run")
     prov = sub.add_parser("provenance")
     prov.add_argument("--system-root", type=Path, default=Path(__file__).resolve().parents[1])
     prov.add_argument("--run-root", type=Path, required=True)
@@ -917,6 +970,8 @@ def main():
                   "innovation": lambda: check_innovation_decision(args.root, data),
                   "figure-argument": lambda: check_figure_argument(args.root, data),
                   "delivery": lambda: check_delivery_bundle(args.root, data)}[args.command]()
+        if args.command == "delivery" and not args.allow_legacy and (not isinstance(data, dict) or data.get("schema_version") != 2):
+            result = {"passed": False, "errors": ["new delivery requires schema_version=2; --allow-legacy is for historical inspection only"]}
     print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
     raise SystemExit(int(result.get("passed") is False))
 

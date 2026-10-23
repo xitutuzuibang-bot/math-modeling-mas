@@ -186,6 +186,24 @@ class NewGateTests(unittest.TestCase):
         result = gates.check_delivery_bundle(self.root, bundle)
         self.assertTrue(result["passed"], result["errors"])
         self.assertEqual(result["profile"], "hardened-v2")
+        import copy
+        import json
+        mutations = [
+            ("official_format", lambda data: data.update(paper="other.pdf"), "paper"),
+            ("verification", lambda data: data.update(core_claims=[]), "core"),
+            ("claim_ledger", lambda data: data['claims'][0].update(requirement_ids=['unknown']), "question"),
+        ]
+        (self.root / "other.pdf").write_bytes(self.pdf.read_bytes())
+        for key, mutate, expected in mutations:
+            changed = copy.deepcopy(files[key])
+            mutate(changed)
+            path = self.root / bundle[key]
+            path.write_text(json.dumps(changed, ensure_ascii=False), encoding="utf-8")
+            with self.subTest(cross_reference=key):
+                check = gates.check_delivery_bundle(self.root, bundle)
+                self.assertFalse(check['passed'])
+                self.assertTrue(any(expected in error for error in check['errors']), check['errors'])
+            path.write_text(json.dumps(files[key], ensure_ascii=False), encoding="utf-8")
 
     def test_abstract_brief_rejects_omitted_question_and_unsupported_claim(self):
         self.make_pdf(first="摘要 结果 2.0000 s")
