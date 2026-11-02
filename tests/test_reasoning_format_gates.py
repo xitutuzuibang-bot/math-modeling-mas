@@ -189,6 +189,52 @@ class NewGateTests(unittest.TestCase):
         result = gates.check_delivery_bundle(self.root, bundle)
         self.assertTrue(result["passed"], result["errors"])
         self.assertEqual(result["profile"], "hardened-v2")
+        # Upgrade the same delivered artifacts; extra gates cannot be omitted.
+        import copy
+        import json
+        v3 = dict(bundle, schema_version=3)
+        self.assertFalse(gates.check_delivery_bundle(self.root, v3)['passed'])
+        from test_reasoning_depth import ReasoningDepthTests
+        import reasoning_depth
+        import layout_quality
+        specimen = ReasoningDepthTests()
+        specimen.setUp()
+        try:
+            (self.root/'analysis.txt').write_bytes((specimen.root/'analysis.txt').read_bytes())
+            dossier = specimen.dossier
+            dossier['semantic_review']['content_sha256'] = reasoning_depth.review_digest(dossier, ledger)
+            layout = {'schema_version': 1, 'pdf': {'path': 'paper.pdf', 'sha256': gates.sha256(self.pdf)},
+                'content_bounds_pt': {'left': 70.8, 'right': 70.8, 'top': 70.8, 'bottom': 70.8},
+                'abstract_pages': [1], 'exclusions': [],
+                'review': {'status': 'passed', 'reviewer': 'synthetic fixture', 'reviewer_kind': 'agent',
+                    'reviewed_at': '2026-11-03T12:00:00+08:00', 'pdf_sha256': gates.sha256(self.pdf),
+                    'pages': [{'page': n, 'checks': {k: 'passed' for k in layout_quality.CHECKS},
+                               'notes': 'Synthetic page checked for test only.'} for n in (1, 2, 3)]}}
+            layout['review']['content_sha256'] = layout_quality.review_digest(layout)
+            for key, value in (('reasoning_depth', dossier), ('layout_quality', layout)):
+                v3[key] = f'{key}.json'
+                (self.root/v3[key]).write_text(json.dumps(value), encoding='utf-8')
+            checked = gates.check_delivery_bundle(self.root, v3)
+            self.assertTrue(checked['passed'], checked['errors'])
+            self.assertEqual(checked['profile'], 'hardened-v3')
+            self.assertTrue(checked['gates']['reasoning_depth']['passed'])
+            self.assertTrue(checked['gates']['layout_quality']['passed'])
+            layout['content_bounds_pt']['left'] = 1
+            layout['review']['content_sha256'] = layout_quality.review_digest(layout)
+            (self.root/v3['layout_quality']).write_text(json.dumps(layout), encoding='utf-8')
+            checked = gates.check_delivery_bundle(self.root, v3)
+            self.assertFalse(checked['passed'])
+            self.assertTrue(any('margins weaker' in e for e in checked['errors']))
+            layout['content_bounds_pt']['left'] = 70.8
+            (self.root/'copy.pdf').write_bytes(self.pdf.read_bytes())
+            layout['pdf']['path'] = 'copy.pdf'
+            layout['review']['content_sha256'] = layout_quality.review_digest(layout)
+            (self.root/v3['layout_quality']).write_text(json.dumps(layout), encoding='utf-8')
+            checked = gates.check_delivery_bundle(self.root, v3)
+            self.assertFalse(checked['passed'])
+            self.assertTrue(any('layout PDF differs' in e for e in checked['errors']))
+        finally:
+            specimen.tearDown()
         import copy
         import json
         mutations = [

@@ -73,6 +73,49 @@ class WritingPipelineTests(unittest.TestCase):
         packet = self.mm.packet(self.root, "abstract_editor", None, inputs, "runs/case/abstract")
         self.assertIn("shuorenhua", [s["id"] for s in packet["skills"]])
 
+    def test_research_review_is_required_before_writer_output(self):
+        registry = self.mm.read_json(self.root, "registry/agents.json")
+        registry['agents'][0]['requires_research_review'] = True
+        self.write("registry/agents.json", registry)
+        outline = self.outline()
+        with self.assertRaisesRegex(ValueError, "research_review"):
+            self.mm.packet(self.root, "writer", None, [outline], "runs/case/writer")
+        self.assertFalse((self.root / "runs/case/writer").exists())
+
+    def test_research_review_recomputed_and_bound_to_run(self):
+        from test_reasoning_depth import ReasoningDepthTests
+        import reasoning_depth
+        sample = ReasoningDepthTests()
+        sample.setUp()
+        try:
+            registry = self.mm.read_json(self.root, "registry/agents.json")
+            registry['agents'][0]['requires_research_review'] = True
+            self.write("registry/agents.json", registry)
+            outline = self.outline()
+            data = self.mm.read_json(self.root, outline)
+            data['research_review'] = {'run_root': 'runs/case', 'dossier': 'dossier.json', 'ledger': 'ledger.json'}
+            self.write(outline, data)
+            (self.root/'runs/case/analysis.txt').write_bytes((sample.root/'analysis.txt').read_bytes())
+            self.write('runs/case/ledger.json', sample.ledger)
+            self.write('runs/case/dossier.json', sample.dossier)
+            packet = self.mm.packet(self.root, 'writer', None, [outline], 'runs/case/writer')
+            self.assertIn(str(self.root/'runs/case/dossier.json'), packet['inputs'])
+            registry['agents'][1]['requires_research_review'] = True
+            self.write("registry/agents.json", registry)
+            self.write('runs/case/results.json', {'results': [{'claim_id': 'OTHER', 'status': 'passed'}]})
+            with self.assertRaisesRegex(ValueError, 'verified claim'):
+                self.mm.packet(self.root, 'abstract_editor', None,
+                               [outline, 'runs/case/results.json'], 'runs/case/abstract')
+            with self.assertRaisesRegex(ValueError, 'same run'):
+                self.mm.packet(self.root, 'writer', None, [outline], 'runs/other/writer')
+            sample.dossier['claims'][0]['question'] = 'changed conclusion'
+            self.write('runs/case/dossier.json', sample.dossier)
+            with self.assertRaisesRegex(ValueError, 'research review failed'):
+                self.mm.packet(self.root, 'writer', None, [outline], 'runs/case/second-writer')
+            self.assertFalse((self.root/'runs/case/second-writer').exists())
+        finally:
+            sample.tearDown()
+
 
 if __name__ == "__main__":
     unittest.main()

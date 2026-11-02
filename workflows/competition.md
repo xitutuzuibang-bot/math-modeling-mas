@@ -27,7 +27,7 @@
 
 数据规模可能超过内存或重复扫描成本较高时，由data进入 [大文件管线](big-data.md)，交付Parquet分片manifest、磁盘索引审计与可复现性能记录，再由verifier检查；不会自动替代ML语义防泄漏门槛。
 
-新版运行还须复制 `templates/official-format.json`、`claim-ledger.json`、`innovation-decision.json`、`figure-plan.json`、`abstract-brief.json`；`delivery-gates.json` 使用 schema_version=2。旧案例的 schema_version=1 只报告为 legacy-v1，不能称为通过新版门槛。
+新版运行还须复制 `templates/official-format.json`、`claim-ledger.json`、`innovation-decision.json`、`figure-plan.json`、`abstract-brief.json`；`delivery-gates.json` 使用 schema_version=3。旧案例的 schema_version=1 只报告为 legacy-v1，不能称为通过新版门槛。
 
 每次运行复制 `templates/requirements.json`、`assumptions.json`、`verification-evidence.json`、`solver-records.json`、`result-index.json`、`delivery-gates.json` 到运行目录 `evidence/`，填入真实题目、文件名和哈希。空模板只供填写，不是通过证据。`requirements.json` 是后续代码输出网格、论文表格计划和附件检查的共同规范；变更它后，结果索引关联产物全部变为 stale。含糊的终点、采样或域外位置须记录原题依据与解释。求解前运行 `quality_gates.py requirements-plan <清单> --root <运行目录>`，只校验原题、题号集合、清单结构和解释，不要求产物已存在；动态终点可先用 `stop_policy` 声明，求解后填入真实 `stop` 再运行完整 requirements 门槛。
 
@@ -49,7 +49,7 @@
 
 ## 时间与预算
 
-审查阶段按 `docs/adversarial-testing.md` 进行风险驱动的对抗演练。先证明合格基线可通过，再注入错配、失效与反例；对关键结论选择相关语义攻击并留真实证据。正式delivery命令默认只接受schema_version=2；`--allow-legacy`仅供历史回溯。
+审查阶段按 `docs/adversarial-testing.md` 进行风险驱动的对抗演练。先证明合格基线可通过，再注入错配、失效与反例；对关键结论选择相关语义攻击并留真实证据。正式delivery命令默认只接受schema_version=3；`--allow-legacy`仅供历史回溯。
 
 启动时询问已有上下文未提供的截止时间和资源预算。没有精确token/费用接口时记录可观察的调用、时长与计算资源，不估造开销。先保留完整题意覆盖、正确基线、关键验证、论文一致和提交要求，再裁剪候选数量与非必要复杂模型。
 
@@ -58,3 +58,9 @@
 ## 官方规则
 
 查 references/official-sources.md，并在每次正式参赛重新核实年份、赛区及补充通知。队外交流、AI使用、论文格式等由真实适用规则决定。系统内部多代理不能替代参赛队主导与人工核验。
+
+## v3研究与版式门槛
+
+按 docs/reasoning-depth.md 在建模阶段创建研究记录，验证阶段完成证据与语义审查。先大纲后创作仍为强制顺序；正式写作任务包通过 outline.research_review 读取当前运行的dossier和ledger并重新验收。run_control writing清单新增reasoning_depth路径。
+
+最终按 docs/layout-quality.md 对实际PDF逐页审阅，记录可核对的视觉检查；不能只看提取文本或LaTeX源文件。templates/delivery-gates.json 的v3清单同时检查研究深度、官方合规和视觉版式。保留实际未完成项目，不把合成测试通过当作真实论文通过。

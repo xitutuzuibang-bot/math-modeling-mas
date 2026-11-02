@@ -1,5 +1,7 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
+  "reasoning_depth": "evidence/reasoning-dossier.json",
+  "layout_quality": "evidence/layout-review.json",
   "requirements": "evidence/requirements.json",
   "assumptions": "evidence/assumptions.json",
   "verification": "evidence/verification.json",

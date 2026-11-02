@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "pdf": {"path": "paper/main.pdf", "sha256": null},
+  "content_bounds_pt": {"left": 70.866, "top": 70.866, "right": 70.866, "bottom": 70.866},
+  "abstract_pages": [1],
+  "exclusions": [],
+  "review": {
+    "status": "pending",
+    "reviewer": "",
+    "reviewed_at": "",
+    "pdf_sha256": null,
+    "content_sha256": null,
+    "pages": [
+      {"page": 1, "checks": {"readability": "pending", "hierarchy": "pending", "captions": "pending", "tables": "pending", "formulas": "pending", "abstract": "pending"}, "notes": ""}
+    ]
+  }
+}

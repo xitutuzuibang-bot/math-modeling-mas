@@ -56,3 +56,11 @@ modeler在精细计算前提交 `evidence/assumptions.json`。高影响假设先
 主控亲自检查子任务证据与失败项，不能只采信子代理的完成声明。最终需题目覆盖、核心复算、独立验证、代码重现、论文数值一致、PDF实际渲染检查、引文和文件要求检查。未满足的门槛明确列出。
 
 论文及代码在本地准备好即交付可审阅产物，不擅自向外部提交。训练演示、程序测试和正式参赛交付使用不同状态，不把演示结果写成竞赛结论。
+
+## 研究深度与版式交付（v3）
+
+本轮及后续新运行使用 schema_version=3。研究深度不按字数、思考轮数或模型数量评分。modeler先写可复核研究记录；verifier检查关键推导、竞争解释、可辨识性、敏感性和反例测试的证据；auditor明确记录语义判断及未解决异议。不得把agent审核伪写为人工审查，也不得由字段齐全推断数学正确。规范见 docs/reasoning-depth.md。
+
+正式写作前，outline.research_review 指向当前运行的 dossier 与 ledger；writer、style_editor、abstract_editor 的任务包重新核查研究记录。run_control 的writing门槛也要求 reasoning_depth 路径。outliner仍可先写结构草案；缺证据时只继续研究和补证，不把不完整结论写成定论。
+
+交付清单必须含 reasoning_depth 和 layout_quality。版式审查见 docs/layout-quality.md：实际最终PDF、逐页审阅、图表和公式可读性、图片与矢量图边界、窄范围例外均留证。修改PDF使审查失效；官方规则检查与视觉质量检查均须通过。v1/v2仅可通过 --allow-legacy 回溯，不代表当前正式交付。

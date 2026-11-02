@@ -31,3 +31,7 @@
 # 验证证据分层
 
 每项核查填写 `templates/verification-evidence.json`：`same_implementation` 是重跑、网格/容差复核或继续积分；`independent_method` 是不同方程实现或数值算法；`external_principle` 是解析解、守恒律或物理边界。后两层需明确 `shares_main_rhs=false` 并列出方法与证据。即使由另一 agent 执行，若导入主求解器 `rhs`，仍只能列第一层。核心结论尽量取得至少第二层；做不到时保持缺口，不把角色独立误写成方法独立。
+
+## 研究记录审查
+
+按 docs/reasoning-depth.md 复核核心claim记录，读取哈希指向的实际证据，明确检查关键数学步骤、单位、边界、替代解释及反例。审核者记录身份类型和具体发现；自动字段检查不能替代此语义审核。发现论证缺口退回modeler；修订结论或证据后旧审核失效。

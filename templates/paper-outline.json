@@ -7,6 +7,7 @@
   "sections": [],
   "core_claim_ids": [],
   "claim_ledger": "evidence/claim-ledger.json",
+  "research_review": {"run_root": "runs/REPLACE_WITH_RUN_ID", "dossier": "evidence/reasoning-dossier.json", "ledger": "evidence/claim-ledger.json"},
   "figure_plan": [],
   "unresolved_evidence": [],
   "note": "outliner fills titled sections with purpose and requirement_ids; mark ready only after structure and dependencies are checked, not as invented user approval."

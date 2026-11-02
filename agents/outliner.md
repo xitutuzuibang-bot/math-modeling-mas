@@ -18,3 +18,7 @@ outline.json 遵循 templates/paper-outline.json：document_type=paper-outline�
 # 要求到论文表格的映射
 
 大纲列出的每张题定表格必须与 `evidence/requirements.json` 中各问 `paper_tables` 一一对应，并标明由 `result-index.json` 的哪个 claim 供数。若还没有要求清单或存在未解释的时间/空间采样要求，退回research，不进入正文。
+
+## 研究证据交接
+
+先完成结构草案，再依据已审查的 reasoning-dossier 安排“问题—模型选择—关键推导—检验—结论边界”。每节明确承载哪些核心claim，正文给读者可复核的推导和证据摘要，不要求记录内部思考过程。outline.research_review 填写仓库相对 run_root、运行目录相对 dossier/ledger 路径。正式writer任务包会复核研究门槛；结构ready本身不等于可写定论。

@@ -55,10 +55,13 @@ def transition(root, state, next_stage, gate):
             index = json.loads(within(root, data['results']).read_text(encoding='utf-8-sig'))
             checks = [check_claim_ledger(root, claims), check_result_index(root, index),
                       check_verifications(data['verifications'], [x['claim_id'] for x in claims['claims'] if x['critical']], root=root)]
+            from reasoning_depth import check_reasoning_depth
+            dossier = json.loads(within(root, data['reasoning_depth']).read_text(encoding='utf-8-sig'))
+            checks.append(check_reasoning_depth(root, dossier, claims))
             result = {'passed': all(x['passed'] for x in checks)}
         else:
-            if data.get('schema_version') != 2:
-                raise ValueError('release requires v2 bundle')
+            if type(data.get('schema_version')) is not int or data.get('schema_version') != 3:
+                raise ValueError('release requires v3 bundle')
             result = check_delivery_bundle(root, data)
     if not result['passed']:
         raise ValueError('recomputed gate failed')

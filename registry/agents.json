@@ -141,7 +141,8 @@
         "scientific-writing",
         "shuorenhua"
       ],
-      "requires_outline": true
+      "requires_outline": true,
+      "requires_research_review": true
     },
     {
       "id": "auditor",
@@ -202,7 +203,8 @@
         "shuorenhua"
       ],
       "requires_outline": true,
-      "requires_verified_claims": true
+      "requires_verified_claims": true,
+      "requires_research_review": true
     },
     {
       "id": "style_editor",
@@ -220,7 +222,8 @@
       "required_skills": [
         "shuorenhua"
       ],
-      "requires_outline": true
+      "requires_outline": true,
+      "requires_research_review": true
     },
     {
       "id": "artist3d",

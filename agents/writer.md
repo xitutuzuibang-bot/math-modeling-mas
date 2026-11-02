@@ -32,3 +32,7 @@
 题定表格按 `evidence/requirements.json` 排列；论文关键数值与图注从 `result-index.json` 取值并记录 claim_id。稿件进入 passed 前运行要求门槛和结果索引哈希检查。若求解记录失败或索引 stale，不得使用旧数字润色成“已验证”。仍须遵守先大纲、shuorenhua保真润色的原有强制顺序。
 
 摘要、正文、结论、表格与图注的核心数值写入 `claim-ledger.json` 的 `paper_mentions`，标注PDF页码、role、value_key、单位和适用条件。编译后运行 `quality_gates.py delivery` 读取真实PDF文本与 `result-index.json` 的显示值；任何数值变更使相关文字待重核。`official-format.json` 锁定当届官方文件及哈希，自动检查只覆盖可读取项目，人工复核状态未完成不得报正式交付。
+
+## v3成稿验收
+
+正式任务包需有经研究门槛复核的outline.research_review。每个核心结论保留必要推导、模型选择依据、关键验证和适用边界，不能用摘要式模型名罗列替代论证。参考模板不是官方规则。编译后按 templates/layout-review.json 审查实际PDF的每一页：标题层级、字号与标注可读性、图表及图注对应、表格跨页、公式断行、摘要信息密度。审阅需绑定最终PDF哈希；替换一张图或重新排版后重新渲染核对。

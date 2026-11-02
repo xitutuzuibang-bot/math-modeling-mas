@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "claims": [
+    {
+      "claim_id": "C1",
+      "question": "",
+      "assumptions": {"reasoning": "", "evidence": []},
+      "derivation": {"reasoning": "", "evidence": []},
+      "candidates": [
+        {"id": "selected-model", "roles": ["selected"], "reasoning": "", "evidence": []},
+        {"id": "simple-baseline", "roles": ["baseline", "rival"], "reasoning": "", "evidence": []}
+      ],
+      "comparison": {"reasoning": "", "evidence": []},
+      "checks": {
+        "identifiability": {"status": "pending", "reasoning": "", "evidence": []},
+        "sensitivity": {"status": "pending", "reasoning": "", "evidence": []},
+        "counterexample": {"status": "pending", "reasoning": "", "evidence": []}
+      },
+      "limitations": {"reasoning": "", "evidence": []}
+    }
+  ],
+  "semantic_review": {
+    "status": "pending",
+    "reviewer": "",
+    "reviewer_kind": "human",
+    "reviewed_at": "",
+    "content_sha256": "",
+    "claims": [
+      {"claim_id": "C1", "decision": "pending", "sections": [], "rationale": ""}
+    ]
+  }
+}

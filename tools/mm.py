@@ -59,6 +59,8 @@ def catalog(root):
                     raise ValueError("schema: requires_outline must be boolean")
                 if not isinstance(row.get("requires_verified_claims", False), bool):
                     raise ValueError("schema: requires_verified_claims must be boolean")
+                if not isinstance(row.get("requires_research_review", False), bool):
+                    raise ValueError("schema: requires_research_review must be boolean")
         if len(ids) != len(set(ids)):
             raise ValueError(f"duplicate {label} ids")
     required = string_list(agent_data.get("required_roles"), "required_roles")
@@ -194,6 +196,7 @@ def packet(root, role, selected, inputs, output, pipeline=None):
         if not path.exists():
             raise ValueError(f"missing input: {path}")
     outline = None
+    research_ledger = None
     if agent.get("requires_outline"):
         for path in resolved_inputs:
             if path.is_file() and path.suffix.lower() == ".json":
@@ -217,6 +220,30 @@ def packet(root, role, selected, inputs, output, pipeline=None):
                 break
         if outline is None:
             raise ValueError("writing requires an input paper-outline JSON before drafting")
+    if agent.get("requires_research_review"):
+        if outline is None:
+            raise ValueError("research review requires an outline")
+        outline_data = json.loads(outline.read_text(encoding="utf-8-sig"))
+        review = outline_data.get("research_review")
+        if not isinstance(review, dict) or not all(review.get(k) for k in ("run_root", "dossier", "ledger")):
+            raise ValueError("writing requires outline.research_review with run_root, dossier and ledger")
+        run_root = contained(root, review["run_root"])
+        if not run_root.is_relative_to(root / "runs") or run_root == root / "runs":
+            raise ValueError("research review run_root must be under runs/")
+        if not outline.is_relative_to(run_root) or not contained(root, output).is_relative_to(run_root):
+            raise ValueError("outline, research review and output must belong to the same run")
+        dossier_path = contained(run_root, review["dossier"])
+        ledger_path = contained(run_root, review["ledger"])
+        dossier = json.loads(dossier_path.read_text(encoding="utf-8-sig"))
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8-sig"))
+        research_ledger = ledger
+        if str(Path(__file__).resolve().parent) not in sys.path:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from reasoning_depth import check_reasoning_depth
+        result = check_reasoning_depth(run_root, dossier, ledger)
+        if not result["passed"]:
+            raise ValueError("research review failed: " + "; ".join(result["errors"][:5]))
+        resolved_inputs = list(dict.fromkeys(resolved_inputs + [dossier_path, ledger_path]))
     if agent.get("requires_verified_claims"):
         supplied = []
         for path in resolved_inputs:
@@ -225,7 +252,7 @@ def packet(root, role, selected, inputs, output, pipeline=None):
                     supplied.append(json.loads(path.read_text(encoding="utf-8-sig")))
                 except (ValueError, OSError):
                     continue
-        ledger = next((data for data in supplied if isinstance(data, dict) and isinstance(data.get("claims"), list)), None)
+        ledger = research_ledger if research_ledger is not None else next((data for data in supplied if isinstance(data, dict) and isinstance(data.get("claims"), list)), None)
         if not ledger or not ledger["claims"]:
             raise ValueError("abstract editor requires a claim ledger input")
         results = next((data for data in supplied if isinstance(data, dict) and isinstance(data.get("results"), list)), None)

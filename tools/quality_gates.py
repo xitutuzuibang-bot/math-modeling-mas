@@ -835,12 +835,12 @@ def check_delivery_bundle(root, bundle):
     root = Path(root).resolve()
     errors, gates, source_data = [], {}, {}
     version = bundle.get("schema_version", 1)
-    if type(version) is not int or version not in (1, 2):
-        return {"passed": False, "errors": ["schema_version must be integer 1 (historical) or 2"], "gates": {}}
+    if type(version) is not int or version not in (1, 2, 3):
+        return {"passed": False, "errors": ["schema_version must be integer 1/2 (historical) or 3"], "gates": {}}
     for key, checker in (
         ("requirements", lambda data: check_requirements(root, data)),
         ("assumptions", check_assumptions),
-        ("verification", lambda data: check_verifications(data["verifications"], data.get("core_claims"), root=root if bundle.get('schema_version') == 2 else None)),
+        ("verification", lambda data: check_verifications(data["verifications"], data.get("core_claims"), root=root if version >= 2 else None)),
         ("results", lambda data: check_result_index(root, data)),
         ("solver", lambda data: check_solver_records(data["records"], root)),
     ):
@@ -912,6 +912,30 @@ def check_delivery_bundle(root, bundle):
                 errors.extend(f"abstract_brief: {message}" for message in gates["abstract_brief"]["errors"])
         except (KeyError, OSError, ValueError) as exc:
             errors.append(f"abstract_brief: {exc}")
+    if version >= 3:
+        from reasoning_depth import check_reasoning_depth
+        from layout_quality import check_layout_quality
+        for key, checker in (
+            ("reasoning_depth", lambda data: check_reasoning_depth(root, data, source_data.get("claim_ledger", {}))),
+            ("layout_quality", lambda data: check_layout_quality(root, data)),
+        ):
+            try:
+                data = json.loads(within(root, bundle[key]).read_text(encoding="utf-8-sig"))
+                gates[key] = checker(data)
+                errors.extend(f"{key}: {message}" for message in gates[key]["errors"])
+                if key == "layout_quality" and within(root, data["pdf"]["path"]) != within(root, bundle["paper"]):
+                    errors.append("cross-reference: layout PDF differs from delivered paper")
+                if key == "layout_quality":
+                    # Same content boundary as check_official_format, also for
+                    # images and vector tables which text extraction misses.
+                    margins = data.get("content_bounds_pt", {})
+                    if any(type(margins.get(side)) not in (int, float) or not math.isfinite(margins[side])
+                           or margins[side] < 70.8 for side in ("left", "top", "right", "bottom")):
+                        errors.append("cross-reference: layout margins weaker than official format profile")
+                    if data.get("abstract_pages") != [1]:
+                        errors.append("cross-reference: layout must review the first-page abstract")
+            except (KeyError, OSError, ValueError, ImportError) as exc:
+                errors.append(f"{key}: {exc}")
     try:
         provenance = json.loads(within(root, bundle["provenance"]).read_text(encoding="utf-8-sig"))
         if not provenance.get("system_commit") or not provenance.get("skill_lock_sha256") or not provenance.get("question_inputs"):
@@ -934,7 +958,7 @@ def check_delivery_bundle(root, bundle):
     except (KeyError, OSError, ValueError) as exc:
         errors.append(f"paper: {exc}")
     return {"passed": not errors, "errors": errors, "gates": gates,
-            "profile": "hardened-v2" if bundle.get("schema_version", 1) >= 2 else "legacy-v1"}
+            "profile": f"hardened-v{version}" if version >= 2 else "legacy-v1"}
 
 
 def snapshot_provenance(system_root, question_paths, run_root):
@@ -994,8 +1018,8 @@ def main():
                   "innovation": lambda: check_innovation_decision(args.root, data),
                   "figure-argument": lambda: check_figure_argument(args.root, data),
                   "delivery": lambda: check_delivery_bundle(args.root, data)}[args.command]()
-        if args.command == "delivery" and not args.allow_legacy and (not isinstance(data, dict) or data.get("schema_version") != 2):
-            result = {"passed": False, "errors": ["new delivery requires schema_version=2; --allow-legacy is for historical inspection only"]}
+        if args.command == "delivery" and not args.allow_legacy and (not isinstance(data, dict) or data.get("schema_version") != 3):
+            result = {"passed": False, "errors": ["new delivery requires schema_version=3; --allow-legacy is for historical inspection only"]}
     print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
     raise SystemExit(int(result.get("passed") is False))
 

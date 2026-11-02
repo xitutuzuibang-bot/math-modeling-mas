@@ -4,25 +4,48 @@
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb,graphicx,booktabs}
 \usepackage{caption}
-\captionsetup{font=small,labelfont=bf}
+\usepackage{array,tabularx}
+\usepackage[section]{placeins}
+% Keep headings with following content; avoid stretched page whitespace.
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\captionsetup[table]{position=top}
+% Place table captions before tabular; figure captions after includegraphics.
+% Bound images by \linewidth, use tabularx for wrapping text tables, and split
+% long equations with aligned/split instead of shrinking entire blocks.
+% Inspect every rendered page; these defaults do not certify visual quality.
 \setlength{\parindent}{2em}
 \pagestyle{plain}
 \ctexset{
-  section={format=\centering\heiti\zihao{4},name={,、},number=\chinese{section}},
+  section={format=\centering\heiti\zihao{4},name={,、},number=\chinese{section},aftername={},beforeskip=1.2ex plus .2ex,afterskip=.8ex plus .2ex},
   subsection={format=\heiti\zihao{-4},number=\arabic{section}.\arabic{subsection}},
   subsubsection={format=\heiti\zihao{-4},number=\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
 }
-% Reference-derived layout: A4, approximately 12 pt body, single abstract page,
+% Local starting layout: A4, approximately 12 pt body, separate abstract page,
 % numbered display equations, table captions above, figure captions below.
 % OUTLINE FIRST: write and validate outline.json before drafting these sections.
 % FINAL LANGUAGE PASS: actual shuorenhua use and a fidelity record are required.
-\title{数学建模论文工作稿}
-\author{}
-\date{}
+% Explicit title and full-width abstract avoid empty author/date spacing.
+\newcommand{\papertitle}{数学建模论文工作稿}
+\renewenvironment{abstract}{\par\vspace{.5em}\begin{center}\heiti\zihao{-4}摘要\end{center}\par}{\par\vspace{.75em}}
 \begin{document}
-\maketitle
+\begin{center}
+  {\heiti\zihao{2}\papertitle\par}
+\end{center}
+\thispagestyle{plain}
 \begin{abstract}
-仅在核心结果经过验证后撰写摘要；本文件是起稿骨架，不是完成论文。
+摘要起稿提示：交代问题与求解目标，说明关键模型和选择依据，报告经过验证的定量结果及其检验，最后说明结论的适用范围。删除本提示后形成连贯摘要；不得填写未经复现的数字。
+
+本文件仅为起稿骨架，不是完成论文。摘要页长度以实际题目和适用模板为准。
 \end{abstract}
 \noindent\textbf{关键词：}根据实际模型填写
 \newpage
