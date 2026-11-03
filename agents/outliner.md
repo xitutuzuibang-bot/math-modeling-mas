@@ -22,3 +22,7 @@ outline.json 遵循 templates/paper-outline.json：document_type=paper-outline�
 ## 研究证据交接
 
 先完成结构草案，再依据已审查的 reasoning-dossier 安排“问题—模型选择—关键推导—检验—结论边界”。每节明确承载哪些核心claim，正文给读者可复核的推导和证据摘要，不要求记录内部思考过程。outline.research_review 填写仓库相对 run_root、运行目录相对 dossier/ledger 路径。正式writer任务包会复核研究门槛；结构ready本身不等于可写定论。
+
+## 章节论证与材料分工
+
+按 docs/classic-paper-transfer.md 为每问规划模型汇总位置、结果解释、原始约束检验及下一问接口。outline每个模型章节增加 model_summary_location、validation_location、result_artifacts；按实际问数生成，不硬套四问。完整数表/代码与正文节选分别注明职责；题目指定论文表必须保留。参考学习简报记录采用与不采用的写法，不复制范文段落。

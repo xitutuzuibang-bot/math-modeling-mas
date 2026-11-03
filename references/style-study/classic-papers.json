@@ -1,0 +1,313 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-11-03",
+  "selection_basis": "Purposeful sample across mechanisms and years; not a ranking or representative survey.",
+  "papers": [
+    {
+      "id": "2020-A070",
+      "year": 2020,
+      "problem": "A",
+      "topic_label": "炉温曲线的机理建模与优化设计",
+      "source_title": "2020全国大学生数学建模竞赛论文展示（A070）",
+      "source_url": "https://dxs.moe.gov.cn/zx/a/hd_sxjm_sxjmlw_2020qgdxssxjmjslwzs/201103/1609388.shtml",
+      "source_kind": "organizer_display",
+      "award_level": "not_verified",
+      "review_scope": "selected_pages",
+      "studied_pages": [
+        1,
+        5,
+        12,
+        20
+      ],
+      "gallery_page_count": 34,
+      "tags": [
+        "thermal",
+        "dynamics",
+        "calibration",
+        "multiobjective"
+      ],
+      "notes": "references/style-study/thermal-credit-paper-notes.md",
+      "page_evidence": [
+        {
+          "page": 1,
+          "label": "A070_00.jpg",
+          "url": "https://dxs.moe.gov.cn/zx/upload/resources/image/2020/11/03/7122884.jpg?1778318374452",
+          "sha256": "ee13f2235ec323b2923e47302d73ba981fbd2915519123471ac4261dc602da94"
+        },
+        {
+          "page": 5,
+          "label": "A070_04.jpg",
+          "url": "https://dxs.moe.gov.cn/zx/upload/resources/image/2020/11/03/7122888.jpg?1778318374452",
+          "sha256": "6ebcd13034d0706fe7eaa5ed16c3c2ab9b03e5667ff8e8d1a57ddc1b8d78d05e"
+        },
+        {
+          "page": 12,
+          "label": "A070_11.jpg",
+          "url": "https://dxs.moe.gov.cn/zx/upload/resources/image/2020/11/03/7122895.jpg?1778318374452",
+          "sha256": "868c0f90483b019d1f804b768d2dff42be8beaa5cc3c9d67dfc892cd04b531a6"
+        },
+        {
+          "page": 20,
+          "label": "A070_19.jpg",
+          "url": "https://dxs.moe.gov.cn/zx/upload/resources/image/2020/11/03/7122903.jpg?1778318374452",
+          "sha256": "ec9dccd55c8e53eb43b54e65b16407f7b9ccc0587e9caab1e655474b887a0a3c"
+        }
+      ]
+    },
+    {
+      "id": "2020-C170",
+      "year": 2020,
+      "problem": "C",
+      "topic_label": "针对中小微企业最优信贷决策研究",
+      "source_title": "2020全国大学生数学建模竞赛论文展示（C170）",
+      "source_url": "https://dxs.moe.gov.cn/zx/a/hd_sxjm_sxjmlw_2020qgdxssxjmjslwzs/210618/1699930.shtml",
+      "source_kind": "organizer_display",
+      "award_level": "not_verified",
+      "review_scope": "selected_pages",
+      "studied_pages": [
+        1,
+        5,
+        12,
+        20
+      ],
+      "gallery_page_count": 40,
+      "tags": [
+        "tabular",
+        "risk",
+        "prediction",
+        "optimization"
+      ],
+      "notes": "references/style-study/thermal-credit-paper-notes.md",
+      "page_evidence": [
+        {
+          "page": 1,
+          "label": "C170_00.jpg",
+          "url": "https://dxs.moe.gov.cn/zx/upload/resources/image/2020/11/02/7122219.jpg?1778318367778",
+          "sha256": "a34b48fb6221fe31f899e9324d35c5f7cbeb7b7556ee31d7312717e76609b85e"
+        },
+        {
+          "page": 5,
+          "label": "C170_04.jpg",
+          "url": "https://dxs.moe.gov.cn/zx/upload/resources/image/2020/11/02/7122223.jpg?1778318367778",
+          "sha256": "cb4d846c834dbcf7b38ec55b6f423d9067facd4480081d6944cf10529ac25496"
+        },
+        {
+          "page": 12,
+          "label": "C170_11.jpg",
+          "url": "https://dxs.moe.gov.cn/zx/upload/resources/image/2020/11/02/7122230.jpg?1778318367778",
+          "sha256": "9d6a1af826b230570d19963879d3105d143d23f801150c05efe78961833fc2c4"
+        },
+        {
+          "page": 20,
+          "label": "C170_19.jpg",
+          "url": "https://dxs.moe.gov.cn/zx/upload/resources/image/2020/11/02/7122238.jpg?1778318367778",
+          "sha256": "b4c09ab3083d0d74758f36214580b75f0ccd8df275d8f0b3ab636157434b5fee"
+        }
+      ]
+    },
+    {
+      "id": "2023-A0175",
+      "year": 2023,
+      "problem": "A",
+      "topic_label": "定日镜场优化设计（展示编号A0175）",
+      "source_title": "2023高教社杯全国大学生数学建模竞赛A题论文展示（A0175）",
+      "source_url": "https://dxs.moe.gov.cn/zx/a/hd_sxjm_sxjmlw_2023qgdxssxjmjslwzs_2023atlw/231104/1865114.shtml",
+      "source_kind": "organizer_display",
+      "award_level": "not_verified",
+      "review_scope": "selected_pages",
+      "studied_pages": [
+        1,
+        5,
+        12,
+        20
+      ],
+      "gallery_page_count": 39,
+      "tags": [
+        "geometry",
+        "optics",
+        "optimization"
+      ],
+      "notes": "references/style-study/geometry-paper-notes.md",
+      "page_evidence": [
+        {
+          "page": 1,
+          "label": "A175_页面_01.jpg",
+          "url": "https://univs-news-1256833609.file.myqcloud.com/123/upload/resources/image/8439849.jpg",
+          "sha256": "8fac518673d092097e1c612f72001606b7ebb2f90e19e180d0454b37a3792677"
+        },
+        {
+          "page": 5,
+          "label": "A175_页面_05.jpg",
+          "url": "https://univs-news-1256833609.file.myqcloud.com/123/upload/resources/image/8439853.jpg",
+          "sha256": "ce4b99486f8c4d96bfd8569dfac2d478790a1e5548cd2cf4c35ef3465fae12b7"
+        },
+        {
+          "page": 12,
+          "label": "A175_页面_12.jpg",
+          "url": "https://univs-news-1256833609.file.myqcloud.com/123/upload/resources/image/8439860.jpg",
+          "sha256": "cc284629204229a6e84cdfdf1dd74f47b141980fd87edd4aabf20e8a8762a5b3"
+        },
+        {
+          "page": 20,
+          "label": "A175_页面_20.jpg",
+          "url": "https://univs-news-1256833609.file.myqcloud.com/123/upload/resources/image/8439868.jpg",
+          "sha256": "579b2bd32b48146448141159670082aff5b9d1ee8338e6475696abb5dff48c4f"
+        }
+      ]
+    },
+    {
+      "id": "2023-B311",
+      "year": 2023,
+      "problem": "B",
+      "topic_label": "多波束测线设计（展示编号B311）",
+      "source_title": "2023高教社杯全国大学生数学建模竞赛B题论文展示（B311）",
+      "source_url": "https://dxs.moe.gov.cn/zx/a/hd_sxjm_sxjmlw_2023qgdxssxjmjslwzs_2023btlw/231104/1865118.shtml",
+      "source_kind": "organizer_display",
+      "award_level": "not_verified",
+      "review_scope": "selected_pages",
+      "studied_pages": [
+        1,
+        5,
+        12,
+        20
+      ],
+      "gallery_page_count": 34,
+      "tags": [
+        "geometry",
+        "coverage",
+        "multiobjective"
+      ],
+      "notes": "references/style-study/geometry-paper-notes.md",
+      "page_evidence": [
+        {
+          "page": 1,
+          "label": "B311_页面_01.jpg",
+          "url": "https://univs-news-1256833609.file.myqcloud.com/123/upload/resources/image/8439939.jpg",
+          "sha256": "ce532042f88687f43f091f7b51631b06a67594df0c1ded1ce4c4502f9a890726"
+        },
+        {
+          "page": 5,
+          "label": "B311_页面_05.jpg",
+          "url": "https://univs-news-1256833609.file.myqcloud.com/123/upload/resources/image/8439943.jpg",
+          "sha256": "27ac50619454f1ac08bfbb7b6a23db6b6977ca25ec376872b1cd5943b814543f"
+        },
+        {
+          "page": 12,
+          "label": "B311_页面_12.jpg",
+          "url": "https://univs-news-1256833609.file.myqcloud.com/123/upload/resources/image/8439950.jpg",
+          "sha256": "e38b0baa453b35ab0dec091730dbf0b641d62fb77911037c2d742cef0b8781de"
+        },
+        {
+          "page": 20,
+          "label": "B311_页面_20.jpg",
+          "url": "https://univs-news-1256833609.file.myqcloud.com/123/upload/resources/image/8439958.jpg",
+          "sha256": "547f36d76b08dfdfb6cecac23a7cdc99063b688f115e2bbd2d47a43b2e86e9b0"
+        }
+      ]
+    },
+    {
+      "id": "2023-C050",
+      "year": 2023,
+      "problem": "C",
+      "topic_label": "蔬菜定价与补货（展示编号C050）",
+      "source_title": "2023高教社杯全国大学生数学建模竞赛C题论文展示（C050）",
+      "source_url": "https://dxs.moe.gov.cn/zx/a/hd_sxjm_sxjmlw_2023qgdxssxjmjslwzs_2023ctlw/231104/1865124.shtml",
+      "source_kind": "organizer_display",
+      "award_level": "not_verified",
+      "review_scope": "selected_pages",
+      "studied_pages": [
+        1,
+        5,
+        12,
+        20
+      ],
+      "gallery_page_count": 44,
+      "tags": [
+        "time_series",
+        "prediction",
+        "pricing",
+        "optimization"
+      ],
+      "notes": "references/style-study/data-decision-paper-notes.md",
+      "page_evidence": [
+        {
+          "page": 1,
+          "label": "C050_页面_01.jpg",
+          "url": "https://univs-news-1256833609.file.myqcloud.com/123/upload/resources/image/8440023.jpg",
+          "sha256": "e9f934e4a6071568a161c8d24767cbc8bfedb69fc4337592fef37d79ddea458a"
+        },
+        {
+          "page": 5,
+          "label": "C050_页面_05.jpg",
+          "url": "https://univs-news-1256833609.file.myqcloud.com/123/upload/resources/image/8440027.jpg",
+          "sha256": "4329edc61cdbd5edfbd4bf5739d45186cb5f2d4bd1e76a396db6f3865e9f1e25"
+        },
+        {
+          "page": 12,
+          "label": "C050_页面_12.jpg",
+          "url": "https://univs-news-1256833609.file.myqcloud.com/123/upload/resources/image/8440034.jpg",
+          "sha256": "a5a9a21bc25af22d48ad0b5780df751b0e250dadcc10d20a4a2a9e641ea555b7"
+        },
+        {
+          "page": 20,
+          "label": "C050_页面_20.jpg",
+          "url": "https://univs-news-1256833609.file.myqcloud.com/123/upload/resources/image/8440042.jpg",
+          "sha256": "e0c6bbfc9b551a77abfd19a49a85253c22f62e1b75df2ed80bd47a4c4d328dec"
+        }
+      ]
+    },
+    {
+      "id": "2024-B159",
+      "year": 2024,
+      "problem": "B",
+      "topic_label": "生产过程决策（展示编号B159）",
+      "source_title": "2024高教社杯全国大学生数学建模竞赛B题论文展示（B159）",
+      "source_url": "https://dxs.moe.gov.cn/zx/a/hd_sxjm_sxjmlw_2024qgdxssxjmjslwzs_2024btlw/241104/1977943.shtml",
+      "source_kind": "organizer_display",
+      "award_level": "not_verified",
+      "review_scope": "selected_pages",
+      "studied_pages": [
+        1,
+        5,
+        12,
+        20
+      ],
+      "gallery_page_count": 37,
+      "tags": [
+        "sampling",
+        "uncertainty",
+        "discrete",
+        "cost"
+      ],
+      "notes": "references/style-study/data-decision-paper-notes.md",
+      "page_evidence": [
+        {
+          "page": 1,
+          "label": "B159_页面_01.jpg",
+          "url": "https://univs-news-1256833609.file.myqcloud.com/123/upload/resources/image/9523054.jpg",
+          "sha256": "ce3972ef576b2aa94cace15dc48954bf5fdce56bd5e343150f7672f9b4e45415"
+        },
+        {
+          "page": 5,
+          "label": "B159_页面_05.jpg",
+          "url": "https://univs-news-1256833609.file.myqcloud.com/123/upload/resources/image/9523058.jpg",
+          "sha256": "31d4603161481647beb84704bf66c930f886d159c5e5fdd234e0f62d0867f250"
+        },
+        {
+          "page": 12,
+          "label": "B159_页面_12.jpg",
+          "url": "https://univs-news-1256833609.file.myqcloud.com/123/upload/resources/image/9523065.jpg",
+          "sha256": "0d005a92d055ddb131659e3b5408acfaef01d4fb7cec02896dac6ef6ee4635b3"
+        },
+        {
+          "page": 20,
+          "label": "B159_页面_20.jpg",
+          "url": "https://univs-news-1256833609.file.myqcloud.com/123/upload/resources/image/9523073.jpg",
+          "sha256": "e3c1903a410a6bf3c3b3f93e3f8a9d779ed19fc1d151b26792e8e8324f70effc"
+        }
+      ]
+    }
+  ],
+  "provenance_gateway": "https://www.mcm.edu.cn/html_cn/block/018500ec1a6bd8c7e9997133def2b590.html",
+  "provenance_note": "Competition official results page directs readers to China University Students Online paper displays."
+}

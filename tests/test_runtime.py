@@ -56,6 +56,19 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not assigned"):
             self.mm.packet(self.root, "solver", ["secret"], [], "runs/r1/solver")
 
+    def test_reference_guides_reach_packet_and_missing_guide_blocks(self):
+        registry = self.mm.read_json(self.root, 'registry/agents.json')
+        registry['agents'][0]['reference_guides'] = ['system/skill-protocol.md']
+        self.write_json('registry/agents.json', registry)
+        packet = self.mm.packet(self.root, 'solver', ['math'], [], 'runs/good/solver')
+        self.assertEqual(packet['reference_guides'], [str(self.root/'system/skill-protocol.md')])
+        self.assertIn('reference_guides', packet['instructions'])
+        registry['agents'][0]['reference_guides'] = ['missing.md']
+        self.write_json('registry/agents.json', registry)
+        with self.assertRaisesRegex(ValueError, 'missing reference guide'):
+            self.mm.packet(self.root, 'solver', ['math'], [], 'runs/bad/solver')
+        self.assertFalse((self.root/'runs/bad').exists())
+
     def test_output_cannot_escape_project(self):
         with self.assertRaisesRegex(ValueError, "outside"):
             self.mm.packet(self.root, "solver", ["math"], [], "../escape")

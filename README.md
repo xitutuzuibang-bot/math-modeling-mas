@@ -131,3 +131,5 @@ CLI读取CSV做结构检查，不自动训练，也不代替字段来源与折�
 ![低饱和合成3D设计图组](examples/visual-gallery/gallery.png)
 
 新增运行使用[研究深度与版式计划](docs/superpowers/plans/2026-11-03-reasoning-layout.md)的v3门槛：核心结论的[研究记录](docs/reasoning-depth.md)在写作前复核，最终PDF接受[逐页版式审查](docs/layout-quality.md)。机器检查只确认可验证的契约和证据一致性，数学判断与视觉判断保留真实审核记录。
+
+经典案例学习已接入角色任务包：六篇官方展示论文的24个页面、三份官方讲评的指定页，详见[迁移指南](docs/classic-paper-transfer.md)与[来源索引](references/style-study/classic-papers.json)。使用 `python tools/paper_reference.py --tags geometry coverage` 按机制选参考；这不是全文综述或论文排名。

@@ -35,6 +35,9 @@
       ],
       "default_skills": [
         "literature-review"
+      ],
+      "reference_guides": [
+        "docs/classic-paper-transfer.md"
       ]
     },
     {
@@ -73,6 +76,10 @@
       "default_skills": [
         "scientific-brainstorming",
         "uncertainty-and-units"
+      ],
+      "reference_guides": [
+        "docs/classic-paper-transfer.md",
+        "docs/classic-paper-expert-notes.md"
       ]
     },
     {
@@ -95,6 +102,9 @@
       ],
       "default_skills": [
         "systematic-debugging"
+      ],
+      "reference_guides": [
+        "docs/classic-paper-transfer.md"
       ]
     },
     {
@@ -117,6 +127,10 @@
       "default_skills": [
         "verification-before-completion",
         "uncertainty-and-units"
+      ],
+      "reference_guides": [
+        "docs/classic-paper-transfer.md",
+        "docs/classic-paper-expert-notes.md"
       ]
     },
     {
@@ -142,7 +156,10 @@
         "shuorenhua"
       ],
       "requires_outline": true,
-      "requires_research_review": true
+      "requires_research_review": true,
+      "reference_guides": [
+        "docs/classic-paper-transfer.md"
+      ]
     },
     {
       "id": "auditor",
@@ -160,6 +177,10 @@
       "default_skills": [
         "peer-review",
         "verification-before-completion"
+      ],
+      "reference_guides": [
+        "docs/classic-paper-transfer.md",
+        "docs/classic-paper-expert-notes.md"
       ]
     },
     {
@@ -179,6 +200,9 @@
       "required_skills": [
         "scientific-writing",
         "shuorenhua"
+      ],
+      "reference_guides": [
+        "docs/classic-paper-transfer.md"
       ]
     },
     {
@@ -204,7 +228,10 @@
       ],
       "requires_outline": true,
       "requires_verified_claims": true,
-      "requires_research_review": true
+      "requires_research_review": true,
+      "reference_guides": [
+        "docs/classic-paper-transfer.md"
+      ]
     },
     {
       "id": "style_editor",
@@ -247,6 +274,9 @@
       "default_skills": [
         "scientific-visualization",
         "matplotlib"
+      ],
+      "reference_guides": [
+        "docs/classic-paper-transfer.md"
       ]
     },
     {
@@ -265,6 +295,9 @@
       "default_skills": [
         "scientific-visualization",
         "verification-before-completion"
+      ],
+      "reference_guides": [
+        "docs/classic-paper-transfer.md"
       ]
     }
   ],

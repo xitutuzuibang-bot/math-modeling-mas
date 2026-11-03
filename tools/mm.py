@@ -55,6 +55,7 @@ def catalog(root):
                 string_list(row.get("skills"), f"{row['id']}.skills")
                 string_list(row.get("default_skills", []), f"{row['id']}.default_skills")
                 string_list(row.get("required_skills", []), f"{row['id']}.required_skills")
+                string_list(row.get("reference_guides", []), f"{row['id']}.reference_guides")
                 if not isinstance(row.get("requires_outline", False), bool):
                     raise ValueError("schema: requires_outline must be boolean")
                 if not isinstance(row.get("requires_verified_claims", False), bool):
@@ -85,6 +86,9 @@ def validate(root):
             if not path.is_file():
                 errors.append(f"missing skill entry: {skill['entry']}")
         for agent in agents.values():
+            for guide in agent.get("reference_guides", []):
+                if not contained(root, guide).is_file():
+                    errors.append(f"missing reference guide: {agent['id']}/{guide}")
             if not contained(root, agent["file"]).is_file():
                 errors.append(f"missing agent file: {agent['file']}")
             for name in agent["skills"]:
@@ -281,7 +285,11 @@ def packet(root, role, selected, inputs, output, pipeline=None):
     if pipeline_context:
         instructions += f" Read pipeline workflow {pipeline_context['workflow']} and its contract. "
         instructions += "Structural audit is not semantic leakage clearance. Follow the data, solver and verifier gates."
+    guides = [str(contained(root, guide)) for guide in agent.get("reference_guides", [])]
+    if guides:
+        instructions += " Read the supplied reference_guides and apply only task-relevant lessons. Historical examples are neither official rules nor evidence for current results."
     return {"role": role, "role_file": str(contained(root, agent["file"])),
+            "reference_guides": guides,
             "protocol": str(protocol), "skills": selected_paths,
             "inputs": [str(p) for p in resolved_inputs], "output": str(out), "outline": str(outline) if outline else None,
             "instructions": instructions,

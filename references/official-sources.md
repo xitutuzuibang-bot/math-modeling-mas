@@ -17,3 +17,9 @@ Robin 方法来源：
 - FutureHouse介绍：https://www.futurehouse.org/research/demonstrating-end-to-end-scientific-discovery-with-robin-a-multi-agent-system
 
 迁移的是来源支持的候选、执行证据、反馈修订和人工核验。该论文不证明本系统在数学建模竞赛的效果，不照搬医学任务、候选数量或评分方式。
+
+## 论文与讲评研究入口（2026-11-03核查）
+
+- 官网历年竞赛结果页链接至中国大学生在线的历年论文展示：https://www.mcm.edu.cn/html_cn/block/018500ec1a6bd8c7e9997133def2b590.html
+- 论文来源及抽读范围：references/style-study/classic-papers.json。只确认官方展示身份，不据此推断具体奖项等级。
+- 官方讲评指定页研读：docs/classic-paper-expert-notes.md。历史讲评不是当届格式规则。

@@ -64,3 +64,7 @@ modeler在精细计算前提交 `evidence/assumptions.json`。高影响假设先
 正式写作前，outline.research_review 指向当前运行的 dossier 与 ledger；writer、style_editor、abstract_editor 的任务包重新核查研究记录。run_control 的writing门槛也要求 reasoning_depth 路径。outliner仍可先写结构草案；缺证据时只继续研究和补证，不把不完整结论写成定论。
 
 交付清单必须含 reasoning_depth 和 layout_quality。版式审查见 docs/layout-quality.md：实际最终PDF、逐页审阅、图表和公式可读性、图片与矢量图边界、窄范围例外均留证。修改PDF使审查失效；官方规则检查与视觉质量检查均须通过。v1/v2仅可通过 --allow-legacy 回溯，不代表当前正式交付。
+
+## 按机制调用经典论文经验
+
+角色任务包的reference_guides已绑定经典论文迁移指南。research按机制检索六篇抽页研究库，交接采用/拒绝简报；modeler/outliner/writer按本题落实模型汇总、定义口径、原始约束复核和正文/附件分工。原论文及展示图片保留本地runs缓存，仓库只分发来源索引、短研究笔记和原创教学反例。此学习库不改变适用官方规则，也不代表完整论文已复现。
