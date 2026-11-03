@@ -17,11 +17,14 @@
 \clubpenalty=10000
 \widowpenalty=10000
 \displaywidowpenalty=10000
-\captionsetup{font=small,labelfont=bf,skip=6pt}
+\captionsetup{font=normalsize,labelfont=bf,skip=6pt}
 \captionsetup[table]{position=top}
 % Place table captions before tabular; figure captions after includegraphics.
 % Bound images by \linewidth, use tabularx for wrapping text tables, and split
 % long equations with aligned/split instead of shrinking entire blocks.
+% Figure labels: design at final placement size; target 9--10 pt axis titles
+% and at least 8 pt ticks/legends; state units in axes or caption.
+% See docs/paper-page-budget.md and references/style-study/format-profile.md.
 % Inspect every rendered page; these defaults do not certify visual quality.
 \setlength{\parindent}{2em}
 \pagestyle{plain}
@@ -36,10 +39,10 @@
 % FINAL LANGUAGE PASS: actual shuorenhua use and a fidelity record are required.
 % Explicit title and full-width abstract avoid empty author/date spacing.
 \newcommand{\papertitle}{数学建模论文工作稿}
-\renewenvironment{abstract}{\par\vspace{.5em}\begin{center}\heiti\zihao{-4}摘要\end{center}\par}{\par\vspace{.75em}}
+\renewenvironment{abstract}{\par\vspace{.5em}\begin{center}\heiti\fontsize{14pt}{17pt}\selectfont 摘要\end{center}\par}{\par\vspace{.75em}}
 \begin{document}
 \begin{center}
-  {\heiti\zihao{2}\papertitle\par}
+  {\heiti\fontsize{16pt}{20pt}\selectfont\papertitle\par}
 \end{center}
 \thispagestyle{plain}
 \begin{abstract}

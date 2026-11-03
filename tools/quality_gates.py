@@ -731,10 +731,19 @@ def check_paper_numbers(root, paper_path, ledger, result_index):
                 errors.append(f"{label}: invalid PDF mention/page/value {key}")
                 continue
             text = texts[page - 1]
-            number = re.search(r"(?<![0-9.])" + re.escape(str(display)) + r"(?![0-9.])", text)
-            nearby = text[max(0, number.start() - 80):number.end() + 80] if number else ""
             tokens = (mention.get("unit"), mention.get("condition"))
-            if not number or any(not token or " ".join(str(token).split()) not in nearby for token in tokens):
+            numbers = list(re.finditer(r"(?<![0-9.])" + re.escape(str(display)) + r"(?![0-9.])", text))
+            matched = False
+            for i, number in enumerate(numbers):
+                # Divide overlapping contexts between repeated values, so that
+                # tokens near different occurrences cannot be combined.
+                left = (numbers[i - 1].end() + number.start()) // 2 if i else 0
+                right = (number.end() + numbers[i + 1].start()) // 2 if i + 1 < len(numbers) else len(text)
+                nearby = text[max(left, number.start() - 80):min(right, number.end() + 80)]
+                if all(token and " ".join(str(token).split()) in nearby for token in tokens):
+                    matched = True
+                    break
+            if not matched:
                 errors.append(f"{label}: PDF page {page} missing value/unit/condition for {key}")
             if mention.get("role") == "abstract" and page != 1:
                 errors.append(f"{label}: abstract mention must be on page 1")

@@ -20,5 +20,18 @@
     "model_summary_location",
     "validation_location",
     "result_artifacts"
-  ]
+  ],
+  "page_budget": {
+    "body_target": 28,
+    "body_limit_to_verify": 30,
+    "abstract_separate": true,
+    "appendix_separate": true,
+    "section_fields": [
+      "planned_pages",
+      "actual_pages",
+      "claim_ids",
+      "evidence_paths"
+    ],
+    "guide": "docs/paper-page-budget.md"
+  }
 }

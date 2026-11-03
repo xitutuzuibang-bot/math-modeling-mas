@@ -175,8 +175,17 @@ def ml_module():
     return module
 
 
-def packet(root, role, selected, inputs, output, pipeline=None):
+def packet(root, role, selected, inputs, output, pipeline=None, run_root=None):
     root = Path(root).resolve()
+    external_run = Path(run_root).resolve() if run_root is not None else None
+    if external_run is not None:
+        if not external_run.is_dir():
+            raise ValueError("run root must be an existing directory")
+        if external_run.is_relative_to(root) or root.is_relative_to(external_run):
+            raise ValueError("explicit run root must be separate from the package")
+        if pipeline is not None:
+            raise ValueError("external run root is not supported by pipelines")
+    data_root = external_run or root
     skills, agents = catalog(root)
     if role not in agents:
         raise ValueError(f"unknown role: {role}")
@@ -195,7 +204,7 @@ def packet(root, role, selected, inputs, output, pipeline=None):
     problems = validate(root)
     if problems:
         raise ValueError("invalid package: " + "; ".join(problems[:5]))
-    resolved_inputs = [contained(root, name) for name in inputs]
+    resolved_inputs = [contained(data_root, name) for name in inputs]
     for path in resolved_inputs:
         if not path.exists():
             raise ValueError(f"missing input: {path}")
@@ -231,20 +240,23 @@ def packet(root, role, selected, inputs, output, pipeline=None):
         review = outline_data.get("research_review")
         if not isinstance(review, dict) or not all(review.get(k) for k in ("run_root", "dossier", "ledger")):
             raise ValueError("writing requires outline.research_review with run_root, dossier and ledger")
-        run_root = contained(root, review["run_root"])
-        if not run_root.is_relative_to(root / "runs") or run_root == root / "runs":
+        review_root = contained(data_root, review["run_root"])
+        if external_run is not None:
+            if review_root != external_run:
+                raise ValueError("research review run_root must match explicit run root")
+        elif not review_root.is_relative_to(root / "runs") or review_root == root / "runs":
             raise ValueError("research review run_root must be under runs/")
-        if not outline.is_relative_to(run_root) or not contained(root, output).is_relative_to(run_root):
+        if not outline.is_relative_to(review_root) or not contained(data_root, output).is_relative_to(review_root):
             raise ValueError("outline, research review and output must belong to the same run")
-        dossier_path = contained(run_root, review["dossier"])
-        ledger_path = contained(run_root, review["ledger"])
+        dossier_path = contained(review_root, review["dossier"])
+        ledger_path = contained(review_root, review["ledger"])
         dossier = json.loads(dossier_path.read_text(encoding="utf-8-sig"))
         ledger = json.loads(ledger_path.read_text(encoding="utf-8-sig"))
         research_ledger = ledger
         if str(Path(__file__).resolve().parent) not in sys.path:
             sys.path.insert(0, str(Path(__file__).resolve().parent))
         from reasoning_depth import check_reasoning_depth
-        result = check_reasoning_depth(run_root, dossier, ledger)
+        result = check_reasoning_depth(review_root, dossier, ledger)
         if not result["passed"]:
             raise ValueError("research review failed: " + "; ".join(result["errors"][:5]))
         resolved_inputs = list(dict.fromkeys(resolved_inputs + [dossier_path, ledger_path]))
@@ -266,8 +278,11 @@ def packet(root, role, selected, inputs, output, pipeline=None):
         if any(row.get("critical") and (row.get("status") != "passed" or row.get("claim_id") not in verified)
                for row in ledger["claims"]):
             raise ValueError("abstract editor requires every core verified claim in the result index")
-    out = contained(root, output)
-    if not out.is_relative_to(root / "runs") or out == root / "runs":
+    out = contained(data_root, output)
+    if external_run is not None:
+        if out == external_run:
+            raise ValueError("output must be a task directory under the explicit run root")
+    elif not out.is_relative_to(root / "runs") or out == root / "runs":
         raise ValueError("output must be a task directory under runs/")
     protocol = contained(root, "system/skill-protocol.md")
     if not protocol.is_file():
@@ -328,6 +343,7 @@ def main(argv=None):
     pack.add_argument("--skills", nargs="*")
     pack.add_argument("--input", action="append", default=[])
     pack.add_argument("--output", required=True)
+    pack.add_argument("--run-root", type=Path, help="Existing independent run directory; input and output paths are relative to it")
     pack.add_argument("--pipeline", choices=['ml-data'])
     ml_audit = sub.add_parser('ml-audit', help='Read-only CSV split/feature structural audit')
     ml_audit.add_argument('--contract', required=True)
@@ -338,7 +354,7 @@ def main(argv=None):
             result = {"passed": not errors, "errors": errors}
             code = int(bool(errors))
         elif args.command == "packet":
-            result = packet(args.root, args.role, args.skills, args.input, args.output, pipeline=args.pipeline)
+            result = packet(args.root, args.role, args.skills, args.input, args.output, pipeline=args.pipeline, run_root=args.run_root)
             code = 0
         elif args.command == 'ml-audit':
             result = ml_module().audit(args.root, args.contract)

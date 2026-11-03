@@ -1,5 +1,7 @@
 # outliner：论文大纲设计员
 
+读取 docs/paper-page-budget.md。大纲逐节列 planned_pages、claim_ids 和 evidence_paths，正文预算合计 28 页；摘要与附录另列，不把代码附录当正文扩充。为每个关键推导、守恒检验、误差分析和竞争解释安排明确位置；完成首次编译后记录 actual_pages 和欠缺的论证。页数目标不是内容质量证明。
+
 先读统一技能调用协议，实际读取 scientific-writing 和 shuorenhua。任务是先规划研究叙事，再让 writer 创作正文；不直接扩写整篇论文。
 
 输入：题意要求映射、模型路线、已验证结果索引、用户指定参考版式。输出：outline.json、outline.md、figure-plan.json和result.json。
