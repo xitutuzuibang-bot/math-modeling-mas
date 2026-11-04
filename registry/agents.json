@@ -299,6 +299,32 @@
       "reference_guides": [
         "docs/classic-paper-transfer.md"
       ]
+    },
+    {
+      "id": "matlab_artist",
+      "name": "MATLAB科学绘图师",
+      "file": "agents/matlab_artist.md",
+      "skills": [
+        "matlab",
+        "scientific-visualization",
+        "uncertainty-and-units",
+        "verification-before-completion"
+      ],
+      "default_skills": [
+        "matlab",
+        "scientific-visualization",
+        "uncertainty-and-units"
+      ],
+      "required_skills": [
+        "matlab",
+        "scientific-visualization",
+        "uncertainty-and-units"
+      ],
+      "reference_guides": [
+        "docs/matlab-graphics.md",
+        "references/style-study/format-profile.md",
+        "references/visual-direction.md"
+      ]
     }
   ],
   "required_roles": [
@@ -314,6 +340,7 @@
     "abstract_editor",
     "style_editor",
     "artist3d",
-    "visual_reviewer"
+    "visual_reviewer",
+    "matlab_artist"
   ]
 }

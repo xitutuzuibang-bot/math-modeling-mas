@@ -78,3 +78,7 @@ modeler在精细计算前提交 `evidence/assumptions.json`。高影响假设先
 ## 按机制调用经典论文经验
 
 角色任务包的reference_guides已绑定经典论文迁移指南。research按机制检索六篇抽页研究库，交接采用/拒绝简报；modeler/outliner/writer按本题落实模型汇总、定义口径、原始约束复核和正文/附件分工。原论文及展示图片保留本地runs缓存，仓库只分发来源索引、短研究笔记和原创教学反例。此学习库不改变适用官方规则，也不代表完整论文已复现。
+
+## MATLAB 绘图分派
+
+用户已指定使用本机 MATLAB。科学场图、矩阵网格和响应面优先分派 matlab_artist；artist3d 规划图组与其他渲染场景，visual_reviewer 独立验图。先读取 docs/matlab-graphics.md、检查真实运行，再用 mm.py packet matlab_artist 分派真实子代理。仅生成任务包不算已执行。只在运行成功、产物与证据齐全后进入论文；故障保留日志，不静默改后端。

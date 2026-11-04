@@ -64,3 +64,7 @@
 按 docs/reasoning-depth.md 在建模阶段创建研究记录，验证阶段完成证据与语义审查。先大纲后创作仍为强制顺序；正式写作任务包通过 outline.research_review 读取当前运行的dossier和ledger并重新验收。run_control writing清单新增reasoning_depth路径。
 
 最终按 docs/layout-quality.md 对实际PDF逐页审阅，记录可核对的视觉检查；不能只看提取文本或LaTeX源文件。templates/delivery-gates.json 的v3清单同时检查研究深度、官方合规和视觉版式。保留实际未完成项目，不把合成测试通过当作真实论文通过。
+
+## MATLAB 绘图分支
+
+模型结果可用后，主控按 docs/matlab-graphics.md 分派 matlab_artist，必载 MATLAB、科学可视化与单位技能。数据/求解 → 图计划 → MATLAB 实际导出 PDF/PNG/FIG 与源码/哈希 → 独立视觉审查 → 图注保真与论文排版。失败或数据过期阻止图进入完成状态。

@@ -6,7 +6,7 @@
 
 ## 技能已经接入
 
-项目内已保存 **50 个技能完整目录**，分配给 **13 个角色**，包括用户指定的shuorenhua、摘要主编和3D绘图技能。请读取本地 `SKILL.md` 和需要的参考文件；它们通过角色任务包显式加载，无须修改全局技能配置。
+项目内已保存 **50 个技能完整目录**，分配给 **14 个角色**，包括用户指定的shuorenhua、摘要主编和3D绘图技能。请读取本地 `SKILL.md` 和需要的参考文件；它们通过角色任务包显式加载，无须修改全局技能配置。
 
 | 角色 | 文件 | 技能重点 |
 |---|---|---|
@@ -22,6 +22,7 @@
 | 摘要主编 | [abstract_editor](agents/abstract_editor.md) | 逐问选材、两版候选、逐句证据与反证、首页核对 |
 | 学术语言编辑 | [style_editor](agents/style_editor.md) | 强制shuorenhua，保留事实、公式与学术语域 |
 | 三维科学绘图师 | [artist3d](agents/artist3d.md) | PyVista、Blender、Three.js、Matplotlib3D与低饱和图组 |
+| MATLAB 科学绘图师 | [matlab_artist](agents/matlab_artist.md) | MATLAB 批处理、3D+2D 图组、PDF/PNG/FIG 可复现导出 |
 | 图像与配色审查 | [visual_reviewer](agents/visual_reviewer.md) | 实际开图检查数据映射、色标、遮挡与印刷可读性 |
 
 精确绑定以 [角色注册表](registry/agents.json) 为准；全部本地入口与来源见 [技能注册表](registry/skills.json) 和 [可点击技能目录](docs/skill-catalog.md)。[技能分派说明](docs/skill-assignment.md) 说明具体调用场景和前置条件。

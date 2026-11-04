@@ -92,3 +92,7 @@ peer-review、verification-before-completion、scientific-critical-thinking、un
 原始技能不改写，保留作者、引用和许可证文本。项目统一协议约束：不自动加推广引文，不默认付费/API服务，不照抄Bash，不凭技能创建权限，不把期刊要求或软件开发流程套到每道竞赛题。上游某个可选分支需要未打包资源时，先禁用该分支，不能把它算为已满足。
 
 skills.sh 部分科研技能显示约1.9K–2.4K安装（2026-10-21查询的舍入值），但页面会更新；未锁定的逐技能安装数在 registry 中保留 null，不能用仓库总安装数冒充单技能安装数。
+
+## MATLAB 科学绘图 matlab_artist
+
+必需 matlab、scientific-visualization、uncertainty-and-units；按需 verification-before-completion。负责实际 MATLAB 图形生成、导出和来源记录，artist3d 给图计划，visual_reviewer 独立验收。执行入口与本机探测见 docs/matlab-graphics.md。

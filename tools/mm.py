@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import platform
 import struct
@@ -131,7 +132,12 @@ def validate(root):
                     errors.append(f"missing source license: {license_path}")
                 if license_path not in locked_paths:
                     errors.append(f"unlocked source license: {license_path}")
-        readmes = [p for p in Path(root).rglob("*") if p.is_file() and p.name.lower().startswith("readme")]
+        # Validate distributed sources, not generated runtime/vendor caches.
+        readmes = []
+        for directory, dirs, names in os.walk(root):
+            if Path(directory) == Path(root):
+                dirs[:] = [name for name in dirs if name not in ('runs', '.git')]
+            readmes.extend(Path(directory) / name for name in names if name.lower().startswith('readme'))
         for path in readmes:
             if path != Path(root) / "README.md":
                 errors.append(f"extra README: {path.relative_to(root)}")
