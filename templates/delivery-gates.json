@@ -13,5 +13,6 @@
   "abstract_brief": "evidence/abstract-brief.json",
   "innovation": "evidence/innovation-decision.json",
   "figure_argument": "evidence/figure-plan.json",
-  "paper": "deliverables/paper.pdf"
+  "paper": "deliverables/paper.pdf",
+  "abstract_min_schema_version": 2
 }

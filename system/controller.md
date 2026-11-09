@@ -85,3 +85,7 @@ modeler在精细计算前提交 `evidence/assumptions.json`。高影响假设先
 
 ## 研究质量交接与终审
 执行 docs/research-handoff.md。modeler/verifier 提交论证单元，auditor 作为不同作者的研究质量终审者逐项裁决；outliner安排正文位置。writer/style_editor/abstract_editor 的任务包强制复算交接门槛。正式PDF再运行带 --paper 的检查，并保存结果；该检查独立于旧v3门槛，两者均通过才宣告新流程自动验收完成。旧运行缺少交接时如实失败，不补签冒充历史执行。
+
+## 修订经验与摘要 v2
+
+执行 docs/revision-learning.md：按本题配置受控对照、验证对象、输出决策与参考可比性。新运行使用摘要 brief schema_version=2 及 delivery 的 abstract_min_schema_version=2，逐问方法/结果/解释与独立验证进入真实首页，修改内容、台账或PDF后重新审核。旧简报只能标记 legacy-v1，不冒充通过新增门槛。通用规则不包含特定赛题的模型、参数、题数或误差阈值。

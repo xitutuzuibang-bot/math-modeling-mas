@@ -215,10 +215,20 @@ class NewGateTests(unittest.TestCase):
                 v3[key] = f'{key}.json'
                 (self.root/v3[key]).write_text(json.dumps(value), encoding='utf-8')
             checked = gates.check_delivery_bundle(self.root, v3)
+            self.assertFalse(checked['passed'])
+            self.assertTrue(any('legacy brief' in e for e in checked['errors']))
+            checked = gates.check_delivery_bundle(self.root, v3, allow_legacy=True)
             self.assertTrue(checked['passed'], checked['errors'])
-            self.assertEqual(checked['profile'], 'hardened-v3')
+            self.assertEqual(checked['profile'], 'historical-v3')
             self.assertTrue(checked['gates']['reasoning_depth']['passed'])
             self.assertTrue(checked['gates']['layout_quality']['passed'])
+            v3['abstract_min_schema_version'] = 2
+            tightened = gates.check_delivery_bundle(self.root, v3)
+            self.assertFalse(tightened['passed'])
+            self.assertTrue(any('legacy brief' in e for e in tightened['errors']))
+            v3['abstract_min_schema_version'] = 1
+            self.assertFalse(gates.check_delivery_bundle(self.root, v3)['passed'])
+            v3.pop('abstract_min_schema_version')
             layout['content_bounds_pt']['left'] = 1
             layout['review']['content_sha256'] = layout_quality.review_digest(layout)
             (self.root/v3['layout_quality']).write_text(json.dumps(layout), encoding='utf-8')

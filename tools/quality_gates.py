@@ -778,7 +778,7 @@ def check_figure_argument(root, plan):
 
 
 @gate_boundary
-def check_abstract_brief(root, brief, requirements, ledger, paper_path):
+def check_abstract_brief(root, brief, requirements, ledger, paper_path, minimum_version=1):
     """Require an evidence-mapped, question-complete abstract actually present in the PDF."""
     errors = []
     if brief.get("status") != "ready" or not brief.get("critical_review"):
@@ -808,7 +808,7 @@ def check_abstract_brief(root, brief, requirements, ledger, paper_path):
     normalized = re.sub(r"\s+", "", first)
     for item in sentences:
         label = item.get("id", "<unnamed>")
-        if not item.get("text") or item.get("purpose") not in ("problem", "method", "result", "verification", "limitation"):
+        if not item.get("text") or item.get("purpose") not in ("problem", "method", "result", "interpretation", "verification", "limitation"):
             errors.append(f"abstract sentence {label}: text/purpose missing")
         qids = set(item.get("question_ids", []))
         cids = set(item.get("claim_ids", []))
@@ -818,7 +818,7 @@ def check_abstract_brief(root, brief, requirements, ledger, paper_path):
             errors.append(f"abstract sentence {label}: unknown question {value}")
         for value in cids - supported:
             errors.append(f"abstract sentence {label}: unsupported claim {value}")
-        if item.get("purpose") in ("result", "verification") and not cids:
+        if item.get("purpose") in ("result", "interpretation", "verification") and not cids:
             errors.append(f"abstract sentence {label}: result/verification lacks claim_id")
         if reliable and re.sub(r"\s+", "", item.get("text", "")) not in normalized:
             errors.append(f"abstract sentence {label}: not found on PDF first page")
@@ -835,17 +835,25 @@ def check_abstract_brief(root, brief, requirements, ledger, paper_path):
         if (review.get("status") != "passed" or not review.get("reviewer") or not review.get("notes")
                 or review.get("paper_sha256") != paper_hash):
             errors.append("abstract: PDF text unreliable; current manual page/wording review required")
-    return {"passed": not errors, "errors": errors, "text_extractable": reliable}
+    from abstract_quality import check as check_quality
+    quality = check_quality(brief, requirements, ledger, paper_hash, minimum_version)
+    errors.extend(quality['errors'])
+    return {"passed": not errors, "errors": errors, "text_extractable": reliable,
+            "quality_profile": quality['profile'], "semantic_quality_certified": False}
 
 
 @gate_boundary
-def check_delivery_bundle(root, bundle):
+def check_delivery_bundle(root, bundle, allow_legacy=False):
     """One final gate: no downstream 'passed' if any upstream stage failed."""
     root = Path(root).resolve()
     errors, gates, source_data = [], {}, {}
     version = bundle.get("schema_version", 1)
     if type(version) is not int or version not in (1, 2, 3):
         return {"passed": False, "errors": ["schema_version must be integer 1/2 (historical) or 3"], "gates": {}}
+    abstract_minimum = bundle.get("abstract_min_schema_version", 1 if allow_legacy or version < 3 else 2)
+    if version >= 3 and not allow_legacy and abstract_minimum != 2:
+        errors.append("new delivery requires abstract_min_schema_version=2; downgrade only for explicit historical inspection")
+        abstract_minimum = 2
     for key, checker in (
         ("requirements", lambda data: check_requirements(root, data)),
         ("assumptions", check_assumptions),
@@ -917,7 +925,8 @@ def check_delivery_bundle(root, bundle):
             abstract = json.loads(within(root, bundle["abstract_brief"]).read_text(encoding="utf-8-sig"))
             if "requirements" in source_data and "claim_ledger" in source_data:
                 gates["abstract_brief"] = check_abstract_brief(root, abstract, source_data["requirements"],
-                                                                 source_data["claim_ledger"], bundle["paper"])
+                                                                 source_data["claim_ledger"], bundle["paper"],
+                                                                 abstract_minimum)
                 errors.extend(f"abstract_brief: {message}" for message in gates["abstract_brief"]["errors"])
         except (KeyError, OSError, ValueError) as exc:
             errors.append(f"abstract_brief: {exc}")
@@ -967,7 +976,9 @@ def check_delivery_bundle(root, bundle):
     except (KeyError, OSError, ValueError) as exc:
         errors.append(f"paper: {exc}")
     return {"passed": not errors, "errors": errors, "gates": gates,
-            "profile": f"hardened-v{version}" if version >= 2 else "legacy-v1"}
+            "profile": (f"historical-v{version}" if allow_legacy else
+                        f"hardened-v{version}" if version >= 2 else "legacy-v1"),
+            "historical_inspection": allow_legacy}
 
 
 def snapshot_provenance(system_root, question_paths, run_root):
@@ -1026,7 +1037,7 @@ def main():
                   "claim-ledger": lambda: check_claim_ledger(args.root, data),
                   "innovation": lambda: check_innovation_decision(args.root, data),
                   "figure-argument": lambda: check_figure_argument(args.root, data),
-                  "delivery": lambda: check_delivery_bundle(args.root, data)}[args.command]()
+                  "delivery": lambda: check_delivery_bundle(args.root, data, allow_legacy=args.allow_legacy)}[args.command]()
         if args.command == "delivery" and not args.allow_legacy and (not isinstance(data, dict) or data.get("schema_version") != 3):
             result = {"passed": False, "errors": ["new delivery requires schema_version=3; --allow-legacy is for historical inspection only"]}
     print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))

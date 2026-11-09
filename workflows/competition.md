@@ -68,3 +68,7 @@
 ## MATLAB 绘图分支
 
 模型结果可用后，主控按 docs/matlab-graphics.md 分派 matlab_artist，必载 MATLAB、科学可视化与单位技能。数据/求解 → 图计划 → MATLAB 实际导出 PDF/PNG/FIG 与源码/哈希 → 独立视觉审查 → 图注保真与论文排版。失败或数据过期阻止图进入完成状态。
+
+## 修订经验与摘要 v2
+
+执行 docs/revision-learning.md：按本题配置受控对照、验证对象、输出决策与参考可比性。新运行使用摘要 brief schema_version=2 及 delivery 的 abstract_min_schema_version=2，逐问方法/结果/解释与独立验证进入真实首页，修改内容、台账或PDF后重新审核。旧简报只能标记 legacy-v1，不冒充通过新增门槛。通用规则不包含特定赛题的模型、参数、题数或误差阈值。

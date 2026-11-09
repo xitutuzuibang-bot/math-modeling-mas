@@ -1,0 +1,17 @@
+{
+  "status": "pending",
+  "claim_ids": [],
+  "question_ids": [],
+  "hypothesis": null,
+  "competing_explanation": null,
+  "baseline": {"definition": null, "inputs": [], "code": [], "configuration": {}},
+  "intervention": {"changed_factors": [], "fixed_factors": [], "configuration": {}},
+  "observable": {"definition": null, "unit": null, "decision_rule": null},
+  "comparison_basis": null,
+  "falsifier": null,
+  "evidence": [],
+  "observed_result": null,
+  "supported_interpretation": null,
+  "unresolved_confounders": [],
+  "review": {"status": "pending", "reviewer": null, "notes": null}
+}

@@ -2,8 +2,94 @@
   "status": "pending",
   "critical_review": "填写逐句反证与取舍结论",
   "sentences": [
-    {"id": "S1", "purpose": "result", "text": "填写最终摘要原句", "question_ids": ["Q1"], "claim_ids": ["C1"]}
+    {
+      "id": "S1",
+      "purpose": "method",
+      "text": null,
+      "question_ids": [
+        "Q1"
+      ],
+      "claim_ids": []
+    },
+    {
+      "id": "S2",
+      "purpose": "result",
+      "text": null,
+      "question_ids": [
+        "Q1"
+      ],
+      "claim_ids": [
+        "C1"
+      ]
+    },
+    {
+      "id": "S3",
+      "purpose": "interpretation",
+      "text": null,
+      "question_ids": [
+        "Q1"
+      ],
+      "claim_ids": [
+        "C1"
+      ]
+    },
+    {
+      "id": "S4",
+      "purpose": "verification",
+      "text": null,
+      "question_ids": [
+        "Q1"
+      ],
+      "claim_ids": [
+        "C1"
+      ]
+    }
   ],
-  "style_pass": {"path": "evidence/abstract-style-pass.json", "sha256": "填写实际哈希"},
-  "manual_abstract_review": {"status": "pending", "reviewer": null, "notes": null, "paper_sha256": null}
+  "style_pass": {
+    "path": "evidence/abstract-style-pass.json",
+    "sha256": "填写实际哈希"
+  },
+  "manual_abstract_review": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": null,
+    "paper_sha256": null
+  },
+  "schema_version": 2,
+  "author": null,
+  "question_summaries": [
+    {
+      "question_id": "Q1",
+      "method_sentence_ids": [
+        "S1"
+      ],
+      "result_sentence_ids": [
+        "S2"
+      ],
+      "interpretation_sentence_ids": [
+        "S3"
+      ],
+      "method_reason": null,
+      "interpretation": null
+    }
+  ],
+  "validation_summary": {
+    "sentence_ids": [
+      "S4"
+    ],
+    "scope": null,
+    "finding": null
+  },
+  "quality_review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewer_kind": "agent",
+    "content_sha256": null,
+    "ledger_sha256": null,
+    "paper_sha256": null,
+    "question_reviews": {
+      "Q1": null
+    },
+    "requirements_sha256": null
+  }
 }
