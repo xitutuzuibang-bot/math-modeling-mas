@@ -10,7 +10,8 @@
   "research_review": {
     "run_root": "runs/REPLACE_WITH_RUN_ID",
     "dossier": "evidence/reasoning-dossier.json",
-    "ledger": "evidence/claim-ledger.json"
+    "ledger": "evidence/claim-ledger.json",
+    "handoff": "evidence/research-handoff.json"
   },
   "figure_plan": [],
   "unresolved_evidence": [],

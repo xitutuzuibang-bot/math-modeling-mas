@@ -266,6 +266,14 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None):
         if not result["passed"]:
             raise ValueError("research review failed: " + "; ".join(result["errors"][:5]))
         resolved_inputs = list(dict.fromkeys(resolved_inputs + [dossier_path, ledger_path]))
+        if agent.get('requires_research_handoff'):
+            from research_handoff import check
+            handoff_path = contained(review_root, review.get('handoff', 'evidence/research-handoff.json'))
+            handoff = json.loads(handoff_path.read_text(encoding='utf-8-sig'))
+            result = check(review_root, handoff, ledger)
+            if not result['passed']:
+                raise ValueError('research handoff failed: ' + '; '.join(result['errors'][:5]))
+            resolved_inputs.append(handoff_path)
     if agent.get("requires_verified_claims"):
         supplied = []
         for path in resolved_inputs:

@@ -28,3 +28,6 @@ outline.json 遵循 templates/paper-outline.json：document_type=paper-outline�
 ## 章节论证与材料分工
 
 按 docs/classic-paper-transfer.md 为每问规划模型汇总位置、结果解释、原始约束检验及下一问接口。outline每个模型章节增加 model_summary_location、validation_location、result_artifacts；按实际问数生成，不硬套四问。完整数表/代码与正文节选分别注明职责；题目指定论文表必须保留。参考学习简报记录采用与不采用的写法，不复制范文段落。
+
+## 论证单元
+按 docs/research-handoff.md 将每个核心 claim 分配到正文位置，交接 derivation 与 validation 的具体摘录及支持关系，不能只给文件路径。为数值误差、模型假设和参数敏感性分别安排证据位置。

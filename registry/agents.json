@@ -159,7 +159,8 @@
       "requires_research_review": true,
       "reference_guides": [
         "docs/classic-paper-transfer.md"
-      ]
+      ],
+      "requires_research_handoff": true
     },
     {
       "id": "auditor",
@@ -231,7 +232,8 @@
       "requires_research_review": true,
       "reference_guides": [
         "docs/classic-paper-transfer.md"
-      ]
+      ],
+      "requires_research_handoff": true
     },
     {
       "id": "style_editor",
@@ -250,7 +252,8 @@
         "shuorenhua"
       ],
       "requires_outline": true,
-      "requires_research_review": true
+      "requires_research_review": true,
+      "requires_research_handoff": true
     },
     {
       "id": "artist3d",

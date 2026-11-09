@@ -82,3 +82,6 @@ modeler在精细计算前提交 `evidence/assumptions.json`。高影响假设先
 ## MATLAB 绘图分派
 
 用户已指定使用本机 MATLAB。科学场图、矩阵网格和响应面优先分派 matlab_artist；artist3d 规划图组与其他渲染场景，visual_reviewer 独立验图。先读取 docs/matlab-graphics.md、检查真实运行，再用 mm.py packet matlab_artist 分派真实子代理。仅生成任务包不算已执行。只在运行成功、产物与证据齐全后进入论文；故障保留日志，不静默改后端。
+
+## 研究质量交接与终审
+执行 docs/research-handoff.md。modeler/verifier 提交论证单元，auditor 作为不同作者的研究质量终审者逐项裁决；outliner安排正文位置。writer/style_editor/abstract_editor 的任务包强制复算交接门槛。正式PDF再运行带 --paper 的检查，并保存结果；该检查独立于旧v3门槛，两者均通过才宣告新流程自动验收完成。旧运行缺少交接时如实失败，不补签冒充历史执行。

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "claim_id": null,
+      "author": null,
+      "question": null,
+      "derivation": null,
+      "method_choice": null,
+      "finding": null,
+      "strongest_objection": null,
+      "test_performed": null,
+      "test_result": null,
+      "scope": null,
+      "paper_section": null,
+      "paper_excerpt": null,
+      "paper_page": null,
+      "disposition": "pending",
+      "anchors": []
+    }
+  ],
+  "review": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewer_kind": "agent",
+    "content_sha256": null,
+    "ledger_sha256": null,
+    "units": {}
+  }
+}
