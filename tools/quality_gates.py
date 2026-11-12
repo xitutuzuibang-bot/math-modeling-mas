@@ -6,6 +6,7 @@ library except for openpyxl when an XLSX artifact is specified.
 """
 import argparse
 import csv
+from datetime import date, datetime, time as clock_time
 import hashlib
 import json
 import math
@@ -59,6 +60,63 @@ def _expected_times(spec):
     return times
 
 
+def _key_value(value, kind):
+    """Normalize only declared date cells; never guess locale or drop time."""
+    if value is None:
+        return None
+    if kind == "text":
+        if not isinstance(value, str):
+            raise ValueError("text row key must be a string or null")
+        return value
+    if kind != "date":
+        raise ValueError("row key type must be text or date")
+    if isinstance(value, datetime):
+        if value.time() != clock_time() or value.tzinfo is not None:
+            raise ValueError("date row key must be midnight without timezone")
+        return value.date().isoformat()
+    if isinstance(value, date):
+        return value.isoformat()
+    if isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return date.fromisoformat(value).isoformat()
+    raise ValueError("date row key must be an ISO date or Excel date")
+
+
+def _row_key_plan(spec):
+    keys = spec.get("row_keys")
+    if not isinstance(keys, list) or not keys or "time" in spec:
+        raise ValueError("nonempty row_keys required, mutually exclusive with time")
+    columns = spec.get("columns")
+    if type(columns) is not int or columns < 1:
+        raise ValueError("positive columns required for row_keys")
+    indices, lengths = set(), set()
+    for key in keys:
+        if not isinstance(key, dict):
+            raise ValueError("row key must be an object")
+        index = key.get("column")
+        if type(index) is not int or not 0 <= index < columns or index in indices:
+            raise ValueError("row key columns must be unique valid zero-based indices")
+        indices.add(index)
+        if key.get("type") not in ("text", "date"):
+            raise ValueError("row key type must be text or date")
+        values = key.get("values")
+        if not isinstance(values, list) or len(values) > 2_000_000:
+            raise ValueError("row key values must be a bounded list")
+        lengths.add(len(values))
+        for value in values:
+            _key_value(value, key["type"])
+    if len(lengths) != 1:
+        raise ValueError("row key sequences must have equal lengths")
+    count = lengths.pop()
+    if "rows" in spec and (type(spec["rows"]) is not int or spec["rows"] != count):
+        raise ValueError("rows must agree with row key sequence length")
+    numeric = spec.get("numeric_columns", sorted(set(range(columns)) - indices))
+    if (not isinstance(numeric, list) or any(type(x) is not int for x in numeric)
+            or len(numeric) != len(set(numeric))
+            or set(numeric) != set(range(columns)) - indices):
+        raise ValueError("numeric_columns must cover exactly all non-key columns")
+    return keys, count, numeric
+
+
 def _check_rows(rows, sheet_spec, label, errors):
     header = next(rows, None)
     if header is None:
@@ -81,16 +139,35 @@ def _check_rows(rows, sheet_spec, label, errors):
         ):
             errors.append(f"{label}: spatial header mismatch")
     expected = _expected_times(sheet_spec["time"]) if "time" in sheet_spec else None
+    keys, key_count, numeric_columns = (None, None, None)
+    if "row_keys" in sheet_spec:
+        try:
+            keys, key_count, numeric_columns = _row_key_plan(sheet_spec)
+        except ValueError as exc:
+            errors.append(f"{label}: {exc}")
+            return
     row_count = 0
     for row_count, row in enumerate(rows, 1):
         if columns is not None and len(row) != columns:
             errors.append(f"{label}: row {row_count} columns {len(row)} != {columns}")
             break
+        if keys is not None:
+            if row_count > key_count:
+                errors.append(f"{label}: row keys have extra rows")
+                break
+            try:
+                for key in keys:
+                    if _key_value(row[key['column']], key['type']) != _key_value(key['values'][row_count - 1], key['type']):
+                        raise ValueError(f"row key mismatch at row {row_count}, column {key['column']}")
+            except (ValueError, IndexError) as exc:
+                errors.append(f"{label}: {exc}")
+                break
         precision = sheet_spec.get("precision_decimals")
-        if precision is not None:
-            scale = 10 ** precision
+        if precision is not None or keys is not None:
+            scale = 10 ** precision if precision is not None else None
             bad_value = False
-            for value in row[1:]:
+            values = (row[i] for i in numeric_columns) if numeric_columns is not None else row[1:]
+            for value in values:
                 if value is None or value == "":
                     continue
                 try:
@@ -103,7 +180,7 @@ def _check_rows(rows, sheet_spec, label, errors):
                     errors.append(f"{label}: nonnumeric/nonfinite data at row {row_count}")
                     bad_value = True
                     break
-                if not math.isclose(numeric * scale, round(numeric * scale), rel_tol=0, abs_tol=1e-5):
+                if scale is not None and not math.isclose(numeric * scale, round(numeric * scale), rel_tol=0, abs_tol=1e-5):
                     errors.append(f"{label}: precision exceeds {precision} decimals at row {row_count}")
                     bad_value = True
                     break
@@ -123,6 +200,8 @@ def _check_rows(rows, sheet_spec, label, errors):
                 break
     if expected is not None and row_count != len(expected):
         errors.append(f"{label}: rows {row_count} != {len(expected)}")
+    if key_count is not None and row_count != key_count:
+        errors.append(f"{label}: rows {row_count} != {key_count}")
     if "rows" in sheet_spec and row_count != sheet_spec["rows"]:
         errors.append(f"{label}: rows {row_count} != {sheet_spec['rows']}")
 
@@ -147,16 +226,24 @@ def _check_artifact_plan(item, errors, require_concrete):
         part = f"{label}/{spec.get('name', 'csv')}"
         if not isinstance(spec.get("columns"), int) or spec["columns"] < 1:
             errors.append(f"{part}: positive columns required")
-        time = spec.get("time", {})
-        if not isinstance(time.get("start"), (int, float)) or not isinstance(time.get("step"), (int, float)) or time["step"] <= 0:
-            errors.append(f"{part}: time start/step required")
-        if require_concrete or "stop" in time:
+        if "row_keys" in spec:
             try:
-                _expected_times(time)
+                _row_key_plan(spec)
             except (TypeError, ValueError) as exc:
                 errors.append(f"{part}: {exc}")
-        elif not time.get("stop_policy"):
-            errors.append(f"{part}: numeric stop or stop_policy required")
+        else:
+            time = spec.get("time", {})
+            if "numeric_columns" in spec:
+                errors.append(f"{part}: numeric_columns requires row_keys")
+            if not isinstance(time.get("start"), (int, float)) or not isinstance(time.get("step"), (int, float)) or time["step"] <= 0:
+                errors.append(f"{part}: time start/step required")
+            if require_concrete or "stop" in time:
+                try:
+                    _expected_times(time)
+                except (TypeError, ValueError) as exc:
+                    errors.append(f"{part}: {exc}")
+            elif not time.get("stop_policy"):
+                errors.append(f"{part}: numeric stop or stop_policy required")
         if spec.get("space"):
             try:
                 _expected_times(spec["space"])
