@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "protocol_sha256": null,
+  "candidate_outcomes": [{"candidate_id": null, "status": "planned", "receipt_ids": [], "resource_cost": null, "failure_followup": null, "transitions": []}],
+  "receipts": [{"id": null, "candidate_id": null, "protocol_sha256": null, "exit_status": null, "outputs": [{"path": null, "sha256": null}]}],
+  "study_sha256": {},
+  "result_indexes": [],
+  "review": {"status": "pending", "reviewer": null, "reviewer_task_id": null, "author_task_id": null, "notes": null, "content_sha256": null},
+  "closure": "blocked"
+}

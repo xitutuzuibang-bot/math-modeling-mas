@@ -15,6 +15,8 @@ def review_digest(study):
 
 
 def check_comparison_study(root: Path, study: dict, ledger: dict) -> dict:
+    # Cross-study identifiers are checked by research_protocol when used in a
+    # frozen contract; standalone historical studies remain supported.
     errors = []
 
     def require(condition, message):

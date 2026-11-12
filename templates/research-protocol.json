@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "scope": {"author": null, "comparison_exception": {"kind": null, "reason": null, "evidence": [], "review_ref": {"path": null, "sha256": null}}},
+  "hypotheses": [{"id": null, "question_id": null, "claim_ids": [], "observation_evidence": [], "mechanism": null, "falsifiable_prediction": null, "failure_condition": null, "decision_implication": null, "candidate_ids": []}],
+  "candidates": [{"id": null, "baseline_id": null, "change": null, "rationale": null, "comparison_id": null}],
+  "evaluation": {"evaluation_set": {"path": null, "sha256": null}, "row_keys": [], "window": null, "units": null, "metric": null, "direction": null, "aggregation": null, "constraints": null, "information_availability": null, "data_split": null, "parameter_selection": null, "initial_final_conditions": null, "postprocessing": null, "environment": null},
+  "budget": {"cpu_seconds": null, "wall_seconds": null, "max_candidates": null, "concurrency": null, "memory_mb": null, "stop_rule": null}
+}
