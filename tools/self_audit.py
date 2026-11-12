@@ -4,6 +4,7 @@ These checks do not certify the truth of the review or reviewer independence.
 """
 import hashlib
 import json
+import re
 from pathlib import Path
 
 IDS = {f'{c}{i:02d}' for c, n in [('A',4),('B',4),('C',5),('D',3),('E',6),('F',4)] for i in range(1,n+1)}
@@ -20,7 +21,7 @@ def summarize_findings(audit):
     return {'total': len(unique), 'by_priority': {p: sum(x.get('priority') == p for x in unique.values()) for p in ('P0','P1','P2','P3')}, 'by_status': {s: sum(x.get('status') == s for x in unique.values()) for s in STATUSES}}
 
 
-def _check_audit(root: Path, audit: dict, *, final: bool = False) -> dict:
+def _check_audit(root: Path, audit: dict, *, final: bool = False, expected_skill_lock_sha256=None) -> dict:
     root = Path(root).resolve()
     errors, warnings, pending, blockers = [], [], [], []
     def rows(key):
@@ -93,6 +94,10 @@ def _check_audit(root: Path, audit: dict, *, final: bool = False) -> dict:
             elif not overridden: blockers.append(f'{ident}: applicable requirement issue ({r.get("basis")})')
     # A full audit must bind the reviewed inventory to the exact locked skill snapshot.
     if mode == 'full':
+        if expected_skill_lock_sha256 is None:
+            pending.append('trusted runtime skill lock digest missing')
+        elif not isinstance(expected_skill_lock_sha256, str) or not re.fullmatch(r'[0-9a-f]{64}', expected_skill_lock_sha256):
+            errors.append('invalid runtime skill lock digest')
         invref = audit.get('requirement_inventory')
         if not isinstance(invref, dict):
             pending.append('reviewed requirement inventory missing')
@@ -105,8 +110,11 @@ def _check_audit(root: Path, audit: dict, *, final: bool = False) -> dict:
                     raise ValueError('inventory or snapshot outside run root')
                 if not verified_reference(invref['path']):
                     raise ValueError('inventory must be in hashed reviewed files')
-                if hashlib.sha256(lock.read_bytes()).hexdigest() != invref['lock_sha256']:
+                actual_lock_sha256 = hashlib.sha256(lock.read_bytes()).hexdigest()
+                if actual_lock_sha256 != invref['lock_sha256']:
                     raise ValueError('snapshot lock hash mismatch')
+                if expected_skill_lock_sha256 is not None and actual_lock_sha256 != expected_skill_lock_sha256:
+                    raise ValueError('snapshot lock differs from runtime packet')
                 try:
                     from .mm import resolve_local_skill
                 except ImportError:
@@ -159,6 +167,8 @@ def _check_audit(root: Path, audit: dict, *, final: bool = False) -> dict:
             if status in {'missing', 'unread', 'unknown', 'partial'}:
                 pending.append(f"{key}/{item.get('kind')}: {status}")
             elif status in {'reviewed', 'not_applicable'}:
+                if mode == 'full' and status == 'not_applicable' and item.get('kind') in {'paper', 'problem', 'results'}:
+                    pending.append(f"{key}/{item.get('kind')}: essential material requires review")
                 if not item.get('reason') or not verified_reference(item.get('evidence')):
                     errors.append(f"{key}/{item.get('kind')}: reason and reviewed evidence required")
             else:
@@ -230,8 +240,8 @@ def _check_audit(root: Path, audit: dict, *, final: bool = False) -> dict:
     return {'passed':passed, 'errors':errors, 'warnings':warnings, 'pending_checks':pending, 'release_blockers':blockers, 'missing_formats':missing, 'semantic_truth_certified':False}
 
 
-def check_audit(root: Path, audit: dict, *, final: bool = False) -> dict:
+def check_audit(root: Path, audit: dict, *, final: bool = False, expected_skill_lock_sha256=None) -> dict:
     try:
-        return _check_audit(root, audit, final=final)
+        return _check_audit(root, audit, final=final, expected_skill_lock_sha256=expected_skill_lock_sha256)
     except (TypeError, ValueError, KeyError, OSError, AttributeError) as exc:
         return {'passed': False, 'errors': [f'malformed audit: {exc}'], 'warnings': [], 'pending_checks': [], 'release_blockers': [], 'missing_formats': [], 'semantic_truth_certified': False}

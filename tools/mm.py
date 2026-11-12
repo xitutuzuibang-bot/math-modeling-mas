@@ -284,7 +284,22 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, r
     problems = validate(root)
     if problems:
         raise ValueError("invalid package: " + "; ".join(problems[:5]))
-    skill_paths = {name: (resolve_local_skill(name, local_skill_roots) if skills[name].get("availability") == "external_local_skill" else contained(root, skills[name]["entry"])) for name in selected}
+    skill_paths = {}
+    skill_lock_digests = {}
+    for name in selected:
+        if skills[name].get("availability") == "external_local_skill":
+            # Resolve once with missing-config handling, then bracket a second validation
+            # with lock reads so the returned digest describes the validated snapshot.
+            skill_paths[name] = resolve_local_skill(name, local_skill_roots)
+            lock_path = Path(local_skill_roots[name]['lock'])
+            before = hashlib.sha256(lock_path.read_bytes()).hexdigest()
+            resolve_local_skill(name, local_skill_roots)
+            after = hashlib.sha256(lock_path.read_bytes()).hexdigest()
+            if before != after:
+                raise ValueError(f'dependency_missing: {name}: lock changed during resolution')
+            skill_lock_digests[name] = after
+        else:
+            skill_paths[name] = contained(root, skills[name]["entry"])
     resolved_inputs = [contained(data_root, name) for name in inputs]
     for path in resolved_inputs:
         if not path.exists():
@@ -371,7 +386,7 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, r
     if not protocol.is_file():
         raise ValueError("missing shared skill protocol")
     out.mkdir(parents=True, exist_ok=True)
-    selected_paths = [{"id": s, "path": str(skill_paths[s])} for s in selected]
+    selected_paths = [{"id": s, "path": str(skill_paths[s]), **({"lock_sha256": skill_lock_digests[s]} if s in skill_lock_digests else {})} for s in selected]
     instructions = (
         f"Read {protocol} first, then {contained(root, agent['file'])}. "
         "Read each selected SKILL.md below and only the supporting references needed for this task. "

@@ -32,7 +32,7 @@ class AuditFixture(unittest.TestCase):
         self.audit = {'schema_version':1,'mode':'full','requirements':reqs,'requirement_inventory':{'path':'inventory.json','snapshot_root':'skill','lock_path':'lock.json','lock_sha256':lockhash}, 'inputs':[{'kind':k,'status':'reviewed','reason':'read','evidence':v} for k,v in materials.items()],'coverage':[{'kind':k,'status':'reviewed','reason':'covered','evidence':v} for k,v in materials.items()], 'checks':[{'id':x,'status':'pass','evidence':['paper.pdf'],'reason':'reviewed'} for x in IDS], 'findings':[], 'review':{'files':files,'outputs':{'ledger':'audit.json','reports':['report.html'],'manifest':'final.json'},'human_review':{'status':'completed','evidence':'paper.pdf'}}, 'artifacts':[], 'required_formats':[], 'format_override':{'source':'user request','reason':'test requests JSON only'}}
     def runcheck(self, final=True):
         (self.root/'audit.json').write_text(json.dumps(self.audit),encoding='utf-8')
-        return check_audit(self.root,self.audit,final=final)
+        return check_audit(self.root,self.audit,final=final,expected_skill_lock_sha256=hashlib.sha256((self.root/'lock.json').read_bytes()).hexdigest())
 
 class AuditTests(AuditFixture):
     def test_full_requires_26_unique_checks(self):
@@ -200,3 +200,73 @@ class MissingCategoryTests(AuditFixture):
     def test_omitted_problem_and_code_are_pending(self):
         self.audit['inputs']=[x for x in self.audit['inputs'] if x['kind'] not in {'problem','code'}]
         result=self.runcheck(); self.assertTrue(any('problem' in x for x in result['pending_checks'])); self.assertTrue(any('code' in x for x in result['pending_checks']))
+
+class RuntimeBindingTests(AuditFixture):
+    def test_essential_material_not_applicable_stays_pending(self):
+        for category in ('paper','problem','results'):
+            for key in ('inputs','coverage'):
+                next(x for x in self.audit[key] if x['kind']==category).update(status='not_applicable',reason='none',evidence='paper.pdf')
+        result=self.runcheck(); self.assertFalse(result['passed']); self.assertTrue(result['pending_checks'])
+    def test_full_without_external_expected_lock_is_pending(self):
+        (self.root/'audit.json').write_text(json.dumps(self.audit),encoding='utf-8')
+        result=check_audit(self.root,self.audit,final=True)
+        self.assertTrue(result['pending_checks']); self.assertFalse(result['passed'])
+    def test_mismatched_expected_lock_rejects_consistent_snapshot(self):
+        (self.root/'audit.json').write_text(json.dumps(self.audit),encoding='utf-8')
+        result=check_audit(self.root,self.audit,final=True,expected_skill_lock_sha256='f'*64)
+        self.assertFalse(result['passed']); self.assertTrue(result['errors'])
+    def test_packet_exports_actual_locked_skill_digest(self):
+        from tools.mm import packet
+        root=Path(__file__).resolve().parents[1]
+        config={'shumo-ai-zicha':{'root':str(self.root/'skill'),'lock':str(self.root/'lock.json')}}
+        bundle=packet(root,'auditor',[],[],'packet',run_root=self.root,local_skill_roots=config)
+        record=next(x for x in bundle['skills'] if x['id']=='shumo-ai-zicha')
+        self.assertEqual(record['lock_sha256'],hashlib.sha256((self.root/'lock.json').read_bytes()).hexdigest())
+        (self.root/'audit.json').write_text(json.dumps(self.audit),encoding='utf-8')
+        self.assertTrue(check_audit(self.root,self.audit,final=True,expected_skill_lock_sha256=record['lock_sha256'])['passed'])
+
+class RuntimeBindingEdgeTests(AuditFixture):
+    def test_scoped_precheck_can_defer_essential_material(self):
+        self.audit['mode']='precheck'
+        for key in ('inputs','coverage'):
+            next(x for x in self.audit[key] if x['kind']=='problem').update(status='not_applicable',reason='scoped check',evidence='paper.pdf')
+        result=self.runcheck(False)
+        self.assertFalse(any('essential material' in x for x in result['pending_checks']))
+    def test_audit_cannot_supply_its_own_expected_digest(self):
+        self.audit['expected_skill_lock_sha256']=self.audit['requirement_inventory']['lock_sha256']
+        (self.root/'audit.json').write_text(json.dumps(self.audit),encoding='utf-8')
+        result=check_audit(self.root,self.audit,final=True)
+        self.assertTrue(result['pending_checks'])
+    def test_internally_consistent_reduced_snapshot_does_not_match_packet(self):
+        from tools.mm import packet
+        repo=Path(__file__).resolve().parents[1]
+        config={'shumo-ai-zicha':{'root':str(self.root/'skill'),'lock':str(self.root/'lock.json')}}
+        bundle=packet(repo,'auditor',[],[],'packet',run_root=self.root,local_skill_roots=config)
+        expected=next(x['lock_sha256'] for x in bundle['skills'] if x['id']=='shumo-ai-zicha')
+        path=self.root/'skill/references/default-requirements.md'
+        path.write_text('| 项目 | 默认要求 | 检查口径及例外 |\n|---|---|---|\n| Abstract | abstract length | 800-1000 |\n\n',encoding='utf-8')
+        lockpath=self.root/'lock.json'; lock=json.loads(lockpath.read_text()); lock['files']['references/default-requirements.md']=hashlib.sha256(path.read_bytes()).hexdigest(); lockpath.write_text(json.dumps(lock),encoding='utf-8')
+        reduced=hashlib.sha256(lockpath.read_bytes()).hexdigest()
+        invpath=self.root/'inventory.json'; inv=json.loads(invpath.read_text()); inv['lock_sha256']=reduced; inv['entries']=inv['entries'][:1]; invpath.write_text(json.dumps(inv),encoding='utf-8')
+        next(x for x in self.audit['review']['files'] if x['path']=='inventory.json')['sha256']=hashlib.sha256(invpath.read_bytes()).hexdigest()
+        self.audit['requirement_inventory']['lock_sha256']=reduced; self.audit['requirements']=self.audit['requirements'][:1]
+        (self.root/'audit.json').write_text(json.dumps(self.audit),encoding='utf-8')
+        self.assertTrue(check_audit(self.root,self.audit,final=True,expected_skill_lock_sha256=reduced)['passed'])
+        result=check_audit(self.root,self.audit,final=True,expected_skill_lock_sha256=expected)
+        self.assertFalse(result['passed']); self.assertTrue(any('runtime packet' in x for x in result['errors']))
+
+class EssentialMaterialTests(AuditFixture):
+    def test_each_essential_input_and_coverage_cannot_be_na(self):
+        for kind in ('paper','problem','results'):
+            for key in ('inputs','coverage'):
+                with self.subTest(kind=kind, inventory=key):
+                    item=next(x for x in self.audit[key] if x['kind']==kind)
+                    before=dict(item)
+                    item.update(status='not_applicable', reason='not needed', evidence='paper.pdf')
+                    result=self.runcheck()
+                    self.assertTrue(any(f'{key}/{kind}' in p for p in result['pending_checks']))
+                    item.update(before)
+    def test_attachments_na_allowed_with_evidence(self):
+        for key in ('inputs','coverage'):
+            next(x for x in self.audit[key] if x['kind']=='attachments').update(status='not_applicable',reason='no attachments',evidence='problem.txt')
+        self.assertTrue(self.runcheck()['passed'],self.runcheck())
