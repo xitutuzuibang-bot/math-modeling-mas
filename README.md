@@ -25,7 +25,7 @@
 | MATLAB 科学绘图师 | [matlab_artist](agents/matlab_artist.md) | MATLAB 批处理、3D+2D 图组、PDF/PNG/FIG 可复现导出 |
 | 图像与配色审查 | [visual_reviewer](agents/visual_reviewer.md) | 实际开图检查数据映射、色标、遮挡与印刷可读性 |
 
-精确绑定以 [角色注册表](registry/agents.json) 为准；全部本地入口与来源见 [技能注册表](registry/skills.json) 和 [可点击技能目录](docs/skill-catalog.md)。[技能分派说明](docs/skill-assignment.md) 说明具体调用场景和前置条件。
+精确绑定以 [角色注册表](registry/agents.json) 为准；全部本地入口与来源见 [技能注册表](registry/skills.json) 和 [可点击技能目录](docs/skill-catalog.md)。[技能分派说明](docs/skill-assignment.md) 说明具体调用场景和前置条件。[2026-11-12 候选验收](docs/skill-evaluation-2026-11-12.md) 记录本次 venue-templates 评估与拒绝接入的依据。
 
 ## 立即启动
 
