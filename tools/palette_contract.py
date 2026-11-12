@@ -22,6 +22,12 @@ def build_palette(anchors, size=256):
 
 
 def check_figure_palette(manifest, palette):
+    """Validate declared palette and mapping; this does not inspect rendered figures.
+
+    ``linear`` maps vmin..vmax linearly. ``two_slope`` maps vmin,
+    center and vmax to 0, 0.5 and 1 respectively. Palette IDs resolve
+    in the supplied categorical, sequential, or diverging JSON namespace.
+    """
     errors = []
     figures = manifest.get('figures', [manifest])
     groups = {}
@@ -36,9 +42,34 @@ def check_figure_palette(manifest, palette):
         missing = str(f.get('missing_encoding', '')).strip().lower()
         if missing in ('', 'zero', '0', 'none', 'black', '#000000'): err('missing values must be distinct from zero')
         kind = f.get('encoding_kind')
+        namespace = {'sequential': 'sequential', 'absolute': 'sequential',
+                     'categorical': 'categorical', 'diverging': 'diverging'}.get(kind)
+        options = palette.get(namespace, {}) if isinstance(palette, dict) and namespace else {}
+        palette_id = f.get('palette_id')
+        if not isinstance(options, dict) or not isinstance(palette_id, str) or palette_id not in options:
+            err('palette_id not found for encoding_kind in supplied palette')
+        else:
+            colors = options[palette_id]
+            if not isinstance(colors, list) or len(colors) < 2 or any(
+                not isinstance(c, str) or not re.fullmatch(r'#[0-9a-fA-F]{6}', c) for c in colors
+            ):
+                err('palette_id has invalid color anchors')
+        norm = f.get('norm')
+        center = f.get('center')
+        if norm not in ('linear', 'two_slope'):
+            err('unsupported norm; use linear or two_slope')
+        elif norm == 'linear' and center is not None:
+            err('linear norm requires center to be null')
+        elif norm == 'two_slope':
+            center_valid = (isinstance(center, (int, float)) and not isinstance(center, bool)
+                            and math.isfinite(center) and numeric and lo < center < hi)
+            if not center_valid:
+                err('two_slope norm requires finite center strictly between vmin and vmax')
+        if kind == 'diverging' and norm != 'two_slope':
+            err('diverging encoding requires two_slope norm')
         if numeric and lo < 0:
             center = f.get('center')
-            centered = kind == 'diverging' and isinstance(center, (int, float)) and math.isfinite(center) and lo < center < hi and center == 0
+            centered = kind == 'diverging' and norm == 'two_slope' and isinstance(center, (int, float)) and not isinstance(center, bool) and math.isfinite(center) and lo < center < hi and center == 0
             absolute = kind == 'absolute' and 'absolute' in str(f.get('quantity', '')).lower()
             if not (centered or absolute): err('signed values require zero-centered diverging encoding or explicitly labeled absolute quantity')
         if kind == 'categorical':
