@@ -606,8 +606,12 @@ def _pdf_text_reliable(texts, abstract_markers=("摘要",)):
     """Treat a missing abstract marker as undecidable: bad CMap and bad paper look alike."""
     if not texts or not all(_text_extractable(text) for text in texts):
         return False
-    first = re.sub(r"\s+", "", texts[0])
-    return any(re.sub(r"\s+", "", marker) in first for marker in abstract_markers)
+    return _has_abstract_marker(texts[0], abstract_markers)
+
+
+def _has_abstract_marker(text, markers):
+    normalized = re.sub(r"\s+", "", text)
+    return any(re.sub(r"\s+", "", marker) in normalized for marker in markers)
 
 
 @gate_boundary
@@ -678,18 +682,124 @@ def check_innovation_decision(root, plan):
     return {"passed": not errors, "errors": errors}
 
 
+_FORMAT_RULE_FIELDS = {
+    "paper_size": ("width_pt", "height_pt", "tolerance_pt"),
+    "margins": ("left", "top", "right", "bottom"),
+    "abstract_page": ("page",),
+}
+
+
+def _rule_source_text(root, ref):
+    try:
+        if Path(ref["path"]).is_absolute():
+            return ""
+        path = within(root, ref["path"])
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != ref["sha256"]:
+            return ""
+        if path.suffix.lower() == ".pdf":
+            import fitz
+            with fitz.open(stream=data, filetype="pdf") as doc:
+                if not doc.is_pdf or doc.needs_pass:
+                    return ""
+                return "\n".join(page.get_text() for page in doc)
+        return data.decode("utf-8-sig")
+    except (KeyError, OSError, ValueError, TypeError, RuntimeError, ImportError):
+        return ""
+
+
+def _source_bound_format_rules(root, spec, audit):
+    """Resolve typed PDF checks from the audit's confirmed, applicable requirements."""
+    def matches(row, path, source_text):
+        if not isinstance(row, dict):
+            return False
+        source = row.get("source", "")
+        excerpt = row.get("source_excerpt", "")
+        if not isinstance(source, str) or not isinstance(excerpt, str):
+            return False
+        source_path, _, locator = source.partition("#")
+        quote = " ".join(excerpt.split())
+        return source_path == path and bool(locator.strip() and quote) and quote in " ".join(source_text.split())
+
+    snapshot = spec.get("rules_snapshot") or {}
+    snapshot_path = snapshot.get("path")
+    reviewed = {ref["path"]: ref for ref in audit.get("review", {}).get("files", [])}
+    scope = spec.get("rules_scope")
+    year = spec.get("rules_year")
+    has_official_context = (
+        isinstance(scope, str) and bool(scope.strip()) and type(year) is int and year > 0
+        and str(spec.get("official_source", "")).startswith("https://www.mcm.edu.cn/")
+        and snapshot_path in reviewed and snapshot["sha256"] == reviewed[snapshot_path]["sha256"]
+    )
+    official_text = _rule_source_text(root, snapshot) if has_official_context else ""
+    applied, pending, errors = {}, [], []
+    for kind, fields in _FORMAT_RULE_FIELDS.items():
+        candidates = [row for row in audit.get("requirements", [])
+                      if row.get("format_rule") == kind and row.get("scope") == scope]
+        official = [row for row in candidates if row.get("basis") in ("official_confirmed", "official_candidate")]
+        relevant = official or [row for row in candidates if row.get("basis") == "user"]
+        if len(relevant) > 1 and all(row.get("basis") != "official_candidate"
+                                     and row.get("confirmation") == "confirmed" for row in relevant):
+            errors.append(f"format: conflicting {kind} requirements in applicable scope")
+            continue
+        row = relevant[0] if len(relevant) == 1 else {}
+        confirmed = (row.get("confirmation") == "confirmed" and row.get("result") in ("pass", "issue")
+                     and isinstance(row.get("requirement_id"), str) and bool(row["requirement_id"].strip()))
+        bound = False
+        if confirmed and official_text and row.get("basis") == "official_confirmed":
+            bound = matches(row, snapshot_path, official_text)
+        elif confirmed and official_text and row.get("basis") == "user":
+            source = row.get("source", "")
+            user_path = source.partition("#")[0] if isinstance(source, str) else ""
+            user_text = _rule_source_text(root, reviewed.get(user_path, {}))
+            bound = (user_path != snapshot_path and matches(row, user_path, user_text)
+                     and matches(row.get("official_silence", {}), snapshot_path, official_text))
+        if not bound:
+            pending.append(kind)
+            continue
+        values = row.get("parameters")
+        if not isinstance(values, dict) or set(values) != set(fields):
+            errors.append(f"format: invalid {kind} rule parameters")
+            continue
+        if kind == "abstract_page":
+            valid = type(values["page"]) is int and values["page"] >= 1
+        else:
+            valid = all(type(value) in (int, float) and math.isfinite(value) and value >= 0
+                        for value in values.values())
+            if valid and kind == "paper_size":
+                valid = min(values["width_pt"], values["height_pt"]) > values["tolerance_pt"]
+        if not valid:
+            errors.append(f"format: invalid {kind} rule parameters")
+            continue
+        applied[kind] = {"requirement_id": row["requirement_id"], "basis": row["basis"], "parameters": values}
+    errors.extend(f"format: {kind} rule pending applicable confirmation" for kind in pending)
+    return applied, pending, errors
+
+
 @gate_boundary
-def check_official_format(root, spec):
+def check_official_format(root, spec, *, source_audit=None):
     """Check objective PDF/ZIP rules; report visual and identity limits separately."""
     errors = []
     appendix_text = ""
     extractable = False
-    if not spec.get("rules_year") or not str(spec.get("official_source", "")).startswith("https://www.mcm.edu.cn/"):
-        errors.append("format: applicable official year/source missing")
-    if not spec.get("rules_snapshot"):
-        errors.append("format: official rules snapshot/hash missing")
+    source_bound = source_audit is not None
+    markers = spec.get("abstract_markers", ["摘要"])
+    if source_bound:
+        rules, pending, rule_errors = _source_bound_format_rules(root, spec, source_audit)
+        errors.extend(rule_errors)
+        size = rules.get("paper_size", {}).get("parameters")
+        margins = rules.get("margins", {}).get("parameters")
+        abstract_page = rules.get("abstract_page", {}).get("parameters", {}).get("page")
+        if (not isinstance(markers, list) or not markers
+                or any(not isinstance(marker, str) or not marker.strip() for marker in markers)):
+            raise ValueError("abstract_markers must list nonempty strings")
     else:
-        _verified_file(root, spec["rules_snapshot"], "format rules", errors)
+        if not spec.get("rules_year") or not str(spec.get("official_source", "")).startswith("https://www.mcm.edu.cn/"):
+            errors.append("format: applicable official year/source missing")
+        if not spec.get("rules_snapshot"):
+            errors.append("format: official rules snapshot/hash missing")
+        else:
+            _verified_file(root, spec["rules_snapshot"], "format rules", errors)
     try:
         paper = within(root, spec["paper"])
         if paper.suffix.lower() != ".pdf" or not paper.is_file():
@@ -698,18 +808,39 @@ def check_official_format(root, spec):
             errors.append("format: paper exceeds 20 MB")
         import fitz
         with fitz.open(paper) as doc:
+            if source_bound and (not doc.is_pdf or doc.needs_pass):
+                raise ValueError("paper must be a readable PDF")
             if len(doc) < 2:
                 errors.append("format: abstract and body pages missing")
             else:
                 texts = [page.get_text() for page in doc]
                 first = texts[0]
-                extractable = _pdf_text_reliable(texts, spec.get("abstract_markers", ["摘要"]))
-                if extractable and any(marker in first for marker in ("承诺书", "编号专用页")):
+                if source_bound:
+                    nonblank = [text for text in texts if text.strip()]
+                    extractable = bool(nonblank) and all(_text_extractable(text) for text in nonblank)
+                    if abstract_page is not None:
+                        if abstract_page > len(doc):
+                            errors.append("format: confirmed abstract page is absent from the PDF")
+                        elif _text_extractable(texts[abstract_page - 1]):
+                            if not _has_abstract_marker(texts[abstract_page - 1], markers):
+                                errors.append("format: confirmed abstract page lacks its abstract marker")
+                        else:
+                            extractable = False
+                else:
+                    extractable = _pdf_text_reliable(texts, markers)
+                front = "\n".join(texts[:abstract_page]) if source_bound and abstract_page else first
+                if extractable and any(marker in front for marker in ("承诺书", "编号专用页")):
                     errors.append("format: commitment/number page in electronic paper")
                 if extractable and any(re.search(r"^\s*目\s*录(?:\s|$)", text, re.M) for text in texts):
                     errors.append("format: 目录 page/heading present")
                 start, appendix = spec.get("body_start_page"), spec.get("appendix_start_page")
-                if start != 2 or not isinstance(appendix, int) or not 2 < appendix <= len(doc):
+                if source_bound:
+                    valid_boundaries = (type(start) is int and type(appendix) is int
+                                        and 2 <= start < appendix <= len(doc)
+                                        and (abstract_page is None or start == abstract_page + 1))
+                else:
+                    valid_boundaries = start == 2 and isinstance(appendix, int) and 2 < appendix <= len(doc)
+                if not valid_boundaries:
                     errors.append("format: invalid body/appendix page boundaries")
                 else:
                     if appendix - start > 30:
@@ -718,13 +849,27 @@ def check_official_format(root, spec):
                         errors.append("format: declared appendix page lacks appendix marker")
                 for page in doc:
                     rect = page.rect
-                    if abs(rect.width - 595.28) > 3 or abs(rect.height - 841.89) > 3:
+                    if source_bound and size and (
+                            abs(rect.width - size["width_pt"]) > size["tolerance_pt"]
+                            or abs(rect.height - size["height_pt"]) > size["tolerance_pt"]):
+                        errors.append(f"format: PDF page size violates confirmed rule on page {page.number + 1}")
+                    elif not source_bound and (abs(rect.width - 595.28) > 3 or abs(rect.height - 841.89) > 3):
                         errors.append("format: non-A4 page")
                         break
+                    if source_bound and not margins:
+                        continue
                     for block in page.get_text("blocks"):
                         if len(block) < 5 or not str(block[4]).strip():
                             continue
                         x0, y0, x1, y1 = block[:4]
+                        if source_bound:
+                            footer_number = (str(block[4]).strip().isdigit() and y0 >= rect.height - margins["bottom"]
+                                             and abs(x0 + x1 - rect.width) <= 6)
+                            if not footer_number and (x0 < margins["left"] or x1 > rect.width - margins["right"]
+                                                      or y0 < margins["top"] or y1 > rect.height - margins["bottom"]):
+                                errors.append(f"format: content violates confirmed margins on page {page.number + 1}")
+                                break
+                            continue
                         # A centered page number may sit below the main text margin.
                         is_page_number = str(block[4]).strip().isdigit() and y0 > rect.height - 71
                         if not is_page_number and (x0 < 70.8 or x1 > rect.width - 70.8 or y0 < 70.8 or y1 > rect.height - 70.8):
@@ -738,7 +883,7 @@ def check_official_format(root, spec):
                 for term in spec.get("identity_terms", []) if extractable else []:
                     if term and term in identity:
                         errors.append(f"format: 身份信息匹配 {term}")
-    except (KeyError, OSError, ValueError, ImportError) as exc:
+    except (KeyError, OSError, ValueError, RuntimeError, ImportError) as exc:
         errors.append(f"format: {exc}")
     archive = spec.get("support_archive")
     if archive:
@@ -777,12 +922,15 @@ def check_official_format(root, spec):
                 errors.append(f"format: human review {name} lacks reason")
         else:
             errors.append(f"format: human review {name} pending/failed")
-    return {"passed": not errors, "errors": errors, "text_extractable": extractable,
+    result = {"passed": not errors, "errors": errors, "text_extractable": extractable,
             "manual_checks": ["page numbering and visual layout", "identity in images/attachments", "printed/electronic equivalence", "appendix code executability and support consistency", "RAR contents when a RAR archive is used"]}
+    if source_bound:
+        result.update(applied_rules=rules, pending_rules=pending)
+    return result
 
 
 @gate_boundary
-def check_paper_numbers(root, paper_path, ledger, result_index):
+def check_paper_numbers(root, paper_path, ledger, result_index, *, abstract_policy=None):
     """Compare declared core numeric mentions on actual PDF pages with the result index."""
     errors = []
     indexed = {item.get("claim_id"): item for item in result_index.get("results", [])}
@@ -791,14 +939,29 @@ def check_paper_numbers(root, paper_path, ledger, result_index):
         paper = within(root, paper_path)
         with fitz.open(paper) as doc:
             texts = [" ".join(page.get_text().split()) for page in doc]
-    except (OSError, ValueError, ImportError) as exc:
+    except (OSError, ValueError, RuntimeError, ImportError) as exc:
         return {"passed": False, "errors": [f"paper numbers: {exc}"]}
+    if abstract_policy is None:
+        abstract_page = 1
+        reliable = _pdf_text_reliable(texts)
+    else:
+        abstract_page = abstract_policy["page"]
+        if type(abstract_page) is not int or not 1 <= abstract_page <= len(texts):
+            return {"passed": False, "errors": ["paper numbers: confirmed abstract page missing or outside PDF"]}
+        nonblank = [text for text in texts if text.strip()]
+        reliable = (_text_extractable(texts[abstract_page - 1])
+                    and all(_text_extractable(text) for text in nonblank))
     for claim in ledger.get("claims", []):
         if not claim.get("critical"):
             continue
         label = claim.get("claim_id", "<unnamed>")
         values = indexed.get(label, {}).get("values", {})
-        if values and not _pdf_text_reliable(texts):
+        mentions = claim.get("paper_mentions", [])
+        if abstract_policy is not None and any(mention.get("role") == "abstract"
+                and (type(mention.get("page")) is not int or mention["page"] != abstract_page)
+                for mention in mentions):
+            errors.append(f"{label}: abstract mention must match confirmed abstract page {abstract_page}")
+        if values and not reliable:
             review = claim.get("manual_numeric_review", {})
             index_digest = hashlib.sha256(json.dumps(result_index, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
             if (review.get("status") != "passed" or not review.get("reviewer") or not review.get("notes")
@@ -807,7 +970,6 @@ def check_paper_numbers(root, paper_path, ledger, result_index):
             else:
                 _verified_file(root, review.get("evidence", {}), f"{label} manual numeric review", errors)
             continue
-        mentions = claim.get("paper_mentions", [])
         if values and not mentions:
             errors.append(f"{label}: numeric claim has no PDF mention plan")
         for key in values:
@@ -840,7 +1002,7 @@ def check_paper_numbers(root, paper_path, ledger, result_index):
                     break
             if not matched:
                 errors.append(f"{label}: PDF page {page} missing value/unit/condition for {key}")
-            if mention.get("role") == "abstract" and page != 1:
+            if abstract_policy is None and mention.get("role") == "abstract" and page != 1:
                 errors.append(f"{label}: abstract mention must be on page 1")
     return {"passed": not errors, "errors": errors}
 
@@ -873,7 +1035,7 @@ def check_figure_argument(root, plan):
 
 
 @gate_boundary
-def check_abstract_brief(root, brief, requirements, ledger, paper_path, minimum_version=1):
+def check_abstract_brief(root, brief, requirements, ledger, paper_path, minimum_version=1, *, abstract_policy=None):
     """Require an evidence-mapped, question-complete abstract actually present in the PDF."""
     errors = []
     if brief.get("status") != "ready" or not brief.get("critical_review"):
@@ -889,18 +1051,30 @@ def check_abstract_brief(root, brief, requirements, ledger, paper_path, minimum_
     sentences = brief.get("sentences", [])
     if not sentences:
         errors.append("abstract: no planned sentences")
+    abstract_page = 1 if abstract_policy is None else abstract_policy["page"]
+    if abstract_policy is not None and (type(brief.get("abstract_page")) is not int
+                                        or brief["abstract_page"] != abstract_page):
+        errors.append("abstract: abstract_page must match the confirmed abstract page")
     paper_hash = None
     try:
         import fitz
         paper = within(root, paper_path)
         paper_hash = sha256(paper)
         with fitz.open(paper) as doc:
-            first = doc[0].get_text() if len(doc) else ""
-    except (OSError, ValueError, ImportError) as exc:
+            valid_page = type(abstract_page) is int and 1 <= abstract_page <= len(doc)
+            if abstract_policy is not None and not valid_page:
+                errors.append("abstract: confirmed abstract page missing or outside PDF")
+            page_text = doc[abstract_page - 1].get_text() if valid_page else ""
+    except (OSError, ValueError, RuntimeError, ImportError) as exc:
         errors.append(f"abstract: PDF unavailable: {exc}")
-        first = ""
-    reliable = _pdf_text_reliable([first])
-    normalized = re.sub(r"\s+", "", first)
+        page_text = ""
+    if abstract_policy is None:
+        reliable = _pdf_text_reliable([page_text])
+    else:
+        reliable = _text_extractable(page_text)
+        if reliable and not _has_abstract_marker(page_text, abstract_policy["markers"]):
+            errors.append("abstract: confirmed abstract page lacks its abstract marker")
+    normalized = re.sub(r"\s+", "", page_text)
     for item in sentences:
         label = item.get("id", "<unnamed>")
         if not item.get("text") or item.get("purpose") not in ("problem", "method", "result", "interpretation", "verification", "limitation"):
@@ -916,7 +1090,8 @@ def check_abstract_brief(root, brief, requirements, ledger, paper_path, minimum_
         if item.get("purpose") in ("result", "interpretation", "verification") and not cids:
             errors.append(f"abstract sentence {label}: result/verification lacks claim_id")
         if reliable and re.sub(r"\s+", "", item.get("text", "")) not in normalized:
-            errors.append(f"abstract sentence {label}: not found on PDF first page")
+            location = "first page" if abstract_policy is None else f"page {abstract_page}"
+            errors.append(f"abstract sentence {label}: not found on PDF {location}")
     for value in questions - covered:
         errors.append(f"abstract: question {value} omitted")
     for value in featured - used:
@@ -1003,10 +1178,23 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
         return {"passed": False, "errors": ["schema_version must be integer 1/2/3/4 (historical) or 5"], "gates": {}}
     if version < 5 and not allow_legacy:
         return {"passed": False, "errors": ["schema_version 1/2/3/4 requires explicit allow_legacy for historical inspection"], "gates": {}, "profile": f"historical-v{version}", "historical_inspection": False}
-    abstract_minimum = bundle.get("abstract_min_schema_version", 2 if version == 4 else 1)
+    abstract_minimum = bundle.get("abstract_min_schema_version", {4: 2, 5: 3}.get(version, 1))
     if version == 4 and abstract_minimum != 2:
         errors.append("new delivery requires abstract_min_schema_version=2; downgrade only for explicit historical inspection")
         abstract_minimum = 2
+    if version == 5 and (type(abstract_minimum) is not int or abstract_minimum != 3):
+        errors.append("v5 delivery requires abstract_min_schema_version=3")
+        abstract_minimum = 3
+    audit = None
+    if version == 5:
+        try:
+            audit = json.loads(within(root, bundle["self_audit"]).read_text(encoding="utf-8-sig"))
+            if not isinstance(audit, dict):
+                raise ValueError("audit must be an object")
+        except (KeyError, OSError, ValueError, TypeError) as exc:
+            errors.append(f"self_audit: {exc}")
+            audit = None
+    abstract_policy, source_rules = None, None
     for key, checker in (
         ("requirements", lambda data: check_requirements(root, data)),
         ("assumptions", check_assumptions),
@@ -1039,7 +1227,8 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
                 errors.append(f"cross-reference: verified core claim {claim} absent from result index")
     if bundle.get("schema_version", 1) >= 2:
         for key, checker in (
-            ("official_format", lambda data: check_official_format(root, data)),
+            ("official_format", lambda data: check_official_format(
+                root, data, source_audit=(audit or {}) if version == 5 else None)),
             ("claim_ledger", lambda data: check_claim_ledger(root, data)),
             ("innovation", lambda data: check_innovation_decision(root, data)),
             ("figure_argument", lambda data: check_figure_argument(root, data)),
@@ -1051,6 +1240,12 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
                 errors.extend(f"{key}: {message}" for message in gates[key]["errors"])
             except (KeyError, OSError, ValueError, ImportError) as exc:
                 errors.append(f"{key}: {exc}")
+        if version == 5:
+            source_rules = gates.get("official_format", {}).get("applied_rules", {})
+            abstract_policy = {
+                "page": source_rules.get("abstract_page", {}).get("parameters", {}).get("page"),
+                "markers": source_data.get("official_format", {}).get("abstract_markers", ["摘要"]),
+            }
         if "claim_ledger" in source_data and "results" in source_data:
             claim_ids = {row.get("claim_id") for row in source_data["claim_ledger"].get("claims", []) if row.get("critical")}
             verified_core = set(source_data.get("verification", {}).get("core_claims", []))
@@ -1067,7 +1262,8 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
             for claim in claim_ids - result_ids:
                 errors.append(f"cross-reference: critical claim {claim} absent from result index")
             try:
-                gates["paper_numbers"] = check_paper_numbers(root, bundle["paper"], source_data["claim_ledger"], source_data["results"])
+                gates["paper_numbers"] = check_paper_numbers(root, bundle["paper"], source_data["claim_ledger"],
+                                                             source_data["results"], abstract_policy=abstract_policy)
                 errors.extend(f"paper_numbers: {message}" for message in gates["paper_numbers"]["errors"])
             except (KeyError, OSError, ValueError) as exc:
                 errors.append(f"paper_numbers: {exc}")
@@ -1079,7 +1275,7 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
             if "requirements" in source_data and "claim_ledger" in source_data:
                 gates["abstract_brief"] = check_abstract_brief(root, abstract, source_data["requirements"],
                                                                  source_data["claim_ledger"], bundle["paper"],
-                                                                 abstract_minimum)
+                                                                 abstract_minimum, abstract_policy=abstract_policy)
                 errors.extend(f"abstract_brief: {message}" for message in gates["abstract_brief"]["errors"])
         except (KeyError, OSError, ValueError) as exc:
             errors.append(f"abstract_brief: {exc}")
@@ -1090,7 +1286,8 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
         else:
             from reasoning_depth import check_reasoning_depth
             from layout_quality import check_layout_quality
-        checkers = [("layout_quality", lambda data: check_layout_quality(root, data))]
+        checkers = [("layout_quality", lambda data: check_layout_quality(
+            root, data, minimum_version=2 if version == 5 else 1, source_rules=source_rules))]
         if version < 5:
             checkers.append(("reasoning_depth", lambda data: check_reasoning_depth(root, data, source_data.get("claim_ledger", {}))))
         for key, checker in checkers:
@@ -1100,7 +1297,7 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
                 errors.extend(f"{key}: {message}" for message in gates[key]["errors"])
                 if key == "layout_quality" and within(root, data["pdf"]["path"]) != within(root, bundle["paper"]):
                     errors.append("cross-reference: layout PDF differs from delivered paper")
-                if key == "layout_quality":
+                if key == "layout_quality" and version < 5:
                     # Same content boundary as check_official_format, also for
                     # images and vector tables which text extraction misses.
                     margins = data.get("content_bounds_pt", {})
@@ -1149,16 +1346,12 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
         except (KeyError, OSError, ValueError, TypeError) as exc:
             errors.append(f"revision_review: {exc}")
     if version == 5:
-        # Keep fail-closed until format and dependency-graph checks are wired.
+        # Keep fail-closed until the combined v5 release gates are complete.
         errors.append("v5 integration incomplete: format and dependency graph gates required")
         research = check_formal_research(root, bundle, ledger, paper=bundle.get("paper"))
         errors.extend(research["errors"])
         gates.update(research["gates"])
-        try:
-            audit = json.loads(within(root, bundle["self_audit"]).read_text(encoding="utf-8-sig"))
-        except (KeyError, OSError, ValueError, TypeError) as exc:
-            errors.append(f"self_audit: {exc}")
-        else:
+        if audit is not None:
             if __package__:
                 from .self_audit import check_audit
             else:

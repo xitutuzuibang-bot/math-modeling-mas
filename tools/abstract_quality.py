@@ -30,7 +30,7 @@ def check(brief, requirements, ledger, paper_sha256, minimum_version=1):
         if errors:
             return {'passed': False, 'errors': errors, 'profile': profile, 'semantic_quality_certified': False}
         profile = {1: 'legacy-v1', 2: 'question-evidence-v2', 3: 'title-abstract-v3'}[version]
-        require(version >= minimum_version, 'legacy brief cannot satisfy the required v2 contract')
+        require(version >= minimum_version, f'legacy brief cannot satisfy the required v{minimum_version} contract')
         if version >= 2:
             if version == 3:
                 policy = brief.get('length_policy', {})

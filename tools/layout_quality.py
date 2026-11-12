@@ -28,19 +28,22 @@ def review_digest(spec):
                                      separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
 
 
-def check_layout_quality(root, spec):
+def check_layout_quality(root, spec, *, minimum_version=1, source_rules=None):
     """Return passed/errors; malformed evidence fails closed, without raising."""
     try:
-        return _check(root, spec)
+        return _check(root, spec, minimum_version, source_rules)
     except (TypeError, AttributeError, KeyError, ValueError, OverflowError, OSError, RuntimeError, ImportError) as exc:
         return {'passed': False, 'errors': [f'layout quality: invalid evidence ({type(exc).__name__}): {exc}']}
 
 
-def _check(root, spec):
+def _check(root, spec, minimum_version, source_rules):
     import fitz
     errors = []
-    if spec.get('schema_version') not in (1, 2):
+    version = spec.get('schema_version')
+    if version not in (1, 2):
         errors.append('layout review schema_version must be 1 or 2')
+    elif minimum_version == 2 and (type(version) is not int or version != 2):
+        errors.append('delivery requires layout review schema version 2')
     base = Path(root).resolve()
     pdf = spec['pdf']
     path = (base / pdf['path']).resolve()
@@ -70,6 +73,15 @@ def _check(root, spec):
     if (not isinstance(abstracts, list) or not abstracts or
             any(type(n) is not int for n in abstracts) or len(set(abstracts)) != len(abstracts)):
         raise ValueError('abstract_pages must list distinct actual abstract page numbers')
+    if source_rules is not None:
+        required_margins = source_rules.get('margins', {}).get('parameters')
+        if required_margins is None:
+            errors.append('layout requires confirmed margin rules')
+        elif any(margins[side] < required_margins[side] for side in ('left', 'top', 'right', 'bottom')):
+            errors.append('layout margins weaker than confirmed format rule')
+        abstract_page = source_rules.get('abstract_page', {}).get('parameters', {}).get('page')
+        if abstract_page is None or abstracts != [abstract_page]:
+            errors.append('layout must review the confirmed abstract page')
     exclusions = spec.get('exclusions', [])
     if not isinstance(exclusions, list):
         raise ValueError('exclusions must be a list')
@@ -107,7 +119,7 @@ def _check(root, spec):
                 if checks.get(key) not in allowed:
                     errors.append(f'page {item["page"]}: {key} review pending, absent or failed')
         measurement_result = None
-        if spec.get('schema_version') == 2:
+        if version == 2:
             measure = spec.get('abstract_measurement', {})
             policy = measure.get('policy', {})
             if not (_text(policy.get('source')) and policy.get('basis') in ('user','official_confirmed','skill_default') and type(policy.get('target_fraction')) in (int,float) and 0 < policy['target_fraction'] <= 1 and type(policy.get('tolerance')) in (int,float) and 0 <= policy['tolerance'] <= 0.25):
