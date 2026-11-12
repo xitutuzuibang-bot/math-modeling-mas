@@ -46,9 +46,10 @@ def check_revision_review(root: Path, spec: dict, ledger: dict, paper: str) -> d
         if not isinstance(record, dict):
             raise ValueError(f'{label}: file record required')
         target = file_path(record.get(path_field), label)
-        actual = hashlib.sha256(target.read_bytes()).hexdigest()
+        data = target.read_bytes()
+        actual = hashlib.sha256(data).hexdigest()
         require(record.get('sha256') == actual, f'{label}: hash mismatch')
-        with fitz.open(target) as doc:
+        with fitz.open(stream=data, filetype='pdf') as doc:
             if not doc.is_pdf or doc.needs_pass:
                 raise ValueError(f'{label}: unreadable PDF')
             count = doc.page_count
@@ -129,7 +130,12 @@ def check_revision_review(root: Path, spec: dict, ledger: dict, paper: str) -> d
                 raise ValueError('invalid source')
             url = source.get('url')
             parsed = urlparse(url) if text(url) else None
-            require(bool(parsed and parsed.scheme in ('http', 'https') and parsed.netloc), 'source URL required')
+            valid_url = bool(parsed and parsed.scheme in ('http', 'https')
+                             and parsed.hostname and not any(c.isspace() for c in url)
+                             and not parsed.netloc.endswith(':'))
+            if valid_url:
+                parsed.port  # Access validates numeric syntax and range.
+            require(valid_url, 'source URL required')
             _, _, count = pdf(source, 'source', 'local_path')
             pages(source.get('read_pages'), count, 'source read_pages')
             for field in ('observed_pattern', 'adopt_or_reject_reason'):

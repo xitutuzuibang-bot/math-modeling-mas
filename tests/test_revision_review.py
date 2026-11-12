@@ -1,7 +1,7 @@
-import copy
 import hashlib
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import fitz
@@ -64,7 +64,9 @@ class RevisionReviewTests(unittest.TestCase):
 
     def test_new_pdf_old_review_fails(self):
         self.spec['after'] = self.record('new.pdf')
-        self.assertFalse(self.check('new.pdf')['passed'])
+        self.spec['review']['content_sha256'] = review_digest(self.spec)
+        result = self.check('new.pdf')
+        self.assertIn('review PDF digest mismatch', result['errors'])
 
     def test_unviewed_changed_page_fails(self):
         self.spec['review']['viewed_pages'] = [1]
@@ -96,7 +98,56 @@ class RevisionReviewTests(unittest.TestCase):
     def test_paper_must_be_same_file(self):
         self.assertFalse(self.check('new.pdf')['passed'])
 
-    def test_source_pages_and_hash_are_checked(self):
+    def test_source_pages_are_checked(self):
         self.spec['sources'][0]['read_pages'] = [3]
         self.sign()
         self.assertFalse(self.check()['passed'])
+
+    def test_source_hash_is_checked(self):
+        self.spec['sources'][0]['sha256'] = '0' * 64
+        self.sign()
+        self.assertIn('source: hash mismatch', self.check()['errors'])
+
+    def test_source_url_requires_valid_authority(self):
+        for url in ('https://:443/paper', 'https://example.org:bad/paper',
+                    'https://example.org:99999/paper'):
+            with self.subTest(url=url):
+                self.spec['sources'][0]['url'] = url
+                self.sign()
+                self.assertFalse(self.check()['passed'])
+
+    def test_page_count_uses_same_snapshot_as_hash(self):
+        original_read = Path.read_bytes
+        for name in ('before.pdf', 'after.pdf', 'source.pdf'):
+            with self.subTest(name=name):
+                target = self.root / name
+                replacement = original_read(target)
+                doc = fitz.open()
+                doc.new_page().insert_text((72, 72), 'one page ' + name)
+                target.write_bytes(doc.tobytes())
+                doc.close()
+                if name == 'source.pdf':
+                    self.spec['sources'][0]['sha256'] = self.record(name)['sha256']
+                    self.spec['sources'][0]['read_pages'] = [2]
+                else:
+                    self.spec[name.split('.')[0]] = self.record(name)
+                    if name == 'before.pdf':
+                        self.spec['items'][0]['before_pages'] = [2]
+                self.sign()
+
+                def replace_after_read(path):
+                    data = original_read(path)
+                    if path == target:
+                        path.write_bytes(replacement)
+                    return data
+
+                with patch.object(Path, 'read_bytes', replace_after_read):
+                    result = self.check()
+                target.write_bytes(replacement)
+                if name == 'source.pdf':
+                    self.spec['sources'][0]['sha256'] = self.record(name)['sha256']
+                    self.spec['sources'][0]['read_pages'] = [1]
+                else:
+                    self.spec[name.split('.')[0]] = self.record(name)
+                    self.spec['items'][0]['before_pages'] = [1]
+                self.assertFalse(result['passed'], result['errors'])
