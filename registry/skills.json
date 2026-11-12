@@ -544,6 +544,14 @@
       "python_modules": [],
       "availability": "source_vendored",
       "required_for": "paper prose, revision and final captions"
+    },
+    {
+      "id": "shumo-ai-zicha",
+      "entry": "docs/self-audit-integration.md",
+      "source": "local-runtime-dependency",
+      "python_modules": [],
+      "availability": "external_local_skill",
+      "required_for": "full self-audit"
     }
   ]
 }

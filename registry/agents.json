@@ -184,7 +184,8 @@
         "scientific-critical-thinking",
         "uncertainty-and-units",
         "citation-management",
-        "shuorenhua"
+        "shuorenhua",
+        "shumo-ai-zicha"
       ],
       "default_skills": [
         "peer-review",
@@ -193,7 +194,11 @@
       "reference_guides": [
         "docs/classic-paper-transfer.md",
         "docs/classic-paper-expert-notes.md",
-        "docs/revision-learning.md"
+        "docs/revision-learning.md",
+        "docs/self-audit-integration.md"
+      ],
+      "required_skills": [
+        "shumo-ai-zicha"
       ]
     },
     {

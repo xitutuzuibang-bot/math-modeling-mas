@@ -188,7 +188,33 @@ def ml_module():
     return module
 
 
-def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, reference_policy=None):
+def resolve_local_skill(skill_id, local_skill_roots):
+    """Resolve a separately installed skill and verify its local lock."""
+    config = (local_skill_roots or {}).get(skill_id)
+    if not isinstance(config, dict) or not config.get('root') or not config.get('lock'):
+        raise ValueError(f'dependency_missing: {skill_id} requires local root and lock')
+    base = Path(config['root']).resolve()
+    lock = Path(config['lock']).resolve()
+    try:
+        data = json.loads(lock.read_text(encoding='utf-8-sig'))
+        files = data['files']
+        required = {'SKILL.md', 'references/default-requirements.md', 'references/audit-checklist.md',
+                    'references/model-and-reproducibility.md', 'references/writing-review.md',
+                    'references/report-contract.md', 'references/inventory-tool.md',
+                    'references/official-rules-2026.md', 'references/distillation-notes.md',
+                    'references/source-manifest.json', 'scripts/manuscript_inventory.py'}
+        if not isinstance(files, dict) or not required.issubset(files):
+            raise ValueError('incomplete lock')
+        for name, digest in files.items():
+            path = (base / name).resolve()
+            if not path.is_relative_to(base) or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+                raise ValueError(f'missing or changed resource: {name}')
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise ValueError(f'dependency_missing: {skill_id}: {exc}') from exc
+    return base / 'SKILL.md'
+
+
+def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, reference_policy=None, local_skill_roots=None):
     root = Path(root).resolve()
     external_run = Path(run_root).resolve() if run_root is not None else None
     if external_run is not None:
@@ -228,6 +254,7 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, r
     problems = validate(root)
     if problems:
         raise ValueError("invalid package: " + "; ".join(problems[:5]))
+    skill_paths = {name: (resolve_local_skill(name, local_skill_roots) if skills[name].get("availability") == "external_local_skill" else contained(root, skills[name]["entry"])) for name in selected}
     resolved_inputs = [contained(data_root, name) for name in inputs]
     for path in resolved_inputs:
         if not path.exists():
@@ -314,7 +341,7 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, r
     if not protocol.is_file():
         raise ValueError("missing shared skill protocol")
     out.mkdir(parents=True, exist_ok=True)
-    selected_paths = [{"id": s, "path": str(contained(root, skills[s]["entry"]))} for s in selected]
+    selected_paths = [{"id": s, "path": str(skill_paths[s])} for s in selected]
     instructions = (
         f"Read {protocol} first, then {contained(root, agent['file'])}. "
         "Read each selected SKILL.md below and only the supporting references needed for this task. "
@@ -377,6 +404,7 @@ def main(argv=None):
     pack.add_argument("--run-root", type=Path, help="Existing independent run directory; input and output paths are relative to it")
     pack.add_argument("--pipeline", choices=['ml-data'])
     pack.add_argument("--reference-policy", choices=["standard", "official_and_methods"])
+    pack.add_argument("--config", type=Path, help="Runtime JSON containing local_skill_roots")
     ml_audit = sub.add_parser('ml-audit', help='Read-only CSV split/feature structural audit')
     ml_audit.add_argument('--contract', required=True)
     args = parser.parse_args(argv)
@@ -386,7 +414,8 @@ def main(argv=None):
             result = {"passed": not errors, "errors": errors}
             code = int(bool(errors))
         elif args.command == "packet":
-            result = packet(args.root, args.role, args.skills, args.input, args.output, pipeline=args.pipeline, run_root=args.run_root, reference_policy=args.reference_policy)
+            config = json.loads(args.config.read_text(encoding="utf-8-sig")) if args.config else {}
+            result = packet(args.root, args.role, args.skills, args.input, args.output, pipeline=args.pipeline, run_root=args.run_root, reference_policy=args.reference_policy, local_skill_roots=config.get("local_skill_roots"))
             code = 0
         elif args.command == 'ml-audit':
             result = ml_module().audit(args.root, args.contract)

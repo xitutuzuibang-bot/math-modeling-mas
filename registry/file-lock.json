@@ -3484,6 +3484,10 @@
       "git_blob": "6659866c82ce64cf8b3d8d739aef4b1e25556d1c",
       "source": "threejs",
       "original_path": "skills/threejs-shaders/SKILL.md"
+    },
+    {
+      "path": "docs/self-audit-integration.md",
+      "sha256": "0b8d909a771a08ae70839b31ee0e7e1018075ba9943317fadca72bac88693be5"
     }
   ]
 }

@@ -43,3 +43,6 @@
 ## v4 证据交接
 
 独立检查对照研究中的变化因素、控制变量、证据与竞争解释；审阅不适用理由并记录实际结论。
+
+## Self-audit precheck
+After verification, document the scoped model and numerical precheck and its remaining unknowns in the self-audit ledger. A precheck is not the final 26-item audit. See docs/self-audit-integration.md.

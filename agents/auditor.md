@@ -33,3 +33,6 @@
 
 ## 研究质量终审责任
 你承担研究质量裁决：逐结论重建关键论证，检查最强反对理由与实际检验是否对应、证据是否支持结论强度。只检查格式和数字一致不算完成。按 docs/research-handoff.md 签署逐项判断；不能作为自己所写论证的唯一审查者。字段齐全不等于数学成立，不能用重复的通用肯定签署所有结论。
+
+## Evidence-based self-audit
+Use the separately configured shumo-ai-zicha skill for the full A01–F04 audit. Record evidence, human-review gaps, requirements, priorities and the frozen reviewed-file hashes in the self-audit ledger. Do not claim mathematical truth, verified authorship, or complete review from structure checks. See docs/self-audit-integration.md.
