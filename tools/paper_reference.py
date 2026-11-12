@@ -5,10 +5,15 @@ from pathlib import Path
 import re
 from urllib.parse import urlparse
 
+from reference_policy import effective_policy
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def shortlist(root, tags, limit=3):
+def shortlist(root, tags, limit=3, reference_policy=None, run_root=None):
+    policy = effective_policy(reference_policy, run_root)
+    if policy == "official_and_methods":
+        return {"status": "disabled", "reference_policy": policy, "papers": [], "warning": "Competition solution exemplar retrieval is disabled."}
     root = Path(root).resolve()
     if type(limit) is not int or not 1 <= limit <= 6:
         raise ValueError('limit must be 1..6')
@@ -48,9 +53,11 @@ def main():
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--tags', nargs='+', required=True)
     parser.add_argument('--limit', type=int, default=3)
+    parser.add_argument('--reference-policy', choices=['standard', 'official_and_methods'])
+    parser.add_argument('--run-root', type=Path)
     args = parser.parse_args()
     try:
-        result = shortlist(args.root, args.tags, args.limit)
+        result = shortlist(args.root, args.tags, args.limit, args.reference_policy, args.run_root)
     except (KeyError, TypeError, ValueError, OSError) as exc:
         result = {'status': 'failed', 'error': str(exc)}
     print(json.dumps(result, ensure_ascii=False, indent=2))

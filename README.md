@@ -39,7 +39,7 @@
 
 新版交付还检查[官方格式、结论级证据链、创新对照、PDF数字与图像论证](docs/quality-gates.md#6-新版论文推理与创新门槛schema_version4)：模板位于 `templates/official-format.json`、`claim-ledger.json`、`innovation-decision.json`、`figure-plan.json`，由 `delivery-gates.json` 的 `schema_version=4` 强制调用，并检查对照研究覆盖与修订审阅。v1/v2/v3 只可显式历史检查，标为 historical，不追认通过新版检查。
 
-**写作强制顺序：大纲 → 正文初稿 → 摘要主编逐句创作 → shuorenhua保真润色 → 数值/图注核对 → 合稿。** outliner交付outline.json/outline.md和figure-plan，结构就绪后才允许writer任务包；abstract_editor要求已验证结论与结果索引；writer、abstract_editor和style_editor不能省略shuorenhua。artist3d主动制作有意义的丰富3D，visual_reviewer实际开图检查。用户参考版式见[版式研究](references/style-study/format-profile.md)，低饱和风格见[视觉方向](references/visual-direction.md)。
+**写作强制顺序：大纲 → 正文初稿 → 摘要主编逐句创作 → shuorenhua保真润色 → 数值/图注核对 → 合稿。** outliner交付outline.json/outline.md和figure-plan，结构就绪后才允许writer任务包；abstract_editor要求已验证结论与结果索引；writer、abstract_editor和style_editor不能省略shuorenhua。artist3d主动制作有意义的丰富3D，visual_reviewer实际开图检查。仅 standard 模式的用户参考版式见[版式研究](references/style-study/format-profile.md)，低饱和风格见[视觉方向](references/visual-direction.md)。
 
 ## 本地检查与实际分派
 
@@ -133,6 +133,9 @@ CLI读取CSV做结构检查，不自动训练，也不代替字段来源与折�
 
 新增运行使用 v4 门槛，包含[研究深度与版式计划](docs/superpowers/plans/2026-11-03-reasoning-layout.md)的研究与版式检查：核心结论的[研究记录](docs/reasoning-depth.md)在写作前复核，最终PDF接受[逐页版式审查](docs/layout-quality.md)。机器检查只确认可验证的契约和证据一致性，数学判断与视觉判断保留真实审核记录。
 
-经典案例学习已接入角色任务包：六篇官方展示论文的24个页面、三份官方讲评的指定页，详见[迁移指南](docs/classic-paper-transfer.md)与[来源索引](references/style-study/classic-papers.json)。使用 `python tools/paper_reference.py --tags geometry coverage` 按机制选参考；这不是全文综述或论文排名。
+仅 standard 模式下，经典案例学习已接入角色任务包：六篇官方展示论文的24个页面、三份官方讲评的指定页，详见[迁移指南](docs/classic-paper-transfer.md)与[来源索引](references/style-study/classic-papers.json)。使用 `python tools/paper_reference.py --tags geometry coverage` 按机制选参考；这不是全文综述或论文排名。
 
-新增 [通用修订规则](docs/revision-learning.md)：研究证据进入正文、受控机制比较、验证范围与决策口径、参考论文可比性、最终文件一致性。摘要 v2 在逐问结果之外要求方法和解释，以及绑定最终PDF/台账的独立审查；新交付模板要求 v2，历史摘要仍明确报告 legacy-v1。程序通过不等于语义、文采或真实预测精度获得认证。
+新增 [通用修订规则](docs/revision-learning.md)：研究证据进入正文、受控机制比较、验证范围与决策口径、standard 模式下的参考论文可比性、最终文件一致性。摘要 v2 在逐问结果之外要求方法和解释，以及绑定最终PDF/台账的独立审查；新交付模板要求 v2，历史摘要仍明确报告 legacy-v1。程序通过不等于语义、文采或真实预测精度获得认证。
+
+
+受限资料模式 `official_and_methods` 覆盖本 README、全部角色和工作流的范文要求，禁止读取、检索、转交或接收任何年份的竞赛解答或范文摘要；只允许官方题面、数据、适用规则、通用方法和官方工具文档。启动与命令见 [主控协议](system/controller.md)。记录实际来源，空的 `revision_review.sources` 合法；来源语义由角色核查。

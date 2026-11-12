@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "reference_policy": "standard",
   "run_id": null,
   "mode": null,
   "execution_mode": null,

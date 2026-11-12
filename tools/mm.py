@@ -10,6 +10,8 @@ import struct
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from reference_policy import effective_policy, exemplar_guide
 
 
 def contained(root, value):
@@ -181,7 +183,7 @@ def ml_module():
     return module
 
 
-def packet(root, role, selected, inputs, output, pipeline=None, run_root=None):
+def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, reference_policy=None):
     root = Path(root).resolve()
     external_run = Path(run_root).resolve() if run_root is not None else None
     if external_run is not None:
@@ -192,6 +194,11 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None):
         if pipeline is not None:
             raise ValueError("external run root is not supported by pipelines")
     data_root = external_run or root
+    internal_output = Path(output)
+    state_root = external_run
+    if state_root is None and len(internal_output.parts) >= 2 and internal_output.parts[0] == 'runs':
+        state_root = contained(root, Path(*internal_output.parts[:2]))
+    policy = effective_policy(reference_policy, state_root)
     skills, agents = catalog(root)
     if role not in agents:
         raise ValueError(f"unknown role: {role}")
@@ -314,10 +321,15 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None):
     if pipeline_context:
         instructions += f" Read pipeline workflow {pipeline_context['workflow']} and its contract. "
         instructions += "Structural audit is not semantic leakage clearance. Follow the data, solver and verifier gates."
-    guides = [str(contained(root, guide)) for guide in agent.get("reference_guides", [])]
+    guides = [str(contained(root, guide)) for guide in agent.get("reference_guides", [])
+              if policy == 'standard' or not exemplar_guide(guide)]
+    if policy == 'official_and_methods':
+        instructions += " Reference policy official_and_methods applies to every role: use only official problem/data/rules and general methods or official tool documentation. Do not retrieve, read, delegate, or receive summaries of competition solution exemplars, award papers, or answer explanations from any year. Record actual searches and sources; skip exemplar-dependent steps."
     if guides:
-        instructions += " Read the supplied reference_guides and apply only task-relevant lessons. Historical examples are neither official rules nor evidence for current results."
-    return {"role": role, "role_file": str(contained(root, agent["file"])),
+        instructions += " Read the supplied reference_guides and apply only task-relevant lessons."
+        if policy == 'standard':
+            instructions += " Historical examples are neither official rules nor evidence for current results."
+    return {"reference_policy": policy, "role": role, "role_file": str(contained(root, agent["file"])),
             "reference_guides": guides,
             "protocol": str(protocol), "skills": selected_paths,
             "inputs": [str(p) for p in resolved_inputs], "output": str(out), "outline": str(outline) if outline else None,
@@ -359,6 +371,7 @@ def main(argv=None):
     pack.add_argument("--output", required=True)
     pack.add_argument("--run-root", type=Path, help="Existing independent run directory; input and output paths are relative to it")
     pack.add_argument("--pipeline", choices=['ml-data'])
+    pack.add_argument("--reference-policy", choices=["standard", "official_and_methods"])
     ml_audit = sub.add_parser('ml-audit', help='Read-only CSV split/feature structural audit')
     ml_audit.add_argument('--contract', required=True)
     args = parser.parse_args(argv)
@@ -368,7 +381,7 @@ def main(argv=None):
             result = {"passed": not errors, "errors": errors}
             code = int(bool(errors))
         elif args.command == "packet":
-            result = packet(args.root, args.role, args.skills, args.input, args.output, pipeline=args.pipeline, run_root=args.run_root)
+            result = packet(args.root, args.role, args.skills, args.input, args.output, pipeline=args.pipeline, run_root=args.run_root, reference_policy=args.reference_policy)
             code = 0
         elif args.command == 'ml-audit':
             result = ml_module().audit(args.root, args.contract)
