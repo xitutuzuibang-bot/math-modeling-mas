@@ -14,9 +14,11 @@ class ResearchProtocolTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        (self.root / 'proof.txt').write_text('proof', encoding='utf-8')
-        self.file = {'path': 'proof.txt', 'sha256': hashlib.sha256(b'proof').hexdigest()}
-        self.ledger = {'claims': [{'claim_id': 'C1', 'critical': True, 'requirement_ids': ['Q1']}]}
+        self.initialize()
+
+    def initialize(self, ledger=None):
+        self.file = self.evidence('observation.txt', 'A test observation motivates the research question.')
+        self.ledger = ledger or {'claims': [{'claim_id': 'C1', 'critical': True, 'requirement_ids': ['Q1']}]}
         self.protocol = {'schema_version': 1, 'scope': {'author': 'author'},
             'hypotheses': [{'id': 'H1', 'question_id': 'Q1', 'claim_ids': ['C1'],
                 'observation_evidence': [self.file], 'mechanism': 'derivation',
@@ -46,10 +48,38 @@ class ResearchProtocolTests(unittest.TestCase):
         self.studies = []
         self.sign_execution()
 
+    def evidence(self, name, content):
+        raw = content.encode('utf-8')
+        (self.root / name).write_bytes(raw)
+        return {'path': name, 'sha256': hashlib.sha256(raw).hexdigest()}
+
+    def make_analytical_execution(self):
+        self.ledger['claims'][0].update(evidence_kind='analytic', assumption_ids=['A1'], status='passed')
+        proof = self.evidence('derivation.txt', 'For real x, x*x is nonnegative. Hence x*x+1 >= 1.')
+        boundary = self.evidence('boundary.txt', 'Equality holds at x=0. No order is asserted over complex x.')
+        exception = self.protocol['scope']['comparison_exception']
+        exception.pop('review_ref')
+        scope_basis = self.evidence('analytic-scope.txt', 'Plan to derive a lower bound over the reals and check equality at zero.')
+        exception.update(applicability='analytical_only', strategy_optimality_claimed=False, evidence=[scope_basis])
+        review = {'reviewer': 'reviewer', 'reviewer_task_id': 'scope-review-task', 'author_task_id': 'author-task',
+                  'scope': 'Analytical inequality for real x', 'basis': 'Checked order on the reals and equality.',
+                  'content_sha256': protocol_digest(exception), 'ledger_sha256': protocol_digest(self.ledger)}
+        exception['review_ref'] = self.evidence('exception-review.json', json.dumps(review))
+        self.execution.update(protocol_sha256=protocol_digest(self.protocol), closure='ready',
+            candidate_outcomes=[{'candidate_id': 'B', 'status': 'proof_completed', 'receipt_ids': [], 'resource_cost': 0}],
+            analytic_proofs=[{'claim_id': 'C1', 'status': 'completed', 'proof_evidence': [proof],
+                'domain': 'Real x', 'assumption_ids': ['A1'], 'assumptions': 'Usual order on the real numbers.',
+                'boundary_or_counterexample': 'Equality holds at x=0. The statement assumes an ordered field.',
+                'boundary_evidence': [boundary], 'conclusion_kind': 'restricted_derivation',
+                'restricted_conclusion': 'For real x, x*x+1 >= 1.'}])
+        self.sign_execution()
+
     def sign_execution(self):
         self.execution['review'] = {'status': 'passed', 'reviewer': 'reviewer',
             'reviewer_task_id': 'review-task', 'author_task_id': 'author-task',
             'notes': 'Reviewed closure and remaining risk'}
+        if 'analytic_proofs' in self.execution:
+            self.execution['review']['proof_claims'] = {'C1': 'Checked the inequality for real x and equality at zero.'}
         self.execution['review']['content_sha256'] = protocol_digest(
             {k: v for k, v in self.execution.items() if k != 'review'})
 
@@ -64,6 +94,54 @@ class ResearchProtocolTests(unittest.TestCase):
         self.assertTrue(result['passed'], result['errors'])
         self.assertEqual(result['closure'], 'exploratory')
         self.assertFalse(result['semantic_truth_certified'])
+
+    def test_ready_requires_completed_reviewed_analytical_proof(self):
+        self.make_analytical_execution()
+        result = self.readiness()
+        self.assertTrue(result['passed'], result['errors'])
+        self.assertEqual(result['closure'], 'ready')
+        self.assertFalse(result['semantic_truth_certified'])
+
+    def test_analytical_label_without_proof_does_not_make_ready(self):
+        self.make_analytical_execution()
+        self.execution.pop('analytic_proofs')
+        self.sign_execution()
+        result = self.readiness()
+        self.assertFalse(result['passed'])
+        self.assertTrue(any('analytic_proofs' in error for error in result['errors']), result)
+
+    def test_stale_analytical_boundary_file_blocks_ready(self):
+        self.make_analytical_execution()
+        (self.root / 'boundary.txt').write_text('Changed after review', encoding='utf-8')
+        result = self.readiness()
+        self.assertFalse(result['passed'])
+        self.assertTrue(any('analytic boundary' in error for error in result['errors']), result)
+
+    def test_analytical_closure_requires_independent_claim_review(self):
+        self.make_analytical_execution()
+        self.execution['review']['proof_claims'] = {}
+        self.assertFalse(self.readiness()['passed'])
+        self.sign_execution()
+        self.execution['review']['reviewer'] = 'author'
+        self.assertFalse(self.readiness()['passed'])
+
+    def test_analytical_closure_cannot_carry_empirical_claims(self):
+        self.make_analytical_execution()
+        self.ledger['claims'][0]['evidence_kind'] = 'empirical'
+        exception = self.protocol['scope']['comparison_exception']
+        ref = exception['review_ref']
+        review = json.loads((self.root / ref['path']).read_text(encoding='utf-8'))
+        review['ledger_sha256'] = protocol_digest(self.ledger)
+        exception['review_ref'] = self.evidence(ref['path'], json.dumps(review))
+        self.execution['protocol_sha256'] = protocol_digest(self.protocol)
+        self.sign_execution()
+        self.assertFalse(self.readiness()['passed'])
+
+    def test_analytical_closure_cannot_claim_strategy_optimality(self):
+        self.make_analytical_execution()
+        self.execution['analytic_proofs'][0]['conclusion_kind'] = 'strategy_optimality'
+        self.sign_execution()
+        self.assertFalse(self.readiness()['passed'])
 
     def test_duplicate_study_id(self):
         self.studies[:] = [{'study_id': 'S'}, {'study_id': 'S'}]
@@ -136,7 +214,8 @@ class ResearchProtocolTests(unittest.TestCase):
                  'author': 'author', 'claim_ids': ['C1'], 'question_ids': ['Q1'],
                  'hypothesis': 'A matters', 'competing_explanation': 'noise',
                  'baseline': {'definition': 'A=1', 'inputs': [], 'code': [], 'configuration': {'a': 1}},
-                 'intervention': {'changed_factors': ['a'], 'fixed_factors': [], 'configuration': {'a': 2}},
+                 'intervention': {'definition': 'Subtract one from each value',
+                                  'changed_factors': ['a'], 'fixed_factors': [], 'configuration': {'a': 2}},
                  'observable': {'definition': 'value', 'unit': 'u', 'decision_rule': 'min'},
                  'comparison_basis': 'same data', 'falsifier': 'same result', 'evidence': [self.file],
                  'observed_result': 'lower', 'supported_interpretation': 'may improve',
@@ -147,19 +226,29 @@ class ResearchProtocolTests(unittest.TestCase):
         from tools.experiment_runner import run_candidate
         (self.root / 'evaluation.csv').write_text('id\na\nb\n', encoding='utf-8')
         (self.root / 'input.csv').write_text('id,value,unit,window,feasible\na,2,u,all,true\nb,4,u,all,true\n', encoding='utf-8')
-        (self.root / 'runner.py').write_text('import shutil,sys\nshutil.copyfile(sys.argv[1],sys.argv[2])\n', encoding='utf-8')
+        (self.root / 'runner.py').write_text(
+            'import csv, sys\n'
+            'with open(sys.argv[1], newline="") as source, open(sys.argv[2], "w", newline="") as target:\n'
+            '    reader = csv.DictReader(source)\n'
+            '    writer = csv.DictWriter(target, reader.fieldnames)\n'
+            '    writer.writeheader()\n'
+            '    for row in reader:\n'
+            '        row["value"] = float(row["value"]) - int(sys.argv[3])\n'
+            '        writer.writerow(row)\n', encoding='utf-8')
         def rec(name):
             return {'path': name, 'sha256': hashlib.sha256((self.root / name).read_bytes()).hexdigest()}
         self.protocol['evaluation'].update(evaluation_set=rec('evaluation.csv'), metric='value', units='u',
             candidate_configs={'B': {'a': 1}, 'T': {'a': 2}}, inputs=[rec('input.csv')], code=[rec('runner.py')])
-        self.protocol['evaluation']['candidate_argv'] = {'B': [sys.executable, 'runner.py', 'input.csv', 'base.csv'], 'T': [sys.executable, 'runner.py', 'input.csv', 'trial.csv']}
-        rb = run_candidate(self.root, self.protocol, 'B', [sys.executable, 'runner.py', 'input.csv', 'base.csv'], 'base.csv')
-        rt = run_candidate(self.root, self.protocol, 'T', [sys.executable, 'runner.py', 'input.csv', 'trial.csv'], 'trial.csv')
+        argv = {'B': [sys.executable, '-B', 'runner.py', 'input.csv', 'base.csv', '0'],
+                'T': [sys.executable, '-B', 'runner.py', 'input.csv', 'trial.csv', '1']}
+        self.protocol['evaluation']['candidate_argv'] = argv
+        rb = run_candidate(self.root, self.protocol, 'B', argv['B'], 'base.csv')
+        rt = run_candidate(self.root, self.protocol, 'T', argv['T'], 'trial.csv')
         study['baseline_receipt_id'] = rb['id']
         study['candidate_receipt_id'] = rt['id']
         study['review']['content_sha256'] = review_digest(study)
         digest = protocol_digest(self.protocol)
-        index_bytes = json.dumps({'results': [{'claim_id': 'C1', 'requirement_id': 'Q1', 'status': 'passed', 'outputs': [self.file]}]}).encode('utf-8')
+        index_bytes = json.dumps({'results': [{'claim_id': 'C1', 'requirement_id': 'Q1', 'status': 'passed', 'outputs': [rec('trial.csv')]}]}).encode('utf-8')
         (self.root / 'result-index.json').write_bytes(index_bytes)
         self.execution['result_indexes'] = [{'path': 'result-index.json', 'sha256': hashlib.sha256(index_bytes).hexdigest()}]
         self.execution['protocol_sha256'] = digest
@@ -176,6 +265,35 @@ class ResearchProtocolTests(unittest.TestCase):
         result = self.readiness()
         self.assertTrue(result['passed'], result['errors'])
         self.assertEqual(result['closure'], 'ready')
+
+    def test_ready_comparison_requires_all_critical_claims_to_have_study_coverage(self):
+        self.make_compared_execution()
+        self.ledger['claims'].append({'claim_id': 'C2', 'critical': True, 'requirement_ids': ['Q2']})
+        self.protocol['hypotheses'].append({**self.protocol['hypotheses'][0], 'id': 'H2', 'question_id': 'Q2',
+                                           'claim_ids': ['C2'], 'candidate_ids': ['B']})
+        self.make_compared_receipts_for_changed_protocol()
+        result = self.readiness()
+        self.assertFalse(result['passed'])
+        self.assertTrue(any('comparison coverage' in error and 'C2' in error for error in result['errors']), result)
+
+    def make_compared_receipts_for_changed_protocol(self):
+        from tools.comparison_study import review_digest, ledger_digest
+        from tools.experiment_runner import run_candidate
+        study = self.studies[0]
+        receipts = []
+        for candidate, output, field, outcome in (
+            ('B', 'base.csv', 'baseline_receipt_id', self.execution['candidate_outcomes'][0]),
+            ('T', 'trial.csv', 'candidate_receipt_id', self.execution['candidate_outcomes'][1]),
+        ):
+            (self.root / output).unlink()
+            receipt = run_candidate(self.root, self.protocol, candidate, self.protocol['evaluation']['candidate_argv'][candidate], output)
+            receipts.append(receipt)
+            study[field] = receipt['id']
+            outcome['receipt_ids'] = [receipt['id']]
+        study['review'].update(content_sha256=review_digest(study), ledger_sha256=ledger_digest(self.ledger))
+        self.execution.update(receipts=receipts, protocol_sha256=protocol_digest(self.protocol),
+                              study_sha256={'S': protocol_digest(study)})
+        self.sign_execution()
 
     def test_study_cannot_claim_invented_metric(self):
         from tools.comparison_study import review_digest

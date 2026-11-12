@@ -8,6 +8,11 @@ import hashlib
 import json
 from pathlib import Path
 
+if __package__:
+    from .research_protocol import binds_files, protocol_digest, validated_analytic_proofs
+else:
+    from research_protocol import binds_files, protocol_digest, validated_analytic_proofs
+
 REVIEW_SECTIONS = ('question', 'assumptions', 'derivation', 'candidates',
                    'comparison', 'identifiability', 'sensitivity',
                    'counterexample', 'limitations')
@@ -25,7 +30,7 @@ def review_digest(dossier, ledger):
                                     separators=(',', ':'), allow_nan=False).encode('utf-8')).hexdigest()
 
 
-def check_reasoning_depth(root, dossier, ledger, studies=None):
+def check_reasoning_depth(root, dossier, ledger, studies=None, *, analytic_context=None):
     """Return {passed, errors}, failing closed for malformed or missing evidence."""
     errors = []
 
@@ -53,6 +58,7 @@ def check_reasoning_depth(root, dossier, ledger, studies=None):
         if not isinstance(dossier, dict) or not isinstance(ledger, dict):
             raise ValueError('dossier and ledger must be objects')
         require(dossier.get('schema_version') == 1, 'reasoning dossier schema_version must be 1')
+        proofs = validated_analytic_proofs(root, ledger, studies, analytic_context)
         ledger_rows = indexed(ledger.get('claims'), 'ledger', 'claim_id')
         for key, row in ledger_rows.items():
             require(isinstance(row.get('critical'), bool), f'{key}: critical must be boolean')
@@ -94,11 +100,21 @@ def check_reasoning_depth(root, dossier, ledger, studies=None):
                 reasoning(claim.get(section), f'{key}/{section}')
             comparison = claim.get('comparison', {})
             comparison_id = comparison.get('comparison_id')
-            if comparison_id is not None or studies is not None:
+            proof = proofs.get(key)
+            proof_reference = comparison.get('analytic_proof_sha256')
+            if proof is not None:
+                require(comparison_id is None and comparison.get('intervention_definition') is None,
+                        f'{key}: analytic proof cannot claim a comparison')
+                require(proof_reference == protocol_digest(proof), f'{key}: analytic proof reference mismatch')
+                require(binds_files(claim['derivation']['evidence'], proof['proof_evidence']),
+                        f'{key}: derivation does not bind reviewed proof evidence')
+            elif comparison_id is not None or studies is not None:
                 matched = [s for s in (studies or []) if s.get('study_id') == comparison_id and key in s.get('claim_ids', [])]
                 require(len(matched) == 1, f'{key}: comparison reference missing or ambiguous')
                 if len(matched) == 1:
                     require(text(comparison.get('intervention_definition')) and comparison['intervention_definition'] == matched[0].get('intervention', {}).get('definition'), f'{key}: intervention definition mismatch')
+            if proof is None:
+                require(proof_reference is None, f'{key}: analytic proof reference requires validated analytical context')
             candidates = indexed(claim.get('candidates'), f'{key}/candidates', 'id')
             roles = {}
             for candidate_id, candidate in candidates.items():
@@ -112,7 +128,8 @@ def check_reasoning_depth(root, dossier, ledger, studies=None):
             selected = roles.get('selected', set())
             require(len(selected) == 1, f'{key}: exactly one selected model required')
             require(bool(roles.get('baseline', set())), f'{key}: baseline required')
-            require(bool(roles.get('rival', set()) - selected), f'{key}: distinct rival required')
+            if proof is None:
+                require(bool(roles.get('rival', set()) - selected), f'{key}: distinct rival required')
             checks = claim.get('checks')
             if not isinstance(checks, dict):
                 raise ValueError(f'{key}: checks object required')
@@ -120,6 +137,10 @@ def check_reasoning_depth(root, dossier, ledger, studies=None):
                 check = checks.get(name)
                 reasoning(check, f'{key}/{name}')
                 require(check.get('status') in ('performed', 'not_applicable'), f'{key}/{name}: invalid status')
+            if proof is not None:
+                boundary = checks['counterexample']
+                require(boundary.get('status') == 'performed' and binds_files(boundary['evidence'], proof['boundary_evidence']),
+                        f'{key}: counterexample check does not bind reviewed boundary evidence')
 
         review = dossier.get('semantic_review')
         if not isinstance(review, dict):

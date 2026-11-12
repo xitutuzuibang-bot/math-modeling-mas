@@ -15,6 +15,11 @@ def protocol_digest(protocol: dict) -> str:
     return hashlib.sha256(data.encode('utf-8')).hexdigest()
 
 
+def _analytical_only(protocol):
+    exception = protocol.get('scope', {}).get('comparison_exception')
+    return isinstance(exception, dict) and exception.get('applicability') == 'analytical_only'
+
+
 def check_protocol(root: Path, protocol: dict, ledger: dict, studies: list[dict]) -> dict:
     errors, warnings = [], []
     def require(ok, message):
@@ -93,6 +98,15 @@ def check_protocol(root: Path, protocol: dict, ledger: dict, studies: list[dict]
         baselines = {key for key, value in candidates.items() if value.get('baseline_id') is None}
         require(bool(baselines), 'baseline required')
         challengers = set(candidates) - baselines
+        analytical_only = _analytical_only(protocol)
+        if analytical_only:
+            exception = scope['comparison_exception']
+            require(exception.get('kind') == 'analytic' and not challengers and not indexed_studies,
+                    'analytical-only scope cannot contain a comparison')
+            require(exception.get('strategy_optimality_claimed') is False,
+                    'analytical-only scope cannot claim strategy optimality')
+            require(all(claim.get('evidence_kind') == 'analytic' for claim in claims.values()),
+                    'analytical-only scope requires all ledger claims to be analytic')
         for cid, candidate in candidates.items():
             require(set(candidate) == {'id', 'baseline_id', 'change', 'rationale', 'comparison_id'}, f'{cid}: candidate definition fields invalid')
             require(text(candidate.get('change')) and text(candidate.get('rationale')), f'{cid}: change and rationale required')
@@ -142,15 +156,16 @@ def check_protocol(root: Path, protocol: dict, ledger: dict, studies: list[dict]
                     if not isinstance(review, dict):
                         raise ValueError('exception review must be an object')
                     require(text(review.get('reviewer')) and review['reviewer'].strip() != author.strip(), 'exception independent reviewer required')
-                    require(text(review.get('reviewer_task_id')) and text(review.get('author_task_id')) and review['reviewer_task_id'] != review['author_task_id'], 'distinct review task required')
+                    require(text(review.get('reviewer_task_id')) and text(review.get('author_task_id')) and review['reviewer_task_id'].strip() != review['author_task_id'].strip(), 'distinct review task required')
                     require(text(review.get('scope')) and text(review.get('basis')), 'exception review scope and basis required')
                     require(review.get('content_sha256') == protocol_digest({k: v for k, v in exception.items() if k != 'review_ref'}), 'exception review digest mismatch')
                     require(review.get('ledger_sha256') == protocol_digest(ledger), 'exception ledger digest mismatch')
                 except (ValueError, TypeError, OSError, KeyError):
                     errors.append('invalid exception review record')
-            warnings.append('Exception limits closure to exploratory; independence and semantic validity require human review.')
+            if not analytical_only:
+                warnings.append('This exception limits closure to exploratory.')
         warnings.append('Candidate action differences and review independence require human assessment.')
-    except (TypeError, ValueError, OverflowError, OSError, RecursionError, KeyError) as exc:
+    except (TypeError, ValueError, OverflowError, OSError, RecursionError, KeyError, AttributeError) as exc:
         errors.append(f'invalid protocol: {exc}')
     return {'passed': not errors, 'errors': errors, 'warnings': warnings, 'closure': 'blocked' if errors else 'exploratory', 'semantic_truth_certified': False}
 
@@ -163,8 +178,7 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
             errors.append(message)
     def text(x):
         return isinstance(x, str) and bool(x.strip())
-    def check_files(records, name):
-        # Reuse comparison study's safe, hash-checking file validation.
+    def check_files(records, name, *, nonempty=False):
         if not isinstance(records, list) or not records:
             errors.append(f'{name}: evidence required')
             return
@@ -179,16 +193,20 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
                     if target.is_symlink() or (hasattr(target, 'is_junction') and target.is_junction()):
                         raise ValueError('link')
                 target = target.resolve()
-                if not target.is_relative_to(base) or not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != rec['sha256']:
+                if (not target.is_relative_to(base) or not target.is_file() or (nonempty and not target.stat().st_size)
+                        or hashlib.sha256(target.read_bytes()).hexdigest() != rec['sha256']):
                     raise ValueError('missing or stale')
             except (TypeError, KeyError, OSError, ValueError, RuntimeError):
                 errors.append(f'{name}: invalid evidence')
+    closure, route = 'blocked', None
     try:
         if not isinstance(execution, dict):
             raise ValueError('execution must be an object')
         require(execution.get('schema_version') == 1, 'execution schema_version must be 1')
         digest = protocol_digest(protocol)
         require(execution.get('protocol_sha256') == digest, 'protocol digest mismatch')
+        closure = execution.get('closure')
+        analytic_ready = closure == 'ready' and _analytical_only(protocol)
         candidates = {x['id']: x for x in protocol.get('candidates', []) if isinstance(x, dict) and 'id' in x}
         outcomes = execution.get('candidate_outcomes')
         if not isinstance(outcomes, list):
@@ -207,6 +225,8 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
             require(rec.get('protocol_sha256') == digest, 'receipt protocol mismatch')
             require(type(rec.get('exit_status')) is int or rec.get('timed_out') is True or rec.get('launch_failed') is True, 'receipt exit_status required')
         study_index = {s['study_id']: s for s in studies if isinstance(s, dict) and 'study_id' in s}
+        claims = {row['claim_id']: row for row in ledger.get('claims', [])}
+        critical = {key for key, row in claims.items() if row.get('critical') is True}
         hashes = execution.get('study_sha256')
         if not isinstance(hashes, dict):
             hashes = {}; errors.append('study_sha256 must be an object')
@@ -261,11 +281,14 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
             from comparison_study import check_execution_binding
         def successful(rid):
             return rid in index and validate_receipt(root, index[rid], protocol)['passed']
+        retained_studies = set()
+        outcomes_by_candidate = {outcome['candidate_id']: outcome for outcome in outcomes if isinstance(outcome, dict)}
         for outcome in outcomes:
             if not isinstance(outcome, dict):
                 continue
             cid = outcome.get('candidate_id'); status = outcome.get('status')
-            require(status in ('planned', 'run', 'retained', 'rejected', 'deferred'), f'{cid}: invalid status')
+            require(status in ('planned', 'run', 'retained', 'rejected', 'deferred')
+                    or (analytic_ready and status == 'proof_completed'), f'{cid}: invalid status')
             rids = outcome.get('receipt_ids')
             if not isinstance(rids, list) or any(not text(x) for x in rids) or len(set(rids)) != len(rids):
                 errors.append(f'{cid}: invalid receipt_ids'); rids = []
@@ -274,6 +297,8 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
             require(type(cost) in (int, float) and math.isfinite(cost) and cost >= 0, f'{cid}: resource cost invalid')
             transitions = outcome.get('transitions', [])
             allowed = {('planned', 'run'), ('planned', 'deferred'), ('run', 'retained'), ('run', 'rejected'), ('run', 'deferred')}
+            if analytic_ready:
+                allowed.add(('planned', 'proof_completed'))
             require(isinstance(transitions, list) and all(isinstance(t, dict) and (t.get('from'), t.get('to')) in allowed for t in transitions), f'{cid}: invalid transition')
             if isinstance(transitions, list) and transitions and all(isinstance(t, dict) for t in transitions):
                 require(transitions[0].get('from') == 'planned' and all(transitions[i-1].get('to') == transitions[i].get('from') for i in range(1, len(transitions))) and transitions[-1].get('to') == status, f'{cid}: transition chain mismatch')
@@ -285,13 +310,7 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
                 require(sid in study_index, f'{cid}: completed comparison required')
                 if sid in study_index:
                     require(study_index[sid].get('study_type') in ('single_factor', 'joint_intervention'), f'{sid}: retained candidate requires an actual intervention comparison')
-                    checked = check_comparison_study(root, study_index[sid], ledger)
-                    errors.extend(f'{sid}: {error}' for error in checked['errors'])
-                    study = study_index[sid]
-                    baseline_outcome = next((o for o in outcomes if isinstance(o, dict) and o.get('candidate_id') == candidate.get('baseline_id')), {})
-                    require(study.get('candidate_receipt_id') in rids and study.get('baseline_receipt_id') in baseline_outcome.get('receipt_ids', []), f'{sid}: comparison receipts must belong to candidate outcomes')
-                    binding = check_execution_binding(root, study, protocol, receipts)
-                    errors.extend(f'{sid}: {error}' for error in binding['errors'])
+                    retained_studies.add(sid)
             if status in ('rejected', 'deferred'):
                 followup = outcome.get('failure_followup')
                 if not isinstance(followup, dict): followup = {}
@@ -304,24 +323,92 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
                     check_files(followup.get('budget_evidence'), f'{cid} budget evidence')
                 else:
                     errors.append(f'{cid}: failure requires diagnosis and alternative or explicit stop')
-        closure = execution.get('closure')
+        covered = set()
+        for sid in study_index if closure == 'ready' else retained_studies:
+            study = study_index[sid]
+            before = len(errors)
+            require(study.get('study_type') != 'not_applicable', f'{sid}: an actual comparison is required')
+            checked = check_comparison_study(root, study, ledger)
+            errors.extend(f'{sid}: {error}' for error in checked['errors'])
+            for role in ('candidate', 'baseline'):
+                outcome = outcomes_by_candidate.get(study.get(f'{role}_id'), {})
+                require(study.get(f'{role}_receipt_id') in outcome.get('receipt_ids', []),
+                        f'{sid}: {role} receipt must belong to its candidate outcome')
+            binding = check_execution_binding(root, study, protocol, receipts)
+            errors.extend(f'{sid}: {error}' for error in binding['errors'])
+            if len(errors) == before:
+                covered.update(study['claim_ids'])
+
         require(closure in ('ready', 'exploratory', 'blocked'), 'invalid closure')
+        review = execution.get('review') if isinstance(execution.get('review'), dict) else {}
         if closure in ('ready', 'exploratory'):
-            review = execution.get('review') if isinstance(execution.get('review'), dict) else {}
             author = protocol.get('scope', {}).get('author')
             require(review.get('status') == 'passed' and text(review.get('reviewer')) and review['reviewer'].strip() != str(author).strip() and text(review.get('notes')), 'execution independent review required')
-            require(text(review.get('reviewer_task_id')) and text(review.get('author_task_id')) and review['reviewer_task_id'] != review['author_task_id'], 'execution distinct review task required')
+            require(text(review.get('reviewer_task_id')) and text(review.get('author_task_id')) and review['reviewer_task_id'].strip() != review['author_task_id'].strip(), 'execution distinct review task required')
             require(review.get('content_sha256') == protocol_digest({k: v for k, v in execution.items() if k != 'review'}), 'execution review digest mismatch')
             require(all(o.get('status') != 'planned' for o in outcomes if isinstance(o, dict)), 'unfinished candidate')
-        if closure == 'ready':
+        if analytic_ready:
+            route = 'analytic'
+            require(not receipts and not study_index, 'analytical-only closure requires no comparison studies or candidate receipts')
+            require(all(o.get('status') == 'proof_completed' and o.get('receipt_ids') == []
+                        for o in outcomes_by_candidate.values()), 'analytical-only outcomes must record completed proof')
+            proofs = execution.get('analytic_proofs')
+            if not isinstance(proofs, list):
+                raise ValueError('analytic_proofs must be a list')
+            proof_ids = set()
+            for proof in proofs:
+                key = proof['claim_id']
+                if key not in claims or key in proof_ids:
+                    raise ValueError('analytic_proofs must identify distinct ledger claims')
+                proof_ids.add(key)
+                require(proof.get('status') == 'completed' and claims[key].get('status') == 'passed',
+                        f'{key}: completed analytic proof and passed ledger claim required')
+                for field in ('domain', 'assumptions', 'boundary_or_counterexample', 'restricted_conclusion'):
+                    require(text(proof.get(field)), f'{key}: analytic proof {field} required')
+                assumptions = proof.get('assumption_ids')
+                require(isinstance(assumptions, list) and bool(assumptions) and all(text(x) for x in assumptions)
+                        and len(set(assumptions)) == len(assumptions)
+                        and set(assumptions) == set(claims[key].get('assumption_ids', [])),
+                        f'{key}: analytic proof must bind ledger assumptions')
+                require(proof.get('conclusion_kind') == 'restricted_derivation',
+                        f'{key}: analytic proof requires a restricted derivation conclusion')
+                check_files(proof.get('proof_evidence'), f'{key} analytic proof', nonempty=True)
+                check_files(proof.get('boundary_evidence'), f'{key} analytic boundary', nonempty=True)
+            require(bool(critical) and critical <= proof_ids, 'analytic proof missing critical claim coverage')
+            reviewed = review.get('proof_claims')
+            require(isinstance(reviewed, dict) and reviewed.keys() == proof_ids and all(text(x) for x in reviewed.values()),
+                    'independent review must explicitly cover each analytic proof')
+            warnings.append('Analytic proof coverage and evidence hashes do not certify mathematical validity.')
+        elif closure == 'ready':
+            route = 'comparison'
             require(any(c.get('baseline_id') is not None for c in candidates.values()), 'exception cannot claim ready')
             for base_id, base in candidates.items():
                 if base.get('baseline_id') is None:
                     base_outcome = next((o for o in outcomes if isinstance(o, dict) and o.get('candidate_id') == base_id), {})
                     require(base_outcome.get('status') in ('run', 'retained') and any(successful(r) for r in base_outcome.get('receipt_ids', [])), f'{base_id}: successful baseline receipt required')
             require(any(o.get('status') == 'retained' for o in outcomes if isinstance(o, dict)), 'retained candidate required')
+            for key in sorted(critical - covered):
+                errors.append(f'{key}: comparison coverage missing for critical claim')
         if closure == 'blocked': errors.append('execution closure is blocked')
-    except (TypeError, ValueError, OverflowError, OSError, RecursionError, KeyError) as exc:
+    except (TypeError, ValueError, OverflowError, OSError, RecursionError, KeyError, AttributeError) as exc:
         errors.append(f'invalid execution: {exc}')
-    result.update(passed=not errors, closure='blocked' if errors else closure)
+    result.update(passed=not errors, closure='blocked' if errors else closure, route=None if errors else route)
     return result
+
+
+def validated_analytic_proofs(root, ledger, studies, analytic_context):
+    """Recheck raw protocol and execution before a consumer can use proof coverage."""
+    if analytic_context is None:
+        return {}
+    if studies != []:
+        raise ValueError('analytic context requires an explicit empty comparison study list')
+    protocol, execution = analytic_context
+    result = check_readiness(root, protocol, execution, ledger, studies)
+    if not result['passed'] or result['closure'] != 'ready' or result['route'] != 'analytic':
+        raise ValueError('validated analytical-only closure required: ' + '; '.join(result['errors']))
+    return {proof['claim_id']: proof for proof in execution['analytic_proofs']}
+
+
+def binds_files(anchors, evidence):
+    return {(record['path'], record['sha256']) for record in evidence} <= {
+        (anchor['path'], anchor['sha256']) for anchor in anchors}

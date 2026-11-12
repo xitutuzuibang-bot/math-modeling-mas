@@ -115,12 +115,12 @@ class DeliveryV4Tests(unittest.TestCase):
         self.bundle = build_valid_bundle(self.root)
 
     def test_first_draft_v4_passes_new_gates(self):
-        result = gates.check_delivery_bundle(self.root, self.bundle)
+        result = gates.check_delivery_bundle(self.root, self.bundle, allow_legacy=True)
         self.assertTrue(result['passed'], result['errors'])
 
     def test_v4_missing_study_fails(self):
         self.bundle['comparison_studies'] = []
-        result = gates.check_delivery_bundle(self.root, self.bundle)
+        result = gates.check_delivery_bundle(self.root, self.bundle, allow_legacy=True)
         self.assertTrue(any('comparison' in e for e in result['errors']), result)
 
     def test_missing_critical_coverage_fails(self):
@@ -128,7 +128,7 @@ class DeliveryV4Tests(unittest.TestCase):
         study['claim_ids'] = ['unknown']
         study['review']['content_sha256'] = study_digest(study)
         (self.root/'study.json').write_text(json.dumps(study))
-        result = gates.check_delivery_bundle(self.root, self.bundle)
+        result = gates.check_delivery_bundle(self.root, self.bundle, allow_legacy=True)
         self.assertTrue(any('coverage' in e for e in result['errors']), result)
 
     def test_v3_requires_explicit_legacy(self):
@@ -148,15 +148,13 @@ class DeliveryV4Tests(unittest.TestCase):
                 self.assertTrue(any(field in error for error in result['errors']), result['errors'])
 
     def test_v4_abstract_minimum_cannot_be_downgraded(self):
-        baseline = gates.check_delivery_bundle(self.root, self.bundle)
+        baseline = gates.check_delivery_bundle(self.root, self.bundle, allow_legacy=True)
         self.assertTrue(baseline['passed'], baseline['errors'])
         self.bundle['abstract_min_schema_version'] = 1
-        for allow_legacy in (False, True):
-            with self.subTest(allow_legacy=allow_legacy):
-                result = gates.check_delivery_bundle(self.root, self.bundle, allow_legacy=allow_legacy)
-                self.assertFalse(result['passed'])
-                self.assertTrue(any('new delivery requires abstract_min_schema_version=2' in error
-                                    for error in result['errors']), result['errors'])
+        result = gates.check_delivery_bundle(self.root, self.bundle, allow_legacy=True)
+        self.assertFalse(result['passed'])
+        self.assertTrue(any('new delivery requires abstract_min_schema_version=2' in error
+                            for error in result['errors']), result['errors'])
 
     def test_revision_review_rejects_same_bytes_different_path(self):
         (self.root/'copy.pdf').write_bytes((self.root/'paper.pdf').read_bytes())
@@ -165,6 +163,6 @@ class DeliveryV4Tests(unittest.TestCase):
         review['after']['path'] = 'copy.pdf'
         review['review']['content_sha256'] = revision_digest(review)
         path.write_text(json.dumps(review), encoding='utf-8')
-        result = gates.check_delivery_bundle(self.root, self.bundle)
+        result = gates.check_delivery_bundle(self.root, self.bundle, allow_legacy=True)
         self.assertFalse(result['passed'])
         self.assertTrue(any('paper must identify after file' in error for error in result['errors']), result['errors'])

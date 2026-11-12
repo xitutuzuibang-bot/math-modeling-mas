@@ -6,9 +6,11 @@ import json
 import math
 from pathlib import Path
 if __package__:
-    from .quality_gates import sha256, within, check_requirements, check_assumptions, check_delivery_bundle
+    from .quality_gates import (sha256, within, check_requirements, check_assumptions, check_delivery_bundle,
+                                check_claim_ledger, check_result_index, check_verifications, check_formal_research)
 else:
-    from quality_gates import sha256, within, check_requirements, check_assumptions, check_delivery_bundle
+    from quality_gates import (sha256, within, check_requirements, check_assumptions, check_delivery_bundle,
+                               check_claim_ledger, check_result_index, check_verifications, check_formal_research)
 
 STAGES = ['intake', 'formulation', 'baseline', 'solving', 'verification', 'writing', 'audit', 'delivery']
 
@@ -37,7 +39,7 @@ def transition(root, state, next_stage, gate):
     if current not in STAGES or next_stage not in STAGES or STAGES.index(next_stage) != STAGES.index(current)+1:
         raise ValueError('stage skipping or implicit rollback prohibited')
     allowed = {'formulation': 'requirements', 'baseline': 'assumptions', 'solving': 'numeric',
-               'verification': 'numeric', 'writing': 'writing', 'audit': 'delivery', 'delivery': 'delivery'}
+               'verification': 'numeric', 'writing': 'writing', 'audit': 'audit_ready', 'delivery': 'delivery'}
     if gate.get('kind') != allowed[next_stage]:
         raise ValueError('wrong gate for requested stage')
     if gate['kind'] == 'numeric':
@@ -52,22 +54,58 @@ def transition(root, state, next_stage, gate):
             result = check_requirements(root, data, require_artifacts=False)
         elif gate['kind'] == 'assumptions':
             result = check_assumptions(data)
+        elif gate['kind'] == 'audit_ready':
+            if __package__:
+                from .self_audit import check_audit
+            else:
+                from self_audit import check_audit
+            def bound(item):
+                if not isinstance(item, dict):
+                    raise ValueError('audit readiness requires file bindings')
+                path = within(root, item['path'])
+                if not path.is_file() or not path.stat().st_size or sha256(path) != item['sha256']:
+                    raise ValueError('stale or missing audit input')
+                return path
+            paper = bound(data['paper'])
+            if paper.suffix.lower() != '.pdf':
+                raise ValueError('audit readiness requires a PDF')
+            import fitz
+            with fitz.open(paper) as doc:
+                if len(doc) == 0:
+                    raise ValueError('audit readiness requires a nonempty PDF')
+            inputs = data.get('inputs')
+            if not isinstance(inputs, list) or not inputs:
+                raise ValueError('audit readiness requires inputs')
+            for item in inputs:
+                bound(item)
+            precheck_path = bound(data['precheck'])
+            precheck = json.loads(precheck_path.read_text(encoding='utf-8-sig'))
+            if precheck.get('mode') != 'precheck' or not precheck.get('checks'):
+                raise ValueError('executed precheck required')
+            audited = {row.get('path'): row.get('sha256') for row in precheck.get('review', {}).get('files', [])}
+            if any(audited.get(row['path']) != row['sha256'] for row in [data['paper'], *inputs]):
+                raise ValueError('precheck must bind paper and inputs')
+            checked = check_audit(root, precheck)
+            result = {'passed': not checked['errors'], 'precheck': checked}
         elif gate['kind'] == 'writing':
-            from quality_gates import check_claim_ledger, check_result_index, check_verifications
-            claims = json.loads(within(root, data['claims']).read_text(encoding='utf-8-sig'))
-            index = json.loads(within(root, data['results']).read_text(encoding='utf-8-sig'))
-            checks = [check_claim_ledger(root, claims), check_result_index(root, index),
-                      check_verifications(data['verifications'], [x['claim_id'] for x in claims['claims'] if x['critical']], root=root)]
-            from reasoning_depth import check_reasoning_depth
-            dossier = json.loads(within(root, data['reasoning_depth']).read_text(encoding='utf-8-sig'))
-            checks.append(check_reasoning_depth(root, dossier, claims))
-            result = {'passed': all(x['passed'] for x in checks)}
+            try:
+                claims = json.loads(within(root, data['claims']).read_text(encoding='utf-8-sig'))
+                index = json.loads(within(root, data['results']).read_text(encoding='utf-8-sig'))
+                core = [claim['claim_id'] for claim in claims['claims'] if claim['critical']]
+                checks = {'claims': check_claim_ledger(root, claims), 'results': check_result_index(root, index),
+                          'verification': check_verifications(data['verifications'], core, root=root),
+                          'research': check_formal_research(root, data, claims)}
+            except (KeyError, OSError, TypeError) as exc:
+                raise ValueError(f'invalid writing manifest: {exc}') from exc
+            errors = [f'{key}: {error}' for key, check in checks.items() for error in check['errors']]
+            result = {'passed': all(check['passed'] for check in checks.values()), 'errors': errors, 'checks': checks}
         else:
-            if type(data.get('schema_version')) is not int or data.get('schema_version') != 4:
-                raise ValueError('release requires v4 bundle')
+            if type(data.get('schema_version')) is not int or data.get('schema_version') != 5:
+                raise ValueError('release requires v5 bundle')
             result = check_delivery_bundle(root, data)
     if not result['passed']:
-        raise ValueError('recomputed gate failed')
+        details = '; '.join(result.get('errors', []))
+        raise ValueError(f'recomputed gate failed: {details}' if details else 'recomputed gate failed')
     updated = copy.deepcopy(state)
     updated['stage'] = next_stage
     updated.setdefault('history', []).append({'from': current, 'to': next_stage, 'gate': gate, 'recomputed': result})

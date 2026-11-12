@@ -53,7 +53,7 @@ class AdversarialTests(unittest.TestCase):
                     self.assertFalse(g.check_assumptions(item)['passed'])
 
     def test_fake_version_cannot_select_legacy_profile(self):
-        for version in (None, False, 0, -1, '2', [], {}, 5, float('nan')):
+        for version in (None, False, 0, -1, '2', [], {}, 6, float('nan')):
             with self.subTest(version=version):
                 result = g.check_delivery_bundle('.', {'schema_version': version})
                 self.assertFalse(result['passed'])

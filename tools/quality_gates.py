@@ -940,16 +940,69 @@ def check_abstract_brief(root, brief, requirements, ledger, paper_path, minimum_
             "quality_profile": quality['profile'], "semantic_quality_certified": False}
 
 
+def check_formal_research(root, manifest, ledger, *, paper=None):
+    """Use the same validated research evidence for formal writing and release."""
+    if __package__:
+        from .reasoning_depth import check_reasoning_depth
+        from .research_handoff import check as check_handoff
+        from .research_protocol import check_readiness
+    else:
+        from reasoning_depth import check_reasoning_depth
+        from research_handoff import check as check_handoff
+        from research_protocol import check_readiness
+
+    errors, gates, documents = [], {}, {}
+
+    def load(path):
+        return json.loads(within(root, path).read_text(encoding="utf-8-sig"))
+
+    for key in ("research_protocol", "research_execution", "reasoning_depth", "research_handoff"):
+        try:
+            documents[key] = load(manifest[key])
+        except (KeyError, OSError, ValueError, TypeError) as exc:
+            errors.append(f"{key}: {exc}")
+    paths = manifest.get("comparison_studies")
+    studies = []
+    if (not isinstance(paths, list) or any(not isinstance(path, str) or not path.strip() for path in paths)
+            or len(set(paths)) != len(paths)):
+        errors.append("comparison_studies: distinct path list required")
+    else:
+        for path in paths:
+            try:
+                studies.append(load(path))
+            except (OSError, ValueError, TypeError) as exc:
+                errors.append(f"comparison_studies {path}: {exc}")
+    if isinstance(paths, list) and len(studies) == len(paths) and {"research_protocol", "research_execution"} <= documents.keys():
+        protocol, execution = documents["research_protocol"], documents["research_execution"]
+        readiness = check_readiness(root, protocol, execution, ledger, studies)
+        gates["research_readiness"] = readiness
+        errors.extend(f"research_readiness: {message}" for message in readiness["errors"])
+        if readiness["closure"] != "ready":
+            errors.append("research_readiness: formal research requires ready closure")
+        else:
+            analytic_context = (protocol, execution) if readiness["route"] == "analytic" else None
+            if "reasoning_depth" in documents:
+                gates["reasoning_depth"] = check_reasoning_depth(root, documents["reasoning_depth"], ledger, studies,
+                                                               analytic_context=analytic_context)
+            if "research_handoff" in documents:
+                gates["research_handoff"] = check_handoff(root, documents["research_handoff"], ledger, paper, studies,
+                                                          analytic_context=analytic_context)
+            for key in ("reasoning_depth", "research_handoff"):
+                if key in gates:
+                    errors.extend(f"{key}: {message}" for message in gates[key]["errors"])
+    return {"passed": not errors, "errors": errors, "gates": gates}
+
+
 @gate_boundary
 def check_delivery_bundle(root, bundle, allow_legacy=False):
     """One final gate: no downstream 'passed' if any upstream stage failed."""
     root = Path(root).resolve()
     errors, gates, source_data = [], {}, {}
     version = bundle.get("schema_version", 1)
-    if type(version) is not int or version not in (1, 2, 3, 4):
-        return {"passed": False, "errors": ["schema_version must be integer 1/2/3 (historical) or 4"], "gates": {}}
-    if version < 4 and not allow_legacy:
-        return {"passed": False, "errors": ["schema_version 1/2/3 requires explicit allow_legacy for historical inspection"], "gates": {}, "profile": f"historical-v{version}", "historical_inspection": False}
+    if type(version) is not int or version not in (1, 2, 3, 4, 5):
+        return {"passed": False, "errors": ["schema_version must be integer 1/2/3/4 (historical) or 5"], "gates": {}}
+    if version < 5 and not allow_legacy:
+        return {"passed": False, "errors": ["schema_version 1/2/3/4 requires explicit allow_legacy for historical inspection"], "gates": {}, "profile": f"historical-v{version}", "historical_inspection": False}
     abstract_minimum = bundle.get("abstract_min_schema_version", 2 if version == 4 else 1)
     if version == 4 and abstract_minimum != 2:
         errors.append("new delivery requires abstract_min_schema_version=2; downgrade only for explicit historical inspection")
@@ -1037,10 +1090,10 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
         else:
             from reasoning_depth import check_reasoning_depth
             from layout_quality import check_layout_quality
-        for key, checker in (
-            ("reasoning_depth", lambda data: check_reasoning_depth(root, data, source_data.get("claim_ledger", {}))),
-            ("layout_quality", lambda data: check_layout_quality(root, data)),
-        ):
+        checkers = [("layout_quality", lambda data: check_layout_quality(root, data))]
+        if version < 5:
+            checkers.append(("reasoning_depth", lambda data: check_reasoning_depth(root, data, source_data.get("claim_ledger", {}))))
+        for key, checker in checkers:
             try:
                 data = json.loads(within(root, bundle[key]).read_text(encoding="utf-8-sig"))
                 gates[key] = checker(data)
@@ -1061,10 +1114,8 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
     if version == 4:
         if __package__:
             from .comparison_study import check_comparison_study
-            from .revision_review import check_revision_review
         else:
             from comparison_study import check_comparison_study
-            from revision_review import check_revision_review
         ledger = source_data.get("claim_ledger", {})
         paths = bundle.get("comparison_studies")
         covered = set()
@@ -1085,12 +1136,54 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
         critical = {row.get("claim_id") for row in ledger.get("claims", []) if row.get("critical") is True}
         for claim in critical - covered:
             errors.append(f"comparison coverage missing for critical claim {claim}")
+    if version in (4, 5):
+        if __package__:
+            from .revision_review import check_revision_review
+        else:
+            from revision_review import check_revision_review
+        ledger = source_data.get("claim_ledger", {})
         try:
             review = json.loads(within(root, bundle["revision_review"]).read_text(encoding="utf-8-sig"))
             gates["revision_review"] = check_revision_review(root, review, ledger, bundle["paper"])
             errors.extend(f"revision_review: {message}" for message in gates["revision_review"]["errors"])
         except (KeyError, OSError, ValueError, TypeError) as exc:
             errors.append(f"revision_review: {exc}")
+    if version == 5:
+        # Keep fail-closed until format and dependency-graph checks are wired.
+        errors.append("v5 integration incomplete: format and dependency graph gates required")
+        research = check_formal_research(root, bundle, ledger, paper=bundle.get("paper"))
+        errors.extend(research["errors"])
+        gates.update(research["gates"])
+        try:
+            audit = json.loads(within(root, bundle["self_audit"]).read_text(encoding="utf-8-sig"))
+        except (KeyError, OSError, ValueError, TypeError) as exc:
+            errors.append(f"self_audit: {exc}")
+        else:
+            if __package__:
+                from .self_audit import check_audit
+            else:
+                from self_audit import check_audit
+            expected = None
+            try:
+                prov = json.loads(within(root, bundle["provenance"]).read_text(encoding="utf-8-sig"))
+                ref = prov["self_audit_skill_snapshot_lock"]
+                packet_path = within(root, ref["packet_path"])
+                if sha256(packet_path) != ref["packet_sha256"]:
+                    raise ValueError("auditor packet hash mismatch")
+                packet = json.loads(packet_path.read_text(encoding="utf-8-sig"))
+                if packet.get("role") != "auditor":
+                    raise ValueError("packet is not auditor role")
+                rows = [row for row in packet.get("skills", []) if row.get("id") == "shumo-ai-zicha"]
+                if len(rows) != 1 or rows[0].get("lock_sha256") != ref["lock_sha256"]:
+                    raise ValueError("auditor packet skill lock mismatch")
+                expected = ref["lock_sha256"]
+            except (KeyError, OSError, ValueError, TypeError) as exc:
+                errors.append(f"self_audit provenance: {exc}")
+            audit_result = check_audit(root, audit, final=True, expected_skill_lock_sha256=expected)
+            gates["self_audit"] = audit_result
+            errors.extend(f"self_audit: {message}" for group in ("errors", "pending_checks", "release_blockers", "missing_formats") for message in audit_result[group])
+            if not audit_result["passed"] and not any(e.startswith("self_audit:") for e in errors):
+                errors.append("self_audit: review has unresolved issues")
     try:
         provenance = json.loads(within(root, bundle["provenance"]).read_text(encoding="utf-8-sig"))
         if not provenance.get("system_commit") or not provenance.get("skill_lock_sha256") or not provenance.get("question_inputs"):
@@ -1113,8 +1206,8 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
     except (KeyError, OSError, ValueError) as exc:
         errors.append(f"paper: {exc}")
     return {"passed": not errors, "errors": errors, "gates": gates,
-            "profile": f"historical-v{version}" if version < 4 else "hardened-v4",
-            "historical_inspection": version < 4}
+            "profile": f"historical-v{version}" if version < 5 else "hardened-v5",
+            "historical_inspection": version < 5}
 
 
 def snapshot_provenance(system_root, question_paths, run_root):

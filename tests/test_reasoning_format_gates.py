@@ -16,7 +16,7 @@ spec.loader.exec_module(gates)
 
 class NewGateTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(dir=TOOL.parent.parent / "tests")
+        self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.pdf = self.root / "paper.pdf"
         (self.root / "rules.pdf").write_bytes(b"official format snapshot fixture")
