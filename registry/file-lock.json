@@ -3487,11 +3487,11 @@
     },
     {
       "path": "docs/self-audit-integration.md",
-      "sha256": "6980090c383960296924d70c5477112ab39041457cfc83d1988cff21731a5d54"
+      "sha256": "9780300e2a34a20985d88b32e2a8a6b0965ed7a937748d544e6301c67371e091"
     },
     {
       "path": "docs/research-protocol.md",
-      "sha256": "083a35ada301277c77c4c38162329c0662063814880fa3d92dd5ca9ab14fff8e"
+      "sha256": "9be9f24e6c430626c8e6025ea94dfba33194c7b5f8bf6077723b7451a5474418"
     },
     {
       "path": "docs/source-bound-format.md",

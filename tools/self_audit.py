@@ -21,7 +21,8 @@ def summarize_findings(audit):
     return {'total': len(unique), 'by_priority': {p: sum(x.get('priority') == p for x in unique.values()) for p in ('P0','P1','P2','P3')}, 'by_status': {s: sum(x.get('status') == s for x in unique.values()) for s in STATUSES}}
 
 
-def _check_audit(root: Path, audit: dict, *, final: bool = False, expected_skill_lock_sha256=None) -> dict:
+def _check_audit(root: Path, audit: dict, *, final: bool = False, expected_skill_lock_sha256=None,
+                 verify_artifacts=True) -> dict:
     root = Path(root).resolve()
     errors, warnings, pending, blockers = [], [], [], []
     def rows(key):
@@ -211,7 +212,8 @@ def _check_audit(root: Path, audit: dict, *, final: bool = False, expected_skill
                 errors.append('ledger path does not match actual audit')
         except (OSError, ValueError):
             errors.append('ledger path does not identify actual audit')
-    artifact_paths = {(root / x['path']).resolve() for x in rows('artifacts') if isinstance(x.get('path'), str)}
+    artifacts = rows('artifacts') if verify_artifacts else []
+    artifact_paths = {(root / x['path']).resolve() for x in artifacts if isinstance(x.get('path'), str)}
     for item in files:
         path = item.get('path', '')
         if path in seen: errors.append('duplicate reviewed file')
@@ -224,7 +226,6 @@ def _check_audit(root: Path, audit: dict, *, final: bool = False, expected_skill
             errors.append(f"{c.get('id')}: evidence must reference a reviewed file")
     human = review.get('human_review')
     if not isinstance(human, dict) or human.get('status') != 'completed' or not verified_reference(human.get('evidence')): pending.append('human review not evidenced')
-    artifacts = audit.get('artifacts', []) if isinstance(audit.get('artifacts'), list) else []
     for a in artifacts:
         binding(a, 'artifact')
         if isinstance(outputs, dict) and isinstance(outputs.get('reports'), list) and isinstance(a.get('path'), str) and (root / a['path']).resolve() not in {(root / x).resolve() for x in outputs['reports'] if isinstance(x, str)}:
@@ -240,8 +241,10 @@ def _check_audit(root: Path, audit: dict, *, final: bool = False, expected_skill
     return {'passed':passed, 'errors':errors, 'warnings':warnings, 'pending_checks':pending, 'release_blockers':blockers, 'missing_formats':missing, 'semantic_truth_certified':False}
 
 
-def check_audit(root: Path, audit: dict, *, final: bool = False, expected_skill_lock_sha256=None) -> dict:
+def check_audit(root: Path, audit: dict, *, final: bool = False, expected_skill_lock_sha256=None,
+                verify_artifacts=True) -> dict:
     try:
-        return _check_audit(root, audit, final=final, expected_skill_lock_sha256=expected_skill_lock_sha256)
+        return _check_audit(root, audit, final=final, expected_skill_lock_sha256=expected_skill_lock_sha256,
+                            verify_artifacts=verify_artifacts)
     except (TypeError, ValueError, KeyError, OSError, AttributeError) as exc:
         return {'passed': False, 'errors': [f'malformed audit: {exc}'], 'warnings': [], 'pending_checks': [], 'release_blockers': [], 'missing_formats': [], 'semantic_truth_certified': False}

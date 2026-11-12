@@ -1,6 +1,7 @@
 """Validate the run's frozen audit, generated reports and visual dependencies."""
 import json
 from pathlib import Path, PurePosixPath
+import unicodedata
 from zipfile import BadZipFile, ZipFile
 
 if __package__:
@@ -10,7 +11,8 @@ if __package__:
     from .reference_policy import effective_policy, exemplar_guide
     from .run_control import check_audit_ready
     from .self_audit import FORMATS, check_audit
-    from .self_audit_report import REPORT_NAMES, RETAINED_SOURCE_NAMES, WRITING_DIMENSIONS, content_digest, render_audit
+    from .self_audit_report import (REPORT_NAMES, RETAINED_SOURCE_NAMES, WRITING_DIMENSIONS,
+                                    _docx_parts, _html_document, _sections, content_digest, render_audit)
 else:
     from layout_quality import review_digest
     from palette_contract import check_figure_palette, palette_table_digest
@@ -18,7 +20,8 @@ else:
     from reference_policy import effective_policy, exemplar_guide
     from run_control import check_audit_ready
     from self_audit import FORMATS, check_audit
-    from self_audit_report import REPORT_NAMES, RETAINED_SOURCE_NAMES, WRITING_DIMENSIONS, content_digest, render_audit
+    from self_audit_report import (REPORT_NAMES, RETAINED_SOURCE_NAMES, WRITING_DIMENSIONS,
+                                   _docx_parts, _html_document, _sections, content_digest, render_audit)
 
 
 def _text(value):
@@ -297,15 +300,17 @@ def check_figure_dependencies(root, bundle, layout):
     return {'passed': not errors, 'errors': errors, 'accessibility_certified': False}
 
 
-def _report_file(path, format_name, digest, expected):
+def _report_file(path, format_name, digest, expected, sections):
     suffix = format_name if format_name in ('html', 'docx') else 'pdf'
     if path.suffix.lower() != '.' + suffix:
         raise ValueError(f"{path.name}: report file does not have the declared {format_name} extension")
     if format_name == 'docx':
         try:
+            contents = _docx_parts(sections)
             with ZipFile(path) as docx:
-                docx.getinfo('[Content_Types].xml')
-                text = docx.read('word/document.xml').decode('utf-8')
+                names = docx.namelist()
+                actual = {name: docx.read(name).decode('utf-8') for name in contents}
+                text = actual['word/document.xml']
         except (BadZipFile, KeyError, UnicodeError) as exc:
             raise ValueError(f"{path.name}: invalid DOCX report") from exc
     elif format_name == 'html':
@@ -314,18 +319,29 @@ def _report_file(path, format_name, digest, expected):
             raise ValueError(f"{path.name}: invalid HTML report")
     else:
         import fitz
+        def normalized(value):
+            return ''.join(unicodedata.normalize('NFKC', value).split())
         try:
             with fitz.open(path) as pdf:
                 if not pdf.is_pdf or pdf.needs_pass or pdf.page_count == 0:
                     raise ValueError(f"{path.name}: report PDF must be readable and nonempty")
-                text = ''.join(part for page in pdf for part in page.get_text().split())
+                text = normalized(''.join(page.get_text() for page in pdf))
         except RuntimeError as exc:
             raise ValueError(f"{path.name}: invalid report PDF") from exc
         if digest not in text or expected not in text:
             raise ValueError(f"{path.name}: PDF audit content or external skill lock binding absent or stale")
+        expected_text = normalized('自查报告' + ''.join(title + ''.join(lines) for title, lines in sections))
+        if text != expected_text:
+            raise ValueError(f"{path.name}: PDF report content differs from the rendered ledger sections")
         return
     if f"审查内容 SHA-256：{digest}" not in text or f"调用方提供的技能锁 SHA-256：{expected}" not in text:
         raise ValueError(f"{path.name}: report content or external skill lock binding absent or stale")
+    if format_name == 'docx':
+        matches = len(names) == len(contents) and set(names) == set(contents) and actual == contents
+    else:
+        matches = text == _html_document(sections)
+    if not matches:
+        raise ValueError(f"{path.name}: report content differs from the rendered ledger sections")
 
 
 @gate_boundary
@@ -342,6 +358,7 @@ def check_final_manifest(root, bundle, audit, layout, *, expected_skill_lock_sha
     if _load(ledger_path) != audit:
         raise ValueError("manifest must bind the actual final audit ledger")
     digest = content_digest(audit)
+    sections = _sections(root, audit, expected_skill_lock_sha256=expected_skill_lock_sha256)
     roles = {bundle[key]: role for key, role in (
         ('self_audit', 'ledger'), ('paper', 'paper'), ('provenance', 'provenance'),
         ('figure_argument', 'figure_config'), ('layout_quality', 'visual_review'))}
@@ -364,7 +381,7 @@ def check_final_manifest(root, bundle, audit, layout, *, expected_skill_lock_sha
         if report['derived_from'] != digest or report['validation_skill_lock_sha256'] != expected_skill_lock_sha256:
             raise ValueError(f"{path.name}: stale derived_from or auditor packet skill lock digest")
         if format_name in ('docx', 'html'):
-            _report_file(path, format_name, digest, expected_skill_lock_sha256)
+            _report_file(path, format_name, digest, expected_skill_lock_sha256, sections)
         roles[report['path']] = 'report'
         reports[format_name] = report
     if set(reports) != set(required):
@@ -385,8 +402,8 @@ def check_final_manifest(root, bundle, audit, layout, *, expected_skill_lock_sha
             if source_name in roles:
                 raise ValueError(f"{format_name}: retained source conflicts with another manifest role")
             roles[source_name] = 'report_source'
-            _report_file(source, source_format, digest, expected_skill_lock_sha256)
-        _report_file(_path(root, report['path']), format_name, digest, expected_skill_lock_sha256)
+            _report_file(source, source_format, digest, expected_skill_lock_sha256, sections)
+        _report_file(_path(root, report['path']), format_name, digest, expected_skill_lock_sha256, sections)
     declared_reports = [_path(root, path) for path in outputs['reports']]
     report_paths = {_path(root, path) for path, role in roles.items() if role in ('report', 'report_source')}
     if set(declared_reports) != report_paths or len(declared_reports) != len(report_paths):

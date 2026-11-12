@@ -27,6 +27,14 @@ def bind_run_budget(root, execution, *, usage=(), constraints=None):
     return budget
 
 
+def bind_study_lineage(study, row, ledger):
+    from tools.comparison_study import review_digest, ledger_digest
+    from tools.result_lineage import lineage_digest
+
+    study['result_claim_ids'][0]['lineage_sha256'] = lineage_digest(row)
+    study['review'].update(content_sha256=review_digest(study), ledger_sha256=ledger_digest(ledger))
+
+
 class ResearchProtocolTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -249,10 +257,11 @@ class ResearchProtocolTests(unittest.TestCase):
             'import csv, sys\n'
             'with open(sys.argv[1], newline="") as source, open(sys.argv[2], "w", newline="") as target:\n'
             '    reader = csv.DictReader(source)\n'
-            '    writer = csv.DictWriter(target, reader.fieldnames)\n'
+            '    writer = csv.DictWriter(target, reader.fieldnames + ["physical"])\n'
             '    writer.writeheader()\n'
             '    for row in reader:\n'
             '        row["value"] = float(row["value"]) - int(sys.argv[3])\n'
+            '        row["physical"] = 10 * float(row["value"])\n'
             '        writer.writerow(row)\n', encoding='utf-8')
         def rec(name):
             return {'path': name, 'sha256': hashlib.sha256((self.root / name).read_bytes()).hexdigest()}
@@ -266,9 +275,22 @@ class ResearchProtocolTests(unittest.TestCase):
         rt = run_candidate(self.root, self.protocol, 'T', argv['T'], 'trial.csv')
         study['baseline_receipt_id'] = rb['id']
         study['candidate_receipt_id'] = rt['id']
-        study['review']['content_sha256'] = review_digest(study)
         digest = protocol_digest(self.protocol)
-        index_bytes = json.dumps({'results': [{'claim_id': 'C1', 'requirement_id': 'Q1', 'status': 'passed', 'outputs': [rec('trial.csv')]}]}).encode('utf-8')
+        result = {'claim_id': 'C1', 'requirement_id': 'Q1', 'status': 'passed', 'outputs': [rec('trial.csv')],
+                  'output_lineage': {'trial.csv': {'kind': 'receipt', 'receipt_id': rt['id']}},
+                  'values': {
+                      'objective': {'display': '3.0000', 'unit': 'u', 'condition': 'candidate maximum',
+                                    'lineage': {'receipt_id': rt['id'], 'metric': 'value', 'decimals': 4}},
+                      'physical': {'display': '20.0', 'unit': 'mm', 'condition': 'candidate physical column mean',
+                                   'lineage': {'receipt_id': rt['id'], 'column': 'physical',
+                                               'aggregation': 'mean', 'decimals': 1}},
+                      'change': {'display': '-1.00', 'unit': 'u', 'condition': 'candidate minus baseline',
+                                 'lineage': {'decimals': 2, 'offset': 0, 'terms': [
+                                     {'source': {'receipt_id': rt['id'], 'metric': 'value'}, 'coefficient': 1},
+                                     {'source': {'receipt_id': rb['id'], 'metric': 'value'}, 'coefficient': -1}]}}
+                  }}
+        bind_study_lineage(study, result, self.ledger)
+        index_bytes = json.dumps({'results': [result]}).encode('utf-8')
         (self.root / 'result-index.json').write_bytes(index_bytes)
         self.execution['result_indexes'] = [{'path': 'result-index.json', 'sha256': hashlib.sha256(index_bytes).hexdigest()}]
         self.execution['protocol_sha256'] = digest
@@ -287,6 +309,53 @@ class ResearchProtocolTests(unittest.TestCase):
         result = self.readiness()
         self.assertTrue(result['passed'], result['errors'])
         self.assertEqual(result['closure'], 'ready')
+
+    def test_value_lineage_requires_review_of_derivation_changes(self):
+        self.make_compared_execution()
+        path = self.root / 'result-index.json'
+        index = json.loads(path.read_text(encoding='utf-8'))
+        index['results'][0]['values']['objective']['lineage']['decimals'] = 1
+        index['results'][0]['values']['objective']['display'] = '3.0'
+        self.execution['result_indexes'] = [self.evidence(path.name, json.dumps(index))]
+        self.sign_execution()
+        result = self.readiness()
+        self.assertFalse(result['passed'], result)
+        self.assertIn('differs from the reviewed study', ' '.join(result['errors']))
+
+    def test_workbook_projection_recomputes_actual_cells_from_receipt(self):
+        from openpyxl import Workbook
+
+        self.make_compared_execution()
+        index = json.loads((self.root / 'result-index.json').read_text(encoding='utf-8'))
+        row = index['results'][0]
+        workbook = Workbook()
+        worksheet = workbook.active
+        worksheet.title = 'Physical'
+        worksheet.append(['row', 'measurement'])
+        worksheet.append([1, 10.0])
+        worksheet.append([2, 30.0])
+        path = self.root / 'result.xlsx'
+        workbook.save(path)
+        receipt_id = self.studies[0]['candidate_receipt_id']
+        row['outputs'].append({'path': path.name, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
+        row['output_lineage'][path.name] = {'kind': 'xlsx_projection', 'sheets': {
+            'Physical': {'receipt_id': receipt_id, 'columns': {'row': {'ordinal': True},
+                'measurement': {'source': 'physical', 'scale': 1, 'offset': 0, 'decimals': 1}}}}}
+        bind_study_lineage(self.studies[0], row, self.ledger)
+        self.execution['study_sha256']['S'] = protocol_digest(self.studies[0])
+        self.execution['result_indexes'] = [self.evidence('result-index.json', json.dumps(index))]
+        self.sign_execution()
+        result = self.readiness()
+        self.assertTrue(result['passed'], result['errors'])
+
+        worksheet['B2'] = 999
+        workbook.save(path)
+        row['outputs'][-1]['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+        self.execution['result_indexes'] = [self.evidence('result-index.json', json.dumps(index))]
+        self.sign_execution()
+        result = self.readiness()
+        self.assertFalse(result['passed'], result)
+        self.assertIn('workbook projection', ' '.join(result['errors']))
 
     def test_ready_can_retain_winning_baseline_and_reject_challenger(self):
         self.protocol['evaluation']['direction'] = 'max'

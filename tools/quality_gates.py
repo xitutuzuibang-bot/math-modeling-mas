@@ -1164,6 +1164,15 @@ def check_formal_research(root, manifest, ledger, *, paper=None):
                 delivered_index = within(root, manifest["results"])
                 if not any(within(root, record["path"]) == delivered_index for record in execution["result_indexes"]):
                     raise ValueError("formal result index differs from the index bound to the executed comparison")
+                rows = {row["claim_id"]: row for row in load(manifest["results"])["results"]}
+                for claim in ledger["claims"]:
+                    claim_id = claim["claim_id"]
+                    if claim.get("critical") and claim_id not in rows:
+                        raise ValueError(f"formal result index omits comparison claim {claim_id}")
+                    for mention in claim.get("paper_mentions", []):
+                        value = rows.get(claim_id, {}).get("values", {}).get(mention["value_key"])
+                        if value is None or any(value.get(field) != mention.get(field) for field in ("unit", "condition")):
+                            raise ValueError(f"{claim_id}: paper mention unit or condition differs from result lineage")
             except (KeyError, OSError, ValueError, TypeError) as exc:
                 readiness["errors"].append(f"results: {exc}")
                 readiness.update(passed=False, closure="blocked", route=None)

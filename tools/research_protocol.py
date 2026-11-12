@@ -381,9 +381,11 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
         if __package__:
             from .experiment_runner import validate_receipt
             from .comparison_study import check_execution_binding
+            from .result_lineage import check_result_lineage, lineage_digest
         else:
             from experiment_runner import validate_receipt
             from comparison_study import check_execution_binding
+            from result_lineage import check_result_lineage, lineage_digest
         def successful(rid):
             return rid in index and validate_receipt(root, index[rid], protocol)['passed']
         retained_studies = set()
@@ -431,6 +433,7 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
                 else:
                     errors.append(f'{cid}: failure requires diagnosis and alternative or explicit stop')
         covered = set()
+        result_receipts = {}
         intervention_completed = False
         for sid in study_index if closure == 'ready' else retained_studies:
             study = study_index[sid]
@@ -447,6 +450,28 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
             if len(errors) == before:
                 covered.update(study['claim_ids'])
                 intervention_completed |= study['study_type'] in ('single_factor', 'joint_intervention')
+                if closure == 'ready':
+                    for ref in study['result_claim_ids']:
+                        key = (ref['claim_id'], ref['requirement_id'])
+                        row = result_rows.get(key)
+                        if row is None:
+                            continue
+                        try:
+                            if ref.get('lineage_sha256') != lineage_digest(row):
+                                raise ValueError('derivation contract differs from the reviewed study')
+                            result_receipts.setdefault(key, set()).update(
+                                study[role + '_receipt_id'] for role in ('baseline', 'candidate'))
+                        except (KeyError, TypeError, ValueError, AttributeError) as exc:
+                            errors.append(f'{sid}/{key}: result lineage: {exc}')
+        if closure == 'ready' and study_index:
+            for key, row in result_rows.items():
+                try:
+                    ids = result_receipts.get(key)
+                    if not ids:
+                        raise ValueError('no validated study binds this result')
+                    check_result_lineage(root, row, {receipt_id: index[receipt_id] for receipt_id in ids})
+                except (KeyError, TypeError, ValueError, OSError, OverflowError, AttributeError) as exc:
+                    errors.append(f'{key}: result lineage: {exc}')
 
         require(closure in ('ready', 'exploratory', 'blocked'), 'invalid closure')
         review = execution.get('review') if isinstance(execution.get('review'), dict) else {}

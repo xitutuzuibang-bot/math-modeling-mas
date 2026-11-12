@@ -31,7 +31,8 @@ def content_digest(audit):
 
 
 def _sections(root, audit, *, expected_skill_lock_sha256=None):
-    validation = check_audit(root, audit, final=False, expected_skill_lock_sha256=expected_skill_lock_sha256)
+    validation = check_audit(root, audit, expected_skill_lock_sha256=expected_skill_lock_sha256,
+                             verify_artifacts=False)
     findings = {f.get('id'): f for f in audit.get('findings', []) if isinstance(f, dict) and f.get('id')}
     summary = summarize_findings(audit)
     summary['by_status'] = dict(sorted(summary['by_status'].items()))
@@ -108,16 +109,23 @@ def _sections(root, audit, *, expected_skill_lock_sha256=None):
             evidence.append(f'{label}：{record.get("description", "") or "未记录"}；证据：{refs_text or "未记录"}')
     evidence += [f"人工审查记录：{review.get('human_review',{}).get('status','pending')}；证据：{review.get('human_review',{}).get('evidence','')}"]
     evidence += ['未检查与待核实：'] + (incomplete or ['未记录待核实项；不代表审查结论正确。'])
+    conclusion = ('台账结论: 台账证据检查通过，最终交付另行复核。' if validation['passed']
+                  else '台账结论: 台账证据有未通过或待核实项，需复核。')
     return [
-        ('审查概况及审查范围与要求', [f"模式: { {'precheck':'预检','full':'完整自查'}.get(audit.get('mode'),audit.get('mode','unknown')) } ({audit.get('mode','unknown')})", '结构检查: ' + ('passed' if validation['passed'] else '未通过或待核实'), f"唯一问题数: {summary['total']}", '优先级计数: ' + '；'.join(f'{k} {v}项' for k,v in summary['by_priority'].items()), '状态计数: ' + '；'.join(f'{status_names.get(k,k)} ({k}) {v}项' for k,v in summary['by_status'].items()), '结构检查不证明数学结论或审核独立性。', '审查内容 SHA-256：' + content_digest(audit), '调用方提供的技能锁 SHA-256：' + (expected_skill_lock_sha256 or '未提供')] + (scope or ['范围未记录'])),
+        ('审查概况及审查范围与要求', [f"模式: { {'precheck':'预检','full':'完整自查'}.get(audit.get('mode'),audit.get('mode','unknown')) } ({audit.get('mode','unknown')})", '结构检查: ' + ('passed' if validation['passed'] else '未通过或待核实'), f"唯一问题数: {summary['total']}", '优先级计数: ' + '；'.join(f'{k} {v}项' for k,v in summary['by_priority'].items()), '状态计数: ' + '；'.join(f'{status_names.get(k,k)} ({k}) {v}项' for k,v in summary['by_status'].items()), conclusion, '结构检查不证明数学结论或审核独立性。', '审查内容 SHA-256：' + content_digest(audit), '调用方提供的技能锁 SHA-256：' + (expected_skill_lock_sha256 or '未提供')] + (scope or ['范围未记录'])),
         ('论文顺序的问题详情', [detail(f) for f in paper] or ['无已记录问题']),
         ('六模块与写作维度汇总', modules),
         ('优先级顺序整改清单', [detail(f) for f in priority] or ['无已记录问题']),
         ('证据与方法附录：未检查与待核实', evidence)]
 
+def _html_document(sections):
+    body = ''.join('<section><h2>' + html.escape(title) + '</h2>' +
+                   ''.join('<p>' + html.escape(str(line)) + '</p>' for line in lines) + '</section>'
+                   for title, lines in sections)
+    return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>自查报告</title><style>body{font-family:Arial,sans-serif;max-width:52em;margin:2em auto;line-height:1.6}p{overflow-wrap:anywhere}h2{break-after:avoid}@media print{body{margin:0;max-width:none}section{break-inside:auto}p{break-inside:avoid}@page{size:A4;margin:25mm}}</style><h1>自查报告</h1>' + body + '</html>'
 
 
-def _docx(path, sections):
+def _docx_parts(sections):
     paragraphs = ['<w:p><w:pPr><w:keepNext/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="36"/></w:rPr><w:t>自查报告</w:t></w:r></w:p>']
     for title, lines in sections:
         paragraphs.append('<w:p><w:pPr><w:keepNext/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t>' + escape(title) + '</w:t></w:r></w:p>')
@@ -125,10 +133,17 @@ def _docx(path, sections):
             paragraphs.append('<w:p><w:r><w:t xml:space="preserve">' + escape(line) + '</w:t></w:r></w:p>')
     body = ''.join(paragraphs)
     document = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417"/></w:sectPr></w:body></w:document>'
+    return {
+        '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+        '_rels/.rels': '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+        'word/document.xml': document,
+    }
+
+
+def _docx(path, sections):
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
-        z.writestr('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
-        z.writestr('_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')
-        z.writestr('word/document.xml', document)
+        for name, contents in _docx_parts(sections).items():
+            z.writestr(name, contents)
 
 
 def _word_pdf(docx, pdf):
@@ -179,10 +194,8 @@ def render_audit(root: Path, audit: dict, output_dir: str, formats: list[str], *
     with tempfile.TemporaryDirectory(prefix='audit-render-') as tmp:
         temp = Path(tmp)
         md = '# 自查报告\n\n' + '\n'.join('## ' + title + '\n\n' + '\n\n'.join(lines) + '\n' for title, lines in sections)
-        body = ''.join('<section><h2>' + html.escape(title) + '</h2>' + ''.join('<p>' + html.escape(str(line)) + '</p>' for line in lines) + '</section>' for title, lines in sections)
-        htmltext = '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>自查报告</title><style>body{font-family:Arial,sans-serif;max-width:52em;margin:2em auto;line-height:1.6}p{overflow-wrap:anywhere}h2{break-after:avoid}@media print{body{margin:0;max-width:none}section{break-inside:auto}p{break-inside:avoid}@page{size:A4;margin:25mm}}</style><h1>自查报告</h1>' + body + '</html>'
         (temp/'audit.md').write_text(md, encoding='utf-8')
-        (temp/'audit.html').write_text(htmltext, encoding='utf-8')
+        (temp/'audit.html').write_text(_html_document(sections), encoding='utf-8')
         docx_source = temp / 'audit.docx'
         def ensure_docx():
             if not docx_source.exists():

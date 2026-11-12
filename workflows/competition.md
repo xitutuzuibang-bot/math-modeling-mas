@@ -65,7 +65,7 @@
 
 早期盘点、试算和草稿用 `--task-phase exploratory --output drafts/<任务ID>`。用 `artifact_pipeline.py render` 将正文渲染到该目录，再从该目录用项目原有 XeLaTeX 流程编译，保留探索标记、PDF 和编译日志。探索稿不推进正式写作和交付；若缺对照且预算或条件不足，保留实际发现与限制。仅纯解析范围可凭已完成、独立复核的受限证明达到 ready。主控在 `state.research` 保存真实计划、执行与闭合状态，在 `state.audit` 记录预查、包、账本和最终清单。
 
-`templates/writing-gate.json` 是 verification → writing 和正式写作包的共同接口。`verifications` 复制实际核验条目数组，其他文档按相对路径引用。`outliner` 传 `--writing-manifest`；正式正文、摘要及润色包从就绪大纲的 `research_review.writing_manifest` 读取同一清单。写作前按 [研究交接](../docs/research-handoff.md) 核查结论论证、最强异议及边界；最终交付在实际 PDF 上查正文论证片段。
+`templates/writing-gate.json` 是 verification → writing 和正式写作包的共同接口。`verifications` 复制实际核验条目数组，其他文档按相对路径引用。比较结果逐个附件和展示值绑定已复核的回执及[可重算的转换](../docs/research-protocol.md)，并在 study 审核中固定换算、单位和适用条件。`outliner` 传 `--writing-manifest`，正式正文、摘要及润色包从就绪大纲的 `research_review.writing_manifest` 读取同一清单。写作前按 [研究交接](../docs/research-handoff.md) 核查结论论证、最强异议及边界，最终交付在实际 PDF 上查正文论证片段。
 
 ## MATLAB 绘图分支
 

@@ -25,7 +25,7 @@
   "research": {"plan": null, "protocol": null, "execution": null, "closure": "pending", "comparison_studies": [], "writing_manifest": null},
   "audit": {"readiness": null, "packet": null, "ledger": null, "final_manifest": null},
   "writing": {"outline": null, "outline_status": "pending", "draft": null, "style_pass": null, "mandatory_skill": "shuorenhua"},
-  "figures": {"plan": null, "manifest": null, "visual_review": null, "preference": "rich meaningful 3D, muted coherent colors"},
+  "figures": {"plan": null, "manifest": null, "visual_review": null, "preference": "Use meaningful 3D when it adds evidence. Use user_ember_v1 for ordered nonnegative values. Use a neutral zero-centered diverging palette for signed quantities when sign matters. Label absolute magnitudes explicitly."},
   "human_checks": [],
   "unresolved": [],
   "next_action": "Inspect actual tools and available problem materials; ask only for missing requirements."

@@ -120,6 +120,17 @@ def build_release(root, route):
     index = {'results': [{'claim_id': 'C1', 'requirement_id': 'Q1', 'status': 'passed',
         'values': {'result': {'display': display}}, 'dependencies': dependencies,
         'outputs': [binding(root, path) for path in result_paths]}]}
+    if compared:
+        trial_id = study['candidate_receipt_id']
+        row = index['results'][0]
+        row['output_lineage'] = {
+            'trial.csv': {'kind': 'receipt', 'receipt_id': trial_id},
+            'result.csv': {'kind': 'csv_projection', 'receipt_id': trial_id,
+                           'columns': {'time': {'ordinal': True}, 'value': 'value'}},
+        }
+        row['values']['result'].update(unit=unit, condition=condition,
+            lineage={'receipt_id': trial_id, 'metric': 'value', 'decimals': 4})
+        test_research_protocol.bind_study_lineage(study, row, ledger)
     write_json(root, bundle['results'], index)
     write_json(root, bundle['claim_ledger'], ledger)
     write_json(root, bundle['verification'], {'core_claims': ['C1'], 'verifications': [{
@@ -131,8 +142,6 @@ def build_release(root, route):
     bundle.update(research_protocol='research-protocol.json', research_execution='research-execution.json',
                   research_handoff='research-handoff.json', comparison_studies=[])
     if compared:
-        from tools.comparison_study import review_digest
-        study['review'].update(content_sha256=review_digest(study), ledger_sha256=abstract_quality.ledger_digest(ledger))
         write_json(root, 'study.json', study)
         bundle['comparison_studies'].append('study.json')
         research.execution.update(study_sha256={'S': protocol_digest(study)},
@@ -331,6 +340,37 @@ class FullV5ReleaseTests(unittest.TestCase):
         rejected = quality_gates.check_delivery_bundle(self.root, bundle)
         self.assertFalse(rejected['passed'])
         self.assertTrue(any('result index' in error for error in rejected['errors']), rejected['errors'])
+
+    def test_detached_output_and_false_display_fail_despite_refreshed_hashes(self):
+        from tools.run_control import check_writing
+
+        bundle = build_release(self.root, 'comparison')
+        path = bundle['results']
+        index = read_json(self.root, path)
+        execution = read_json(self.root, bundle['research_execution'])
+        manifest = read_json(self.root, 'writing.json')
+        self.assertTrue(check_writing(self.root, manifest)['passed'])
+        for fault in ('unrelated output', 'false display with the executed output present', 'forged projection'):
+            with self.subTest(fault=fault):
+                import copy
+                changed = copy.deepcopy(index)
+                row = changed['results'][0]
+                if fault == 'unrelated output':
+                    (self.root / 'unrelated.csv').write_text('time,value\n1,999\n2,999\n', encoding='utf-8')
+                    row['outputs'] = [binding(self.root, 'unrelated.csv')]
+                elif fault == 'false display with the executed output present':
+                    row['values']['result']['display'] = '999.0000'
+                else:
+                    (self.root / 'result.csv').write_text('time,value\n1,999\n2,999\n', encoding='utf-8')
+                    row['outputs'][0] = binding(self.root, 'result.csv')
+                write_json(self.root, path, changed)
+                execution['result_indexes'] = [binding(self.root, path)]
+                execution['review']['content_sha256'] = protocol_digest({
+                    key: value for key, value in execution.items() if key != 'review'})
+                write_json(self.root, bundle['research_execution'], execution)
+                result = check_writing(self.root, manifest)
+                self.assertFalse(result['passed'], result)
+                self.assertIn('lineage', ' '.join(result['errors']))
 
     def test_delivery_cli_rejects_exhausted_cumulative_run_cap(self):
         bundle = build_release(self.root, 'comparison')

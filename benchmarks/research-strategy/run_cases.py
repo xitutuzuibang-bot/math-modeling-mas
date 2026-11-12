@@ -22,6 +22,7 @@ from tools.abstract_quality import ledger_digest
 from tools.comparison_study import review_digest
 from tools.experiment_runner import run_candidate, validate_receipt
 from tools.research_protocol import check_protocol, check_readiness, protocol_digest
+from tools.result_lineage import lineage_digest
 
 FORECAST = 'periodic-forecast'
 ALLOCATION = 'deterministic-allocation'
@@ -491,8 +492,12 @@ def execute_comparison(root, case, contract, cap, started, protocol, ledger_data
         boundary = 'These two synthetic item sets and this specific exchange rule.'
 
     evidence = [ref(root, receipt_output(receipt)) for receipt in receipts]
-    save(root / 'result-index.json', {'results': [{**CLAIM, 'status': 'passed', 'outputs': evidence}]})
-    study.update(status='completed', evidence=evidence, result_claim_ids=[CLAIM],
+    result = {**CLAIM, 'status': 'passed', 'outputs': evidence, 'output_lineage': {
+        receipt_output(receipt): {'kind': 'receipt', 'receipt_id': receipt['id']}
+        for receipt in receipts}}
+    save(root / 'result-index.json', {'results': [result]})
+    study.update(status='completed', evidence=evidence,
+                 result_claim_ids=[{**CLAIM, 'lineage_sha256': lineage_digest(result)}],
                  baseline_receipt_id=baseline['id'], candidate_receipt_id=challenger['id'],
                  observed_result=observed, supported_interpretation=f'{interpretation} Scope: {boundary}')
     save(root / 'study.pending.json', study)

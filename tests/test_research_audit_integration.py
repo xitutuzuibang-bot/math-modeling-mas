@@ -39,10 +39,20 @@ class ResearchWritingIntegrationTests(unittest.TestCase):
 
     def prepare(self, route):
         if route == 'compared':
+            for mention in self.ledger['claims'][0]['paper_mentions']:
+                mention.update(unit='u', condition='Candidate maximum')
             self.research.make_compared_execution()
+            study = self.research.studies[0]
+            receipt_id = study['candidate_receipt_id']
             index = self.load('results.json')
-            index['results'][0].update(requirement_id='Q1', outputs=[{
-                'path': 'trial.csv', 'sha256': control.sha256(self.root / 'trial.csv')}])
+            row = index['results'][0]
+            row.update(requirement_id='Q1',
+                       outputs=[{'path': 'trial.csv', 'sha256': control.sha256(self.root / 'trial.csv')}],
+                       output_lineage={'trial.csv': {'kind': 'receipt', 'receipt_id': receipt_id}},
+                       values={'result': {'display': '3.0000', 'unit': 'u', 'condition': 'Candidate maximum',
+                                           'lineage': {'receipt_id': receipt_id, 'metric': 'value', 'decimals': 4}}})
+            protocol_tests.bind_study_lineage(study, row, self.ledger)
+            self.research.execution['study_sha256'][study['study_id']] = protocol_digest(study)
             self.write('results.json', index)
             self.research.execution['result_indexes'] = [{'path': 'results.json',
                 'sha256': control.sha256(self.root / 'results.json')}]
@@ -64,9 +74,14 @@ class ResearchWritingIntegrationTests(unittest.TestCase):
                      'paper_page': 2, 'paper_excerpt': '2.0000 s',
                      'anchors': [dict(anchor, kind='derivation'), dict(anchor, kind='validation')]}
         if route == 'compared':
+            import fitz
+            text = 'Candidate maximum 3.0000 u'
+            with fitz.open(self.root / 'paper.pdf') as document:
+                document[1].insert_text((100, 220), text)
+                document.saveIncr()
             reference = {'comparison_id': 'S', 'intervention_definition': 'Subtract one from each value'}
             claim['comparison'].update(reference)
-            self.unit.update(reference)
+            self.unit.update(reference, paper_excerpt=text)
         if route == 'analytic':
             import fitz
             proof = self.research.execution['analytic_proofs'][0]

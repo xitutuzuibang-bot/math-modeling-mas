@@ -313,6 +313,43 @@ class DeliveryAuditDependenciesTests(unittest.TestCase):
         seal_manifest(self.root, self.bundle, self.audit)
         self.check('final_manifest', False, 'content or external skill lock binding')
 
+    def test_html_rejects_changed_or_extra_content_with_original_digest_labels(self):
+        path = 'reports/audit.html'
+        target = self.root / path
+        original = target.read_text(encoding='utf-8')
+        self.assertIn('唯一问题数: 0', original)
+        head, first_section, _ = original.split('<section>', 2)
+        for changed in (original.replace('唯一问题数: 0', '唯一问题数: 999'),
+                        original.replace('台账证据检查通过，最终交付另行复核。', '存在未关闭的 P0，禁止发布。'),
+                        original.replace('</html>', '<p>存在 999 个未解决的 P0 问题。</p></html>'),
+                        head + '<section>' + first_section + '</html>'):
+            with self.subTest(size=len(changed)):
+                target.write_text(changed, encoding='utf-8')
+                report = next(row for row in self.audit['artifacts'] if row['format'] == 'html')
+                report['sha256'] = binding(self.root, path)['sha256']
+                self.write_audit()
+                seal_manifest(self.root, self.bundle, self.audit)
+                self.check('final_manifest', False, 'report content differs')
+
+    def test_docx_rejects_changed_count_with_original_digest_labels(self):
+        from zipfile import ZipFile
+
+        path = 'reports/audit.docx'
+        target = self.root / path
+        with ZipFile(target) as document:
+            entries = {name: document.read(name) for name in document.namelist()}
+        xml = entries['word/document.xml'].decode('utf-8')
+        self.assertIn('唯一问题数: 0', xml)
+        entries['word/document.xml'] = xml.replace('唯一问题数: 0', '唯一问题数: 999').encode('utf-8')
+        with ZipFile(target, 'w') as document:
+            for name, contents in entries.items():
+                document.writestr(name, contents)
+        report = next(row for row in self.audit['artifacts'] if row['format'] == 'docx')
+        report['sha256'] = binding(self.root, path)['sha256']
+        self.write_audit()
+        seal_manifest(self.root, self.bundle, self.audit)
+        self.check('final_manifest', False, 'report content differs')
+
     def test_relabelled_paper_pdf_cannot_bind_forged_supporting_source(self):
         # Deliberately adversarial evidence. No converter runs in this test.
         path = 'reports/audit-html.pdf'
@@ -377,3 +414,32 @@ class DeliveryAuditDependenciesTests(unittest.TestCase):
                 layout['review']['content_sha256'] = layout_quality.review_digest(layout)
                 write_json(self.root, self.bundle['layout_quality'], layout)
                 self.check('figure_dependencies', passed)
+
+
+class ReportPDFContentTests(unittest.TestCase):
+    def test_pdf_text_requires_complete_content_even_when_labels_match(self):
+        import fitz
+        from tools.delivery_audit_dependencies import _report_file
+
+        digest, lock = 'a' * 64, 'b' * 64
+        summary = ['唯一问题数: 1', '审查内容 SHA-256：' + digest, '调用方提供的技能锁 SHA-256：' + lock]
+        finding = 'F-1｜优先级 P2｜状态 通过 (pass)'
+        sections = [('审查概况', summary), ('论文顺序的问题详情', [finding])]
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / 'report.pdf'
+            for tail in (['论文顺序的问题详情', finding], [], ['论文顺序的问题详情', 'F-1｜状态 存在问题 (issue)']):
+                # Exercise actual PDF text extraction independently of Office.
+                with fitz.open() as document:
+                    page = document.new_page(width=820, height=500)
+                    for index, line in enumerate(['自查报告', '审查概况', *summary]):
+                        page.insert_text((30, 30 + 24 * index), line, fontsize=9, fontname='china-s')
+                    if tail:
+                        page = document.new_page(width=820, height=500)
+                        for index, line in enumerate(tail):
+                            page.insert_text((30, 30 + 24 * index), line, fontsize=9, fontname='china-s')
+                    document.save(target)
+                if tail == ['论文顺序的问题详情', finding]:
+                    _report_file(target, 'word_pdf', digest, lock, sections)
+                else:
+                    with self.assertRaisesRegex(ValueError, 'PDF report content differs'):
+                        _report_file(target, 'word_pdf', digest, lock, sections)
