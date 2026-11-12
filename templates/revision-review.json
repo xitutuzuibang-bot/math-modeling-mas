@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "mode": "revision",
+  "before": {"path": "paper-before.pdf", "sha256": ""},
+  "after": {"path": "paper-final.pdf", "sha256": ""},
+  "body_pages": [1],
+  "items": [
+    {
+      "id": "revision-1",
+      "claim_ids": [],
+      "dimension": "writing",
+      "before_pages": [1],
+      "after_pages": [1],
+      "finding": "",
+      "action": "",
+      "remaining_gap": "",
+      "status": "pending"
+    }
+  ],
+  "sources": [],
+  "review": {
+    "author": "",
+    "reviewer": "",
+    "status": "pending",
+    "content_sha256": "",
+    "ledger_sha256": "",
+    "pdf_sha256": "",
+    "viewed_pages": [],
+    "item_reviews": {}
+  }
+}
