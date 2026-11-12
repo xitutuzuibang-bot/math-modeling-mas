@@ -1,8 +1,8 @@
 # PDF layout quality review
 
-This gate checks the delivered PDF and the completeness/freshness of an explicit visual review. It does not determine mathematical correctness or replace the separate official-format gate. The starting margins are a local design choice; use the applicable official template when supplied. Never cite these defaults as competition rules.
+This gate checks the delivered PDF and the completeness and freshness of the visual review. For v5, set margins and abstract placement from the confirmed applicable format rules and record the actual run's occupancy target.
 
-`tools.layout_quality.check_layout_quality(root, spec)` returns `passed`, `errors`, and, on successful parsing, an `objects` inventory. The outer delivery policy uses schema version 3; this individual review document uses `schema_version: 1`.
+`tools.layout_quality.check_layout_quality(root, spec, minimum_version=2, source_rules=...)` returns `passed`, `errors`, and, on successful parsing, an `objects` inventory and `abstract_measurement`. The v5 bundle supplies the resolved rules and checks a review with `schema_version: 2`.
 
 ## Review schema
 
@@ -11,6 +11,8 @@ Start with `templates/layout-review.json`. Pending fields deliberately fail.
 - `pdf`: workspace-relative `path` and exact file `sha256`. The delivery gate must also bind this path to the delivered paper.
 - `content_bounds_pt`: **margins**, not absolute coordinates; `left`, `top`, `right`, `bottom` in PDF points (72 points/inch). All must be positive and leave a nonempty content rectangle. Derive them from the actual approved layout. They are not inferred from the paper's content.
 - `abstract_pages`: nonempty distinct one-based page numbers for the actual abstract. These pages require a passed abstract check.
+- `abstract_measurement`: the confirmed physical page, sourced occupancy target and tolerance, and the selected title, abstract and keyword text indices.
+- `figure_dependencies`: the hash-bound figure plan and palette used by the reviewed PDF. A plan with no figures uses an empty inventory and `palette: null`.
 - `review`: `status: "passed"`, named `reviewer`, timezone-bearing ISO `reviewed_at`, current `pdf_sha256`, `content_sha256`, and `pages` containing every PDF page exactly once.
 - Each page has `page`, nonempty observational `notes`, and `checks`: `readability`, `hierarchy`, `captions`, `tables`, `formulas`, `abstract`. Readability and hierarchy always require `passed`. Other checks allow `not_applicable` where the element is absent, except abstract on abstract pages; explain absence in notes. No automatic reviewer or automatic pass is supplied.
 
@@ -18,7 +20,7 @@ Start with `templates/layout-review.json`. Pending fields deliberately fail.
 
 ## Required visual work
 
-Render the final PDF and inspect every page at readable zoom. Review the abstract as the reader's entry point: problem and approach, concrete verified results, answer to the question, limitations where needed, readable density and no accidental spillover. The reasoning gate owns evidence and quantitative validity.
+Render and inspect every final PDF page. At the intended print size, inspect each placed figure for readable axis ticks, units, legends and line types. Record the physical page, figure ID and actual observation after placement or resizing. Source figure font size cannot establish readability in the placed figure. Run the v5 delivery check and retain the layout v2 abstract measurements alongside that review. Review the abstract as the reader's entry point: problem and approach, concrete verified results, answer to the question, limitations where needed, readable density and no accidental spillover. The reasoning gate owns evidence and quantitative validity.
 
 Check heading hierarchy, consistent spacing, readable text, figure labels and legends, caption adjacency, table headers/units/precision and continuation, equation alignment/numbering/line breaks, collisions, clipped objects, blank gaps, and page transitions. Record specific observations or defects per page. Correct defects, rebuild and render again, then regenerate hashes and reviews. Hash updates alone are not a new visual review. Do not mark template checks passed without looking at the actual output.
 

@@ -27,6 +27,7 @@
     },
     {
       "id": "research",
+      "formal_context": "research",
       "name": "题意与文献",
       "file": "agents/research.md",
       "skills": [
@@ -92,6 +93,7 @@
     },
     {
       "id": "solver",
+      "formal_context": "research",
       "name": "计算求解",
       "file": "agents/solver.md",
       "skills": [
@@ -145,6 +147,7 @@
     },
     {
       "id": "writer",
+      "formal_context": "writing",
       "name": "论文与图表",
       "file": "agents/writer.md",
       "skills": [
@@ -175,6 +178,7 @@
     },
     {
       "id": "auditor",
+      "formal_context": "audit",
       "name": "最终审计",
       "file": "agents/auditor.md",
       "skills": [
@@ -203,6 +207,7 @@
     },
     {
       "id": "outliner",
+      "formal_context": "writing",
       "name": "论文大纲",
       "file": "agents/outliner.md",
       "skills": [
@@ -226,6 +231,7 @@
     },
     {
       "id": "abstract_editor",
+      "formal_context": "writing",
       "name": "摘要主编",
       "file": "agents/abstract_editor.md",
       "skills": [
@@ -256,6 +262,7 @@
     },
     {
       "id": "style_editor",
+      "formal_context": "writing",
       "name": "学术语言编辑",
       "file": "agents/style_editor.md",
       "skills": [

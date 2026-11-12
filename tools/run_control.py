@@ -34,6 +34,62 @@ def compare(root, path, *, atol, rtol):
     return {'passed': failures == 0, 'rows': rows, 'failures': failures, 'max_absolute_error': maximum,
             'kind': 'numeric', 'path': path, 'sha256': sha256(target), 'atol': atol, 'rtol': rtol}
 
+def check_audit_ready(root, data):
+    """Validate frozen materials and a scoped precheck, allowing open findings."""
+    if __package__:
+        from .self_audit import check_audit
+    else:
+        from self_audit import check_audit
+
+    def bound(item):
+        if not isinstance(item, dict):
+            raise ValueError('audit readiness requires file bindings')
+        path = within(root, item['path'])
+        if not path.is_file() or not path.stat().st_size or sha256(path) != item['sha256']:
+            raise ValueError('stale or missing audit input')
+        return path
+
+    paper = bound(data['paper'])
+    if paper.suffix.lower() != '.pdf':
+        raise ValueError('audit readiness requires a PDF')
+    import fitz
+    try:
+        with fitz.open(paper) as doc:
+            if not doc.is_pdf or doc.needs_pass or len(doc) == 0:
+                raise ValueError('audit readiness requires a readable PDF')
+    except RuntimeError as exc:
+        raise ValueError(f'audit readiness: {exc}') from exc
+    inputs = data.get('inputs')
+    if not isinstance(inputs, list) or not inputs:
+        raise ValueError('audit readiness requires inputs')
+    paths = [bound(item) for item in inputs]
+    precheck_path = bound(data['precheck'])
+    precheck = json.loads(precheck_path.read_text(encoding='utf-8-sig'))
+    if precheck.get('mode') != 'precheck' or not precheck.get('checks'):
+        raise ValueError('executed precheck required')
+    audited = {row.get('path'): row.get('sha256') for row in precheck.get('review', {}).get('files', [])}
+    if any(audited.get(row['path']) != row['sha256'] for row in [data['paper'], *inputs]):
+        raise ValueError('precheck must bind paper and inputs')
+    checked = check_audit(root, precheck)
+    return {'passed': not checked['errors'], 'errors': checked['errors'], 'precheck': checked,
+            'inputs': [str(path) for path in (paper, *paths, precheck_path)]}
+
+
+def check_writing(root, data):
+    """Apply the formal writing gate to transitions and task packets."""
+    try:
+        claims = json.loads(within(root, data['claims']).read_text(encoding='utf-8-sig'))
+        index = json.loads(within(root, data['results']).read_text(encoding='utf-8-sig'))
+        core = [claim['claim_id'] for claim in claims['claims'] if claim['critical']]
+        checks = {'claims': check_claim_ledger(root, claims), 'results': check_result_index(root, index),
+                  'verification': check_verifications(data['verifications'], core, root=root),
+                  'research': check_formal_research(root, data, claims)}
+    except (KeyError, OSError, TypeError) as exc:
+        raise ValueError(f'invalid writing manifest: {exc}') from exc
+    errors = [f'{key}: {error}' for key, check in checks.items() for error in check['errors']]
+    return {'passed': all(check['passed'] for check in checks.values()), 'errors': errors, 'checks': checks}
+
+
 def transition(root, state, next_stage, gate):
     current = state.get('stage')
     if current not in STAGES or next_stage not in STAGES or STAGES.index(next_stage) != STAGES.index(current)+1:
@@ -55,50 +111,9 @@ def transition(root, state, next_stage, gate):
         elif gate['kind'] == 'assumptions':
             result = check_assumptions(data)
         elif gate['kind'] == 'audit_ready':
-            if __package__:
-                from .self_audit import check_audit
-            else:
-                from self_audit import check_audit
-            def bound(item):
-                if not isinstance(item, dict):
-                    raise ValueError('audit readiness requires file bindings')
-                path = within(root, item['path'])
-                if not path.is_file() or not path.stat().st_size or sha256(path) != item['sha256']:
-                    raise ValueError('stale or missing audit input')
-                return path
-            paper = bound(data['paper'])
-            if paper.suffix.lower() != '.pdf':
-                raise ValueError('audit readiness requires a PDF')
-            import fitz
-            with fitz.open(paper) as doc:
-                if len(doc) == 0:
-                    raise ValueError('audit readiness requires a nonempty PDF')
-            inputs = data.get('inputs')
-            if not isinstance(inputs, list) or not inputs:
-                raise ValueError('audit readiness requires inputs')
-            for item in inputs:
-                bound(item)
-            precheck_path = bound(data['precheck'])
-            precheck = json.loads(precheck_path.read_text(encoding='utf-8-sig'))
-            if precheck.get('mode') != 'precheck' or not precheck.get('checks'):
-                raise ValueError('executed precheck required')
-            audited = {row.get('path'): row.get('sha256') for row in precheck.get('review', {}).get('files', [])}
-            if any(audited.get(row['path']) != row['sha256'] for row in [data['paper'], *inputs]):
-                raise ValueError('precheck must bind paper and inputs')
-            checked = check_audit(root, precheck)
-            result = {'passed': not checked['errors'], 'precheck': checked}
+            result = check_audit_ready(root, data)
         elif gate['kind'] == 'writing':
-            try:
-                claims = json.loads(within(root, data['claims']).read_text(encoding='utf-8-sig'))
-                index = json.loads(within(root, data['results']).read_text(encoding='utf-8-sig'))
-                core = [claim['claim_id'] for claim in claims['claims'] if claim['critical']]
-                checks = {'claims': check_claim_ledger(root, claims), 'results': check_result_index(root, index),
-                          'verification': check_verifications(data['verifications'], core, root=root),
-                          'research': check_formal_research(root, data, claims)}
-            except (KeyError, OSError, TypeError) as exc:
-                raise ValueError(f'invalid writing manifest: {exc}') from exc
-            errors = [f'{key}: {error}' for key, check in checks.items() for error in check['errors']]
-            result = {'passed': all(check['passed'] for check in checks.values()), 'errors': errors, 'checks': checks}
+            result = check_writing(root, data)
         else:
             if type(data.get('schema_version')) is not int or data.get('schema_version') != 5:
                 raise ValueError('release requires v5 bundle')

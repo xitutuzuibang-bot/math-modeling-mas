@@ -1,6 +1,6 @@
 # Source-bound PDF format for delivery v5
 
-The delivery bundle links `official_format`, `self_audit`, `abstract_brief` and `layout_quality`. Use the applicable contest year and submission scope in `official_format.rules_year` and `official_format.rules_scope`. Record the official URL and keep its PDF or UTF-8 text snapshot at `rules_snapshot.path` with its SHA-256. Include that same path and hash in `self_audit.review.files`. Retain the delivered paper path, body and appendix page boundaries, marker lists, support archive information and manual reviews in `official_format`.
+The delivery bundle links `official_format`, `self_audit`, `abstract_brief` and `layout_quality`. Use the applicable contest year and submission scope in `official_format.rules_year` and `official_format.rules_scope`. Record the organizer's HTTPS URL and keep its PDF or UTF-8 text snapshot at `rules_snapshot.path` with its SHA-256. Include that same path and hash in `self_audit.review.files`. Retain the delivered paper path, body and appendix page boundaries, marker lists, support archive information and manual reviews in `official_format`.
 
 In `self_audit.requirements`, add one applicable typed row per rule using the same `scope` string as `official_format.rules_scope`. The fields `requirement_id`, `content`, `measure`, `basis`, `source`, `scope`, `confirmation`, `result` and `overrides` retain their self-audit meanings. Set `format_rule` and `parameters` as follows.
 

@@ -19,7 +19,7 @@
 | 论文与图表 | [writer](agents/writer.md) | 科学写作、Matplotlib、Seaborn、图表审计 |
 | 最终审计 | [auditor](agents/auditor.md) | 同行审查方法、引文与整体验收 |
 | 论文大纲 | [outliner](agents/outliner.md) | 先建立章节、证据与图表计划，再写正文 |
-| 摘要主编 | [abstract_editor](agents/abstract_editor.md) | 逐问选材、两版候选、逐句证据与反证、首页核对 |
+| 摘要主编 | [abstract_editor](agents/abstract_editor.md) | 逐问选材、两版候选、逐句证据与反证、适用摘要页核对 |
 | 学术语言编辑 | [style_editor](agents/style_editor.md) | 强制shuorenhua，保留事实、公式与学术语域 |
 | 三维科学绘图师 | [artist3d](agents/artist3d.md) | PyVista、Blender、Three.js、Matplotlib3D与低饱和图组 |
 | MATLAB 科学绘图师 | [matlab_artist](agents/matlab_artist.md) | MATLAB 批处理、3D+2D 图组、PDF/PNG/FIG 可复现导出 |
@@ -35,9 +35,11 @@
 
 主控先读 [统一技能调用协议](system/skill-protocol.md)，再读 [工作流](workflows/competition.md)。默认不要加载整库。
 
+独立工作区可用 `workspace/system-snapshot/` 保存固定系统版本，在同级 `workspace/run/` 放状态、原题、任务、日志和交付。若直接使用源码仓库，则在仓库外建立同样的独立运行根。将 `--run-root` 指向 `run/`，系统包和运行根必须互不包含。首次运行将 `templates/state.json` 复制到运行根，保存真实输入和系统版本哈希。
+
 **求解前先建立可执行题意清单。** 从 `templates/requirements.json` 逐问填原题依据、目标量、完整时间/空间网格、论文表格、附件文件/工作表与精度；`quality_gates.py` 在交付前逐行核对真实文件。高风险物理假设先做低成本影响比较；每段积分检查求解成功、事件和有限值；验证证据按方法独立程度分级。运行开始保存系统提交、技能锁及题目哈希。完整操作见 [交付门槛](docs/quality-gates.md)。
 
-新版交付还检查[官方格式、结论级证据链、创新对照、PDF数字与图像论证](docs/quality-gates.md#6-新版论文推理与创新门槛schema_version4)：模板位于 `templates/official-format.json`、`claim-ledger.json`、`innovation-decision.json`、`figure-plan.json`，由 `delivery-gates.json` 的 `schema_version=4` 强制调用，并检查对照研究覆盖与修订审阅。v1/v2/v3 只可显式历史检查，标为 historical，不追认通过新版检查。
+正式交付使用 `templates/delivery-gates.json` 的 `schema_version: 5`。它复算冻结研究协议、执行与独立复核、题意及结果、[有来源的 PDF 规则](docs/source-bound-format.md)、摘要 v3、版式 v2、图件依赖、最终修订和[完整自查与报告清单](docs/self-audit-integration.md)。v1–v4 只可显式历史检查，输出 `historical-vN`。
 
 **写作强制顺序：大纲 → 正文初稿 → 摘要主编逐句创作 → shuorenhua保真润色 → 数值/图注核对 → 合稿。** outliner交付outline.json/outline.md和figure-plan，结构就绪后才允许writer任务包；abstract_editor要求已验证结论与结果索引；writer、abstract_editor和style_editor不能省略shuorenhua。artist3d主动制作有意义的丰富3D，visual_reviewer实际开图检查。仅 standard 模式的用户参考版式见[版式研究](references/style-study/format-profile.md)，低饱和风格见[视觉方向](references/visual-direction.md)。
 
@@ -49,7 +51,7 @@
 
 鲁棒性维护见[对抗测试与困难场景库](docs/adversarial-testing.md)：已执行的结构攻击与待演练的数学、数据、协作和资源故障分开登记；每次修复保留回归和合格对照。
 
-在本目录运行（Python 3.11+；工具自身只用标准库）：
+从系统包目录运行。交付检查依赖见 `requirements-quality.txt`。
 
 ```powershell
 python tools/mm.py validate
@@ -57,18 +59,19 @@ python tools/mm.py doctor
 python tools/mm.py roles
 python tools/mm.py resource uncertainty-and-units scripts/convert_units.py
 python -m unittest discover -s tests -v
-python tools/quality_gates.py requirements benchmarks/test003-requirements.json --root H:/数学建模/工作区test003
+python tools/check_delivery.py evidence/delivery-gates.json --root $run
 ```
 
-例如，将优化技能具体交给求解 agent：
+先用探索任务盘点原题，冻结真实研究协议、结论台账和比较研究后再分派正式求解。以下命令从系统包目录执行，`$run` 指向实际运行根。
 
 ```powershell
-python tools/mm.py packet solver --skills pymoo sympy --output runs/demo/solver
+python tools/mm.py packet research --task-phase exploratory --run-root $run --input inputs/problem.pdf --output drafts/intake
+python tools/mm.py packet solver --run-root $run --research-plan evidence/research-plan.json --skills pymoo sympy --output tasks/solver
 ```
 
-有题目文件时，追加 `--input runs/你的项目/inputs/题目.pdf`；可以多次传入 `--input`。返回值包含角色协议和技能的**绝对路径**。主控将它们连同具体研究目标与验收标准一起传给宿主真实子智能体工具；此命令本身不会调用模型。其他角色同理，例如 `packet data --skills exploratory-data-analysis polars`。
+可多次传入 `--input`。任务包含经复算的阶段清单及角色协议、技能和输入的绝对路径。主控将任务包连同研究目标与验收标准传给宿主真实子智能体工具。
 
-正文任务必须传入真实大纲，例如 `packet writer --input runs/你的项目/outline.json --output runs/你的项目/writer`。模板在templates/paper-outline.json；空大纲、stale大纲及缺少节标题/目的的大纲会被拒绝。语言编辑需保存style-pass.json，不能只声称“已去AI味”。
+正式大纲任务使用 `packet outliner --run-root $run --writing-manifest evidence/writing-gate.json --output tasks/outliner`。随后把就绪大纲传给 writer、abstract_editor 或 style_editor。大纲的 `research_review.writing_manifest` 指向同一写作清单。探索稿沿用现有编译方式，源码、PDF 和日志都放 `drafts/` 并标注探索草稿。
 
 可运行 `python tools/render_3d_gallery.py --output runs/visual-design/figures` 复现[六种3D风格示例](examples/visual-gallery/gallery.png)。示例是明确标记的合成几何/场，不是药材烘干求解结果；不要求安装Blender或PyVista，使用当前可用的Matplotlib路线。其他渲染技能仍须先检查真实依赖。
 
@@ -109,10 +112,7 @@ CLI读取CSV做结构检查，不自动训练，也不代替字段来源与折�
 
 ## 验证范围
 
-2026 A题工作区test003已完成一次整题交付供人工审阅，见[演练登记](benchmarks/scenarios.json)。
-可用`python tools/check_delivery.py H:/数学建模/工作区test003`快速检查交付文件哈希、
-记录的工作表行数和终点一致性。此检查不重新求解PDE或回读全部数据单元，
-原始证据仍在该工作区；人工审阅状态为pending。详见[演练反馈](docs/test003-feedback.md)。
+交付入口按运行根内声明的清单校验，命令为 `python tools/check_delivery.py evidence/delivery-gates.json --root $run`。历史清单加 `--allow-legacy`，并在状态和报告中保留历史标签。历史演练及实际人工核验状态见[演练登记](benchmarks/scenarios.json)与[反馈](docs/test003-feedback.md)。
 新增的 [事后题意清单](benchmarks/test003-requirements.json) 已重新读取四份 Excel 的全时间网格、空间表头、精度和论文六张表的标题与指定时间行；[回溯登记](benchmarks/test003-retrospective.json) 区分原运行与后续仓库版本，不把新门槛冒充原演练已提前使用。[同预算对照协议](benchmarks/comparison-protocol.json) 尚未执行。
 已有敏感性结果现按相同网格整理为 [假设影响对照](benchmarks/test003-assumption-impact.json)，旧审查证据按真实方法划入 [验证层级](benchmarks/test003-verification-tiers.json)；潜热、端面影响和非线性终点的不同实现核查仍待补证。
 
@@ -131,11 +131,9 @@ CLI读取CSV做结构检查，不自动训练，也不代替字段来源与折�
 
 ![低饱和合成3D设计图组](examples/visual-gallery/gallery.png)
 
-新增运行使用 v4 门槛，包含[研究深度与版式计划](docs/superpowers/plans/2026-11-03-reasoning-layout.md)的研究与版式检查：核心结论的[研究记录](docs/reasoning-depth.md)在写作前复核，最终PDF接受[逐页版式审查](docs/layout-quality.md)。机器检查只确认可验证的契约和证据一致性，数学判断与视觉判断保留真实审核记录。
-
 仅 standard 模式下，经典案例学习已接入角色任务包：六篇官方展示论文的24个页面、三份官方讲评的指定页，详见[迁移指南](docs/classic-paper-transfer.md)与[来源索引](references/style-study/classic-papers.json)。使用 `python tools/paper_reference.py --tags geometry coverage` 按机制选参考；这不是全文综述或论文排名。
 
-新增 [通用修订规则](docs/revision-learning.md)：研究证据进入正文、受控机制比较、验证范围与决策口径、standard 模式下的参考论文可比性、最终文件一致性。摘要 v2 在逐问结果之外要求方法和解释，以及绑定最终PDF/台账的独立审查；新交付模板要求 v2，历史摘要仍明确报告 legacy-v1。程序通过不等于语义、文采或真实预测精度获得认证。
+[通用修订规则](docs/revision-learning.md)覆盖研究证据入正文、受控机制比较、验证范围和交付一致性。摘要 v3 记录逐问方法、结果、解释、验证及独立审核，核对实际 PDF 的确认摘要页。
 
 
 受限资料模式 `official_and_methods` 覆盖本 README、全部角色和工作流的范文要求，禁止读取、检索、转交或接收任何年份的竞赛解答或范文摘要；只允许官方题面、数据、适用规则、通用方法和官方工具文档。启动与命令见 [主控协议](system/controller.md)。记录实际来源，空的 `revision_review.sources` 合法；来源语义由角色核查。

@@ -76,7 +76,8 @@ class ReportRuntimeBindingTests(AuditFixture):
         (self.root/'audit.json').write_text(json.dumps(self.audit),encoding='utf-8')
         repo=Path(__file__).resolve().parents[1]
         config={'shumo-ai-zicha':{'root':str(self.root/'skill'),'lock':str(self.root/'lock.json')}}
-        bundle=packet(repo,'auditor',[],[],'packet',run_root=self.root,local_skill_roots=config)
+        bundle=packet(repo,'auditor',[],[],'drafts/packet',run_root=self.root,local_skill_roots=config,
+                      task_phase='exploratory')
         digest=next(x for x in bundle['skills'] if x['id']=='shumo-ai-zicha')['lock_sha256']
         result=render_audit(self.root,self.audit,'out',['html'],expected_skill_lock_sha256=digest)
         self.assertIn('结构检查: passed',(self.root/'out/audit.html').read_text(encoding='utf-8'))

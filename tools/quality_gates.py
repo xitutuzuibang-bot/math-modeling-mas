@@ -16,6 +16,7 @@ import re
 import subprocess
 import sys
 from functools import wraps
+from urllib.parse import urlsplit
 
 
 def gate_boundary(checker):
@@ -726,9 +727,17 @@ def _source_bound_format_rules(root, spec, audit):
     reviewed = {ref["path"]: ref for ref in audit.get("review", {}).get("files", [])}
     scope = spec.get("rules_scope")
     year = spec.get("rules_year")
+    source = spec.get("official_source")
+    try:
+        url = urlsplit(source) if isinstance(source, str) and not any(
+            c.isspace() or c == "\\" or ord(c) < 32 for c in source) else None
+        valid_url = bool(url and url.scheme == "https" and url.hostname and url.username is None
+                         and (url.port is None or url.port > 0))
+    except ValueError:
+        valid_url = False
     has_official_context = (
         isinstance(scope, str) and bool(scope.strip()) and type(year) is int and year > 0
-        and str(spec.get("official_source", "")).startswith("https://www.mcm.edu.cn/")
+        and valid_url
         and snapshot_path in reviewed and snapshot["sha256"] == reviewed[snapshot_path]["sha256"]
     )
     official_text = _rule_source_text(root, snapshot) if has_official_context else ""
@@ -1150,6 +1159,14 @@ def check_formal_research(root, manifest, ledger, *, paper=None):
     if isinstance(paths, list) and len(studies) == len(paths) and {"research_protocol", "research_execution"} <= documents.keys():
         protocol, execution = documents["research_protocol"], documents["research_execution"]
         readiness = check_readiness(root, protocol, execution, ledger, studies)
+        if readiness["closure"] == "ready" and readiness["route"] == "comparison":
+            try:
+                delivered_index = within(root, manifest["results"])
+                if not any(within(root, record["path"]) == delivered_index for record in execution["result_indexes"]):
+                    raise ValueError("formal result index differs from the index bound to the executed comparison")
+            except (KeyError, OSError, ValueError, TypeError) as exc:
+                readiness["errors"].append(f"results: {exc}")
+                readiness.update(passed=False, closure="blocked", route=None)
         gates["research_readiness"] = readiness
         errors.extend(f"research_readiness: {message}" for message in readiness["errors"])
         if readiness["closure"] != "ready":
@@ -1363,8 +1380,6 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
     except (KeyError, OSError, ValueError) as exc:
         errors.append(f"provenance: {exc}")
     if version == 5:
-        # Keep fail-closed until 6D wires and verifies the combined release flow.
-        errors.append("v5 integration incomplete: format and dependency graph gates required")
         if __package__:
             from .delivery_audit_dependencies import check_release_audit, check_final_manifest, check_figure_dependencies
         else:
@@ -1393,11 +1408,20 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
         paper = within(root, bundle["paper"])
         if not paper.is_file() or paper.stat().st_size == 0:
             errors.append("paper: missing or empty")
+        if version == 5 and paper.is_relative_to(root / "drafts"):
+            errors.append("paper: exploratory drafts cannot be delivered")
     except (KeyError, OSError, ValueError) as exc:
         errors.append(f"paper: {exc}")
     return {"passed": not errors, "errors": errors, "gates": gates,
             "profile": f"historical-v{version}" if version < 5 else "hardened-v5",
             "historical_inspection": version < 5}
+
+
+@gate_boundary
+def check_delivery_manifest(root, manifest, *, allow_legacy=False):
+    """Load the declared run manifest for either delivery CLI."""
+    bundle = json.loads(within(root, manifest).read_text(encoding="utf-8-sig"))
+    return check_delivery_bundle(root, bundle, allow_legacy=allow_legacy)
 
 
 def snapshot_provenance(system_root, question_paths, run_root):
@@ -1445,6 +1469,8 @@ def main():
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    elif args.command == "delivery":
+        result = check_delivery_manifest(args.root, args.manifest, allow_legacy=args.allow_legacy)
     else:
         data = json.loads(args.manifest.read_text(encoding="utf-8-sig"))
         result = {"requirements-plan": lambda: check_requirements(args.root, data, require_artifacts=False),
@@ -1455,8 +1481,7 @@ def main():
                   "official-format": lambda: check_official_format(args.root, data),
                   "claim-ledger": lambda: check_claim_ledger(args.root, data),
                   "innovation": lambda: check_innovation_decision(args.root, data),
-                  "figure-argument": lambda: check_figure_argument(args.root, data),
-                  "delivery": lambda: check_delivery_bundle(args.root, data, allow_legacy=args.allow_legacy)}[args.command]()
+                  "figure-argument": lambda: check_figure_argument(args.root, data)}[args.command]()
     print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
     raise SystemExit(int(result.get("passed") is False))
 

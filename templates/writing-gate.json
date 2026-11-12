@@ -1,0 +1,10 @@
+{
+  "claims": "evidence/claim-ledger.json",
+  "results": "evidence/result-index.json",
+  "verifications": [],
+  "reasoning_depth": "evidence/reasoning-dossier.json",
+  "research_handoff": "evidence/research-handoff.json",
+  "research_protocol": "evidence/research-protocol.json",
+  "research_execution": "evidence/research-execution.json",
+  "comparison_studies": ["evidence/comparison-study.json"]
+}

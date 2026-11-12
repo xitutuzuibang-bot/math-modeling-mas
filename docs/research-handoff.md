@@ -1,6 +1,6 @@
 # 研究到论文的交接
 
-本规则针对 test005 的实际缺口：研究目录有验证，而正文缺少足以复核它的论证。官方 A133 抽页对照是改进来源，不是标准答案或全文复现；原稿的限制、待审状态保留。
+让正文保留足以复核的推导、实际核验与结论边界，逐项绑定当前运行证据。
 
 1. modeler/verifier 填写 templates/research-handoff.json，保存为运行目录 evidence/research-handoff.json。每个核心 claim 一个 unit，明确题问、推导、方法选择、发现、最强异议、执行过的检验及结果、适用域。
 2. anchors 至少分别有 kind=derivation 与 kind=validation；每条含 path、sha256、excerpt、supports。路径必须在运行目录内，摘录必须真实存在，supports 说明该证据支持本单元哪一步。允许复用文件，不能用无关的局限说明支撑控制方程。
@@ -10,15 +10,9 @@
 
 签署时设置 status=accepted，content_sha256 使用 tools/research_handoff.py 中 digest(data)；ledger_sha256 为 `sha256(json.dumps(ledger,sort_keys=True,ensure_ascii=False).encode()).hexdigest()`。签署绑定整个交接内容及结论台账；重新计算哈希不能代替重新审核。
 
-正式 writer/style_editor/abstract_editor 角色的任务包会重新检查以上内容，缺失则拒绝分派。outline.research_review.handoff 指向运行目录相对路径。旧版没有此字段时默认读取 evidence/research-handoff.json，因此旧运行不会被自动追认为通过。
+正式 writer、style_editor 和 abstract_editor 从就绪大纲的 `outline.research_review.writing_manifest` 读取写作清单。写作清单的 `research_handoff` 为运行根相对路径，任务包复算对应的研究、论证与交接。对照路线绑定实际 study ID 和干预定义，解析路线绑定审查过的证明和边界证据。
 
-成稿后，审核最终页面并设置 review.paper_sha256 为 PDF 的 SHA-256，然后执行：
-
-```powershell
-python tools/research_handoff.py --root '<运行目录>' --handoff evidence/research-handoff.json --ledger evidence/claim-ledger.json --paper deliverables/paper.pdf
-```
-
-保存输出为 evidence/research-handoff-final.json。正文摘录匹配忽略空白；公式提取不稳定时选包含具体推论与证据的正文说明，审查者仍须查看公式/表格。修改 PDF 后重新验收。该命令是旧 v3 delivery 之外的新增必做检查；它不会偷偷改变历史 v3 passed 的定义。
+成稿后，审核最终页面并设置 `review.paper_sha256` 为实际 PDF 哈希。用 `python tools/check_delivery.py evidence/delivery-gates.json --root <运行目录>` 复算 `research_handoff` 子门并留存输出。正文摘录匹配忽略空白，公式提取不稳定时可选包含具体推论与证据的文字并查看实际公式和表格。修改 PDF 后重新验收。
 
 程序能拦截缺失、陈旧、自审身份相同、未解决异议以及论证未进入指定PDF页面。程序不能认证审核身份、判定摘录相关性或证明数学正确；有意填写空泛文字仍需语义审查识别。禁止用语义真伪认证来描述通过结果。
 

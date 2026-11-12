@@ -145,7 +145,7 @@ class ComparisonStudyTests(unittest.TestCase):
             with self.subTest(module=module):
                 code = (f'import sys; sys.path.insert(0, {str(path)!r}); '
                         f'import {module}; print("import OK")')
-                result = subprocess.run([sys.executable, '-I', '-c', code],
+                result = subprocess.run([sys.executable, '-I', '-B', '-c', code],
                                         cwd=self.root, capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stdout.strip(), 'import OK')

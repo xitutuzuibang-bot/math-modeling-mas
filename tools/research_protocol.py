@@ -381,6 +381,12 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
             warnings.append('Analytic proof coverage and evidence hashes do not certify mathematical validity.')
         elif closure == 'ready':
             route = 'comparison'
+            wall = [receipt.get('wall_seconds') for receipt in index.values()]
+            if any(type(value) not in (int, float) or not math.isfinite(value) or value < 0 for value in wall):
+                errors.append('cumulative wall accounting requires each receipt duration')
+            else:
+                require(math.fsum(wall) <= protocol['budget']['wall_seconds'],
+                        'cumulative wall budget exceeded, including failed pilots and reruns')
             require(any(c.get('baseline_id') is not None for c in candidates.values()), 'exception cannot claim ready')
             for base_id, base in candidates.items():
                 if base.get('baseline_id') is None:

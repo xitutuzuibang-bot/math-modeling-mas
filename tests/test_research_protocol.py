@@ -266,6 +266,18 @@ class ResearchProtocolTests(unittest.TestCase):
         self.assertTrue(result['passed'], result['errors'])
         self.assertEqual(result['closure'], 'ready')
 
+    def test_ready_rejects_cumulative_wall_budget_with_failed_pilot(self):
+        self.make_compared_execution()
+        self.assertTrue(self.readiness()['passed'])
+        pilot = dict(self.execution['receipts'][1], id='failed-pilot', exit_status=1,
+                     wall_seconds=self.protocol['budget']['wall_seconds'], outputs=[], metrics={})
+        self.execution['receipts'].append(pilot)
+        self.execution['candidate_outcomes'][1]['receipt_ids'].append(pilot['id'])
+        self.sign_execution()
+        result = self.readiness()
+        self.assertFalse(result['passed'])
+        self.assertTrue(any('cumulative wall' in error for error in result['errors']), result)
+
     def test_ready_comparison_requires_all_critical_claims_to_have_study_coverage(self):
         self.make_compared_execution()
         self.ledger['claims'].append({'claim_id': 'C2', 'critical': True, 'requirement_ids': ['Q2']})

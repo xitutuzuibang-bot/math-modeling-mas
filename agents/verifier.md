@@ -40,9 +40,9 @@
 
 按题意选择原始数据/几何上的方案复核，不只检查用于优化的拟合代理。决策输出舍入或转换单位后再代回原约束；分别记录目标值波动、动作变化和决策损失。examples/classic-lessons/counterexamples.py展示三类人工反例，只用于审查训练。
 
-## v4 证据交接
+## v5 证据交接
 
-独立检查对照研究中的变化因素、控制变量、证据与竞争解释；审阅不适用理由并记录实际结论。
+另立独立复核任务，读取真实执行代码、配置和回执，核对测量算子、标定、预处理、干扰参数和背景项、正则化、约束、目标、划分、选择过程及同预算。多因素一起改变时只支持联合干预的解释；记录残余混杂、失败试跑、重跑和跨版本累计开销。用同一 study ID 与结果索引签署实际发现。
 
 ## Self-audit precheck
 After verification, document the scoped model and numerical precheck and its remaining unknowns in the self-audit ledger. A precheck is not the final 26-item audit. See docs/self-audit-integration.md.

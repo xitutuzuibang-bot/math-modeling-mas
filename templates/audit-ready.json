@@ -1,0 +1,5 @@
+{
+  "paper": {"path": "deliverables/paper.pdf", "sha256": null},
+  "inputs": [],
+  "precheck": {"path": "evidence/audit-precheck.json", "sha256": null}
+}

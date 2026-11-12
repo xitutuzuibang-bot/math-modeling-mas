@@ -24,7 +24,8 @@ RULES = {
 }
 
 
-def install_format(root, bundle, *, left=52, width=500, abstract_page=2, cover='Title page'):
+def install_format(root, bundle, *, left=52, width=500, abstract_page=2, cover='Title page',
+                   abstract_lines=None, body_lines=(), support_files=(), draw_figure=None):
     """Create actual paper and source artifacts for the format subgates."""
     def load(key):
         return json.loads((root / bundle[key]).read_text(encoding='utf-8'))
@@ -32,6 +33,10 @@ def install_format(root, bundle, *, left=52, width=500, abstract_page=2, cover='
     def write(key, value):
         (root / bundle[key]).write_text(json.dumps(value, ensure_ascii=False), encoding='utf-8')
 
+    if abstract_lines is None:
+        abstract_lines = ('Direct evaluation gives the reported value.', '结果 2.0000 s',
+                          'The result applies to the test domain.', 'Independent evaluation agrees.')
+    method, result, interpretation, validation = abstract_lines
     paper = root / bundle['paper']
     paper.unlink()
     with fitz.open() as doc:
@@ -40,15 +45,29 @@ def install_format(root, bundle, *, left=52, width=500, abstract_page=2, cover='
         doc[0].insert_text((left, 100), cover, fontname='china-s')
         page = doc[abstract_page - 1]
         page.insert_text((left, 70), 'Fixture study')
-        page.insert_text((left, 100), '摘要 结果 2.0000 s', fontname='china-s')
-        page.insert_text((left, 200), 'Direct evaluation gives the reported value.')
-        page.insert_text((left, 400), 'The result applies to the test domain.')
-        page.insert_text((left, 690), 'Independent evaluation agrees.')
+        if body_lines:
+            page.insert_text((left, 100), result)
+        else:
+            page.insert_text((left, 100), f'摘要 {result}', fontname='china-s')
+        page.insert_text((left, 200), method)
+        page.insert_text((left, 400), interpretation)
+        page.insert_text((left, 690), validation)
         page.insert_text((left, 700), 'Keywords: fixture', fontsize=8)
         if abstract_page != 2:
             doc[1].insert_text((left, 100), 'Foreword')
-        doc[2].insert_text((left, 100), '一、问题分析 结果 2.0000 s', fontname='china-s')
-        doc[3].insert_text((left, 100), '附录 支撑材料 本论文没有用到程序', fontname='china-s')
+        if body_lines:
+            for index, line in enumerate(body_lines):
+                doc[2].insert_text((left, 100 + 25 * index), line)
+        else:
+            doc[2].insert_text((left, 100), '一、问题分析 结果 2.0000 s', fontname='china-s')
+        if draw_figure is not None:
+            draw_figure(doc[2])
+        if support_files:
+            doc[3].insert_text((left, 100), '附录 支撑材料 程序代码', fontname='china-s')
+            for index, name in enumerate(support_files):
+                doc[3].insert_text((left, 130 + 25 * index), name)
+        else:
+            doc[3].insert_text((left, 100), '附录 支撑材料 本论文没有用到程序', fontname='china-s')
         doc.save(paper)
     paper_hash = gates.sha256(paper)
     snapshot = root / 'rules-2025.txt'
@@ -80,8 +99,7 @@ def install_format(root, bundle, *, left=52, width=500, abstract_page=2, cover='
                  abstract_candidates=[{'text': f'Fixture abstract {i}', 'rationale': 'State the method and domain',
                                        'sentence_counter_review': ['Checked scope and result']} for i in range(2)],
                  independent_retelling='Reader restated the method and bounded result.')
-    for sentence, content in zip(brief['sentences'], ('Direct evaluation gives the reported value.',
-            '结果 2.0000 s', 'The result applies to the test domain.', 'Independent evaluation agrees.')):
+    for sentence, content in zip(brief['sentences'], abstract_lines):
         sentence['text'] = content
     brief['quality_review'].update(content_sha256=abstract_quality.digest(brief), paper_sha256=paper_hash,
                                    ledger_sha256=abstract_quality.ledger_digest(ledger))
@@ -140,6 +158,17 @@ class SourceBoundFormatTests(unittest.TestCase):
             doc.saveIncr()
         result = gates.check_official_format(self.root, self.spec, source_audit=self.audit)
         self.assertEqual(set(result['pending_rules']), set(RULES))
+
+    def test_reviewed_source_can_use_another_organizer_hostname(self):
+        self.spec['official_source'] = 'https://contest.example.invalid/electronic-paper'
+        result = gates.check_official_format(self.root, self.spec, source_audit=self.audit)
+        self.assertTrue(result['passed'], result['errors'])
+        for url in ('https:///electronic-paper', 'http://contest.example.invalid/electronic-paper',
+                    'https://contest.example.invalid@elsewhere.example.invalid/electronic-paper'):
+            with self.subTest(url=url):
+                self.spec['official_source'] = url
+                result = gates.check_official_format(self.root, self.spec, source_audit=self.audit)
+                self.assertEqual(set(result['pending_rules']), set(RULES))
 
     def test_missing_unconfirmed_or_wrong_scope_rules_stay_pending(self):
         for mutation in ('missing', 'candidate', 'candidate conflict', 'scope', 'excerpt', 'snapshot'):

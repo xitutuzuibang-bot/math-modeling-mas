@@ -18,6 +18,8 @@
   "history": [],
   "decisions": [],
   "claims": [],
+  "research": {"plan": null, "protocol": null, "execution": null, "closure": "pending", "comparison_studies": [], "writing_manifest": null},
+  "audit": {"readiness": null, "packet": null, "ledger": null, "final_manifest": null},
   "writing": {"outline": null, "outline_status": "pending", "draft": null, "style_pass": null, "mandatory_skill": "shuorenhua"},
   "figures": {"plan": null, "manifest": null, "visual_review": null, "preference": "rich meaningful 3D, muted coherent colors"},
   "human_checks": [],

@@ -1,0 +1,5 @@
+{
+  "claims": "evidence/claim-ledger.json",
+  "research_protocol": "evidence/research-protocol.json",
+  "comparison_studies": ["evidence/comparison-study.json"]
+}

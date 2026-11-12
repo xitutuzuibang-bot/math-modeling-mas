@@ -70,7 +70,7 @@ def seal_manifest(root, bundle, audit):
     write_json(root, outputs['manifest'], {'schema_version': 1, 'files': files})
 
 
-def install_audit_dependencies(root, bundle, *, figures=True):
+def install_audit_dependencies(root, bundle, *, figures=True, material=None, extra_sources=None, figure_rows=None):
     bundle['final_manifest'] = 'final.json'
     audit = read_json(root, bundle['self_audit'])
     audit['requirements'].append(make_snapshot(root))
@@ -79,9 +79,12 @@ def install_audit_dependencies(root, bundle, *, figures=True):
     (root / 'manual-audit.txt').write_text(
         'Synthetic review record. Compare the table by hand. No audit program was run.', encoding='utf-8')
     (root / 'method.txt').write_text('A general note about bounded evaluation.', encoding='utf-8')
-    solver = read_json(root, bundle['solver'])
-    solver['records'][0]['code_hashes'] = {'proof.txt': binding(root, 'proof.txt')['sha256']}
-    write_json(root, bundle['solver'], solver)
+    if material is None:
+        solver = read_json(root, bundle['solver'])
+        solver['records'][0]['code_hashes'] = {'proof.txt': binding(root, 'proof.txt')['sha256']}
+        write_json(root, bundle['solver'], solver)
+        material = {'paper': [bundle['paper']], 'problem': ['question.txt'], 'attachments': ['sample-data.txt'],
+                    'code': ['proof.txt'], 'results': ['result.csv']}
     layout = read_json(root, bundle['layout_quality'])
     if figures:
         palette = {'sequential': {'fixture': ['#112233', '#445566']}}
@@ -89,37 +92,31 @@ def install_audit_dependencies(root, bundle, *, figures=True):
         palette_binding = binding(root, 'palette.json')
         table = palette_contract.build_palette(palette['sequential']['fixture'])
         table_digest = hashlib.sha256(b''.join(struct.pack('>d', n) for row in table for n in row)).hexdigest()
-        figure_rows = [{'id': 'F1', 'body_or_gallery': 'body', 'research_question': 'How does the field vary?',
+        figure_rows = figure_rows if figure_rows is not None else [{'id': 'F1', 'body_or_gallery': 'body', 'research_question': 'How does the field vary?',
                         'distinct_contribution': 'Shows limits', 'dimension': '2D', 'verification': 'Compared scale',
                         'source_data': binding(root, 'result.csv'), 'units': 's', 'palette_id': 'fixture',
                         'palette_sha256': palette_binding['sha256'], 'palette_table_sha256': table_digest,
                         'norm': 'linear', 'vmin': 0, 'vmax': 2, 'center': None, 'missing_encoding': 'hatched',
                         'encoding_kind': 'sequential'}]
+        for row in figure_rows:
+            row.update(palette_sha256=palette_binding['sha256'], palette_table_sha256=table_digest)
     else:
         palette_binding, figure_rows = None, []
     write_json(root, bundle['figure_argument'], {'figures': figure_rows})
     layout['figure_dependencies'] = {'configuration': binding(root, bundle['figure_argument']), 'palette': palette_binding}
     layout['review']['content_sha256'] = layout_quality.review_digest(layout)
     write_json(root, bundle['layout_quality'], layout)
-    material = {'paper': bundle['paper'], 'problem': 'question.txt', 'attachments': 'sample-data.txt',
-                'code': 'proof.txt', 'results': 'result.csv'}
-    paths = {path: 'run_material' for path in (*material.values(), 'inventory.json', 'manual-audit.txt',
+    material_paths = list(dict.fromkeys(path for paths in material.values() for path in paths))
+    paths = {path: 'run_material' for path in (*material_paths, 'inventory.json', 'manual-audit.txt',
              'user-report-formats.txt', bundle['figure_argument'], bundle['layout_quality'])}
-    paths.update({'question.txt': 'official_problem', 'sample-data.txt': 'official_data',
-                  'rules-2025.txt': 'official_rules', 'method.txt': 'general_method'})
+    paths.update({path: 'official_problem' for path in material['problem']})
+    paths.update({path: 'official_data' for path in material['attachments']})
+    paths[read_json(root, bundle['official_format'])['rules_snapshot']['path']] = 'official_rules'
+    paths['method.txt'] = 'general_method'
+    paths.update(extra_sources or {})
     if palette_binding:
         paths['palette.json'] = 'run_material'
     write_json(root, 'state.json', {'reference_policy': 'official_and_methods'})
-    packet = mm.packet(REPO, 'auditor', [], list(material.values()), 'auditor', run_root=root,
-        local_skill_roots={'shumo-ai-zicha': {'root': str(root/'skill'), 'lock': str(root/'lock.json')}})
-    write_json(root, 'auditor-packet.json', packet)
-    provenance = quality_gates.snapshot_provenance(
-        REPO, [root / 'question.txt', root / 'sample-data.txt'], root)
-    provenance.update(reference_policy='official_and_methods',
-        self_audit_skill_snapshot_lock={'packet_path': 'auditor-packet.json',
-            'packet_sha256': binding(root, 'auditor-packet.json')['sha256'], 'lock_path': 'lock.json',
-            'lock_sha256': binding(root, 'lock.json')['sha256']})
-    write_json(root, bundle['provenance'], provenance)
     audit.update(required_formats=['docx', 'html'], artifacts=[],
         format_override={'source': 'user-report-formats.txt', 'reason': 'The fixture user requested portable reports.'},
         requirement_inventory={'path': 'inventory.json', 'snapshot_root': 'skill', 'lock_path': 'lock.json',
@@ -128,8 +125,8 @@ def install_audit_dependencies(root, bundle, *, figures=True):
                 for ident in sorted(IDS)],
         findings=[])
     for key in ('inputs', 'coverage'):
-        audit[key] = [{'kind': kind, 'status': 'reviewed', 'reason': 'Reviewed fixture material.', 'evidence': path}
-                      for kind, path in material.items()]
+        audit[key] = [{'kind': kind, 'status': 'reviewed', 'reason': 'Reviewed fixture material.', 'evidence': entries[0]}
+                      for kind, entries in material.items()]
     audit['review'] = {
         'files': [binding(root, path, source_kind=kind) for path, kind in paths.items()],
         'outputs': {'ledger': bundle['self_audit'], 'manifest': bundle['final_manifest'],
@@ -141,6 +138,29 @@ def install_audit_dependencies(root, bundle, *, figures=True):
                      'evidence': ['manual-audit.txt', 'method.txt']}],
         'runs': [],
         'run_coverage': {'status': 'not_applicable', 'reason': 'Manual checks only.', 'evidence': 'manual-audit.txt'}}
+    precheck = dict(audit, mode='precheck', required_formats=[])
+    precheck.pop('requirement_inventory')
+    precheck['requirements'] = [row for row in audit['requirements'] if row['basis'] != 'skill_default']
+    precheck['review'] = {'files': audit['review']['files'],
+        'outputs': {'ledger': 'audit-precheck.json', 'manifest': 'precheck-manifest.json',
+                    'reports': ['precheck-notes.md']}}
+    write_json(root, 'audit-precheck.json', precheck)
+    write_json(root, 'audit-ready.json', {
+        'paper': binding(root, bundle['paper']),
+        'inputs': [binding(root, path) for path in paths if path != bundle['paper']],
+        'precheck': binding(root, 'audit-precheck.json'),
+    })
+    packet = mm.packet(REPO, 'auditor', [], list(paths), 'auditor', run_root=root,
+        local_skill_roots={'shumo-ai-zicha': {'root': str(root/'skill'), 'lock': str(root/'lock.json')}},
+        audit_ready='audit-ready.json')
+    write_json(root, 'auditor-packet.json', packet)
+    provenance = quality_gates.snapshot_provenance(
+        REPO, [root / path for path in material['problem'] + material['attachments']], root)
+    provenance.update(reference_policy='official_and_methods',
+        self_audit_skill_snapshot_lock={'packet_path': 'auditor-packet.json',
+            'packet_sha256': binding(root, 'auditor-packet.json')['sha256'], 'lock_path': 'lock.json',
+            'lock_sha256': binding(root, 'lock.json')['sha256']})
+    write_json(root, bundle['provenance'], provenance)
     write_json(root, bundle['self_audit'], audit)
     generated = render_release_audit(root, bundle, 'reports')
     if generated['missing']:

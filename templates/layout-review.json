@@ -1,18 +1,16 @@
 {
   "schema_version": 2,
   "pdf": {
-    "path": "paper/main.pdf",
+    "path": "deliverables/paper.pdf",
     "sha256": null
   },
   "content_bounds_pt": {
-    "left": 70.866,
-    "top": 70.866,
-    "right": 70.866,
-    "bottom": 70.866
+    "left": null,
+    "top": null,
+    "right": null,
+    "bottom": null
   },
-  "abstract_pages": [
-    1
-  ],
+  "abstract_pages": [],
   "exclusions": [],
   "review": {
     "status": "pending",
@@ -20,28 +18,16 @@
     "reviewed_at": "",
     "pdf_sha256": null,
     "content_sha256": null,
-    "pages": [
-      {
-        "page": 1,
-        "checks": {
-          "readability": "pending",
-          "hierarchy": "pending",
-          "captions": "pending",
-          "tables": "pending",
-          "formulas": "pending",
-          "abstract": "pending"
-        },
-        "notes": ""
-      }
-    ]
+    "pages": [],
+    "reviewer_kind": null
   },
   "abstract_measurement": {
-    "page": 1,
+    "page": null,
     "policy": {
-      "basis": "user",
-      "source": "用户约五分之六目标；官方 A4 与边距优先",
-      "target_fraction": 0.8333333333333334,
-      "tolerance": 0.04
+      "basis": null,
+      "source": null,
+      "target_fraction": null,
+      "tolerance": null
     },
     "title_text_indices": [],
     "abstract_text_indices": [],
@@ -54,5 +40,12 @@
       "source": "",
       "reason": ""
     }
+  },
+  "figure_dependencies": {
+    "configuration": {
+      "path": "evidence/figure-plan.json",
+      "sha256": null
+    },
+    "palette": null
   }
 }

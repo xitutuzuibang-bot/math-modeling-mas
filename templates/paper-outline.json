@@ -3,20 +3,18 @@
   "status": "draft",
   "title": null,
   "input_versions": [],
-  "reference_style": "references/style-study/format-profile.md",
+  "reference_style": null,
   "sections": [],
   "core_claim_ids": [],
   "claim_ledger": "evidence/claim-ledger.json",
   "research_review": {
-    "run_root": "runs/REPLACE_WITH_RUN_ID",
-    "dossier": "evidence/reasoning-dossier.json",
-    "ledger": "evidence/claim-ledger.json",
-    "handoff": "evidence/research-handoff.json"
+    "run_root": ".",
+    "writing_manifest": "evidence/writing-gate.json"
   },
   "figure_plan": [],
   "unresolved_evidence": [],
   "note": "outliner fills titled sections with purpose and requirement_ids; mark ready only after structure and dependencies are checked, not as invented user approval.",
-  "reference_study": "evidence/paper-study-brief.json",
+  "reference_study": null,
   "model_section_fields": [
     "model_summary_location",
     "validation_location",

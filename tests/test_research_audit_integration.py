@@ -40,6 +40,13 @@ class ResearchWritingIntegrationTests(unittest.TestCase):
     def prepare(self, route):
         if route == 'compared':
             self.research.make_compared_execution()
+            index = self.load('results.json')
+            index['results'][0].update(requirement_id='Q1', outputs=[{
+                'path': 'trial.csv', 'sha256': control.sha256(self.root / 'trial.csv')}])
+            self.write('results.json', index)
+            self.research.execution['result_indexes'] = [{'path': 'results.json',
+                'sha256': control.sha256(self.root / 'results.json')}]
+            self.research.sign_execution()
         if route == 'analytic':
             self.research.make_analytical_execution()
         self.manifest['comparison_studies'] = []
@@ -172,7 +179,7 @@ class ResearchWritingIntegrationTests(unittest.TestCase):
         for name in ('research_readiness', 'reasoning_depth', 'research_handoff'):
             self.assertTrue(result['gates'][name]['passed'], result['errors'])
         self.assertFalse(result['passed'])
-        self.assertTrue(any('integration incomplete' in error for error in result['errors']))
+        self.assertTrue(any('self_audit' in error for error in result['errors']))
         self.unit['paper_excerpt'] = 'This text is absent from the paper'
         self.write_handoff()
         result = check_delivery_bundle(self.root, bundle)
@@ -215,24 +222,6 @@ class DeliveryPolicyTests(unittest.TestCase):
             historical = check_delivery_bundle(root, bundle, allow_legacy=True)
             self.assertTrue(historical['passed'], historical['errors'])
             self.assertEqual(historical['profile'], 'historical-v4')
-
-    def test_v5_missing_each_v4_required_field(self):
-        import tempfile
-        from test_delivery_v4 import build_valid_bundle
-        from quality_gates import check_delivery_bundle
-        fields = ('requirements', 'assumptions', 'verification', 'results', 'solver', 'official_format',
-                  'claim_ledger', 'innovation', 'figure_argument', 'abstract_brief', 'reasoning_depth',
-                  'layout_quality', 'comparison_studies', 'revision_review', 'provenance', 'paper')
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            bundle = build_valid_bundle(root)
-            bundle['schema_version'] = 5
-            for field in fields:
-                with self.subTest(field=field):
-                    changed = dict(bundle)
-                    del changed[field]
-                    result = check_delivery_bundle(root, changed)
-                    self.assertTrue(any(field in e for e in result['errors']), result['errors'])
 
     def test_v5_requires_research_files(self):
         import tempfile

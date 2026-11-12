@@ -12,6 +12,7 @@ import struct
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+FORMAL_CONTEXT_FIELDS = {"research": "research_plan", "writing": "writing_manifest", "audit": "audit_ready"}
 if __package__:
     from .reference_policy import effective_policy, exemplar_guide
 else:
@@ -72,6 +73,8 @@ def catalog(root):
                     raise ValueError("schema: requires_verified_claims must be boolean")
                 if not isinstance(row.get("requires_research_review", False), bool):
                     raise ValueError("schema: requires_research_review must be boolean")
+                if row.get("formal_context") is not None and row["formal_context"] not in FORMAL_CONTEXT_FIELDS:
+                    raise ValueError("schema: invalid formal_context")
         if len(ids) != len(set(ids)):
             raise ValueError(f"duplicate {label} ids")
     required = string_list(agent_data.get("required_roles"), "required_roles")
@@ -244,7 +247,66 @@ def resolve_local_skill(skill_id, local_skill_roots):
     return base / 'SKILL.md'
 
 
-def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, reference_policy=None, local_skill_roots=None):
+def _checked_task_context(run_root, kind, context_ref, outline):
+    if __package__:
+        from .research_protocol import check_protocol
+        from .run_control import check_audit_ready, check_writing
+        from .quality_gates import sha256
+    else:
+        tools_dir = str(Path(__file__).resolve().parent)
+        if tools_dir not in sys.path:
+            sys.path.insert(0, tools_dir)
+        from research_protocol import check_protocol
+        from run_control import check_audit_ready, check_writing
+        from quality_gates import sha256
+
+    context_field = FORMAL_CONTEXT_FIELDS[kind]
+    review = None
+    if kind == "writing" and outline is not None:
+        review = read_json(run_root, outline).get("research_review")
+        if not isinstance(review, dict) or not review.get("writing_manifest"):
+            raise ValueError("writing requires outline.research_review.writing_manifest")
+        if contained(run_root, review.get("run_root", ".")) != run_root:
+            raise ValueError("writing review must belong to the same run")
+        if context_ref is not None and contained(run_root, context_ref) != contained(run_root, review["writing_manifest"]):
+            raise ValueError("writing_manifest differs from outline research review")
+        context_ref = review["writing_manifest"]
+    if not context_ref:
+        raise ValueError(f"formal {kind} task requires {context_field}")
+
+    context_path = contained(run_root, context_ref)
+    digest = sha256(context_path)
+    context = read_json(run_root, context_path)
+    ledger = None
+    if kind == "audit":
+        result = check_audit_ready(run_root, context)
+        paths = [Path(path) for path in result["inputs"]]
+    else:
+        fields = ["claims", "research_protocol"]
+        if kind == "writing":
+            fields += ["results", "research_execution", "reasoning_depth", "research_handoff"]
+            if review is not None:
+                for review_key, manifest_key in (("dossier", "reasoning_depth"), ("ledger", "claims"),
+                                                 ("handoff", "research_handoff")):
+                    if review_key in review and contained(run_root, review[review_key]) != contained(run_root, context[manifest_key]):
+                        raise ValueError(f"writing_manifest {manifest_key} differs from outline research review")
+        studies = string_list(context.get("comparison_studies"), "comparison_studies")
+        if len(studies) != len(set(studies)):
+            raise ValueError("comparison_studies must have distinct paths")
+        paths = [contained(run_root, context[key]) for key in fields] + [contained(run_root, path) for path in studies]
+        ledger = read_json(run_root, context["claims"])
+        result = (check_writing(run_root, context) if kind == "writing" else
+                  check_protocol(run_root, read_json(run_root, context["research_protocol"]), ledger,
+                                 [read_json(run_root, path) for path in studies]))
+    if not result["passed"]:
+        raise ValueError(f"{context_field} failed: " + "; ".join(result["errors"][:5]))
+    if sha256(context_path) != digest:
+        raise ValueError(f"{context_field} changed during validation")
+    return {"kind": context_field, "path": context_path.relative_to(run_root).as_posix(), "sha256": digest}, [context_path, *paths], ledger
+
+
+def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, reference_policy=None,
+           local_skill_roots=None, task_phase="formal", research_plan=None, writing_manifest=None, audit_ready=None):
     root = Path(root).resolve()
     external_run = Path(run_root).resolve() if run_root is not None else None
     if external_run is not None:
@@ -270,6 +332,16 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, r
     if role not in agents:
         raise ValueError(f"unknown role: {role}")
     agent = agents[role]
+    if task_phase not in ("formal", "exploratory"):
+        raise ValueError("unknown task_phase")
+    if task_phase == "exploratory" and ((state_root / 'drafts') not in out.parents):
+        raise ValueError("exploratory output must be a task directory under the run's drafts/")
+    kind = agent.get("formal_context") if task_phase == "formal" and pipeline is None else None
+    context_refs = {"research": research_plan, "writing": writing_manifest, "audit": audit_ready}
+    if any(value is not None and name != kind for name, value in context_refs.items()):
+        raise ValueError("formal context option does not apply to this role and phase")
+    if kind and not agent.get("requires_outline") and not context_refs[kind]:
+        raise ValueError(f"formal task requires {FORMAL_CONTEXT_FIELDS[kind]}")
     selected = list(dict.fromkeys(selected if selected is not None else agent.get("default_skills", [])))
     pipeline_context = None
     if pipeline is not None:
@@ -306,7 +378,7 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, r
             raise ValueError(f"missing input: {path}")
     outline = None
     research_ledger = None
-    if agent.get("requires_outline"):
+    if task_phase == "formal" and agent.get("requires_outline"):
         for path in resolved_inputs:
             if path.is_file() and path.suffix.lower() == ".json":
                 try:
@@ -329,7 +401,12 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, r
                 break
         if outline is None:
             raise ValueError("writing requires an input paper-outline JSON before drafting")
-    if agent.get("requires_research_review"):
+    task_context = None
+    if kind:
+        task_context, context_paths, research_ledger = _checked_task_context(
+            state_root, kind, context_refs[kind], outline)
+        resolved_inputs = list(dict.fromkeys(resolved_inputs + context_paths))
+    elif task_phase == "formal" and agent.get("requires_research_review"):
         if outline is None:
             raise ValueError("research review requires an outline")
         outline_data = json.loads(outline.read_text(encoding="utf-8-sig"))
@@ -364,7 +441,7 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, r
             if not result['passed']:
                 raise ValueError('research handoff failed: ' + '; '.join(result['errors'][:5]))
             resolved_inputs.append(handoff_path)
-    if agent.get("requires_verified_claims"):
+    if task_phase == "formal" and agent.get("requires_verified_claims"):
         supplied = []
         for path in resolved_inputs:
             if path.is_file() and path.suffix.lower() == ".json":
@@ -385,6 +462,11 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, r
     protocol = contained(root, "system/skill-protocol.md")
     if not protocol.is_file():
         raise ValueError("missing shared skill protocol")
+    if policy == "official_and_methods":
+        for path in resolved_inputs:
+            relative = path.relative_to(data_root).as_posix().split("/")
+            if any(exemplar_guide("/".join(relative[index:])) for index in range(len(relative))):
+                raise ValueError("reference policy excludes exemplar input: " + str(path))
     out.mkdir(parents=True, exist_ok=True)
     selected_paths = [{"id": s, "path": str(skill_paths[s]), **({"lock_sha256": skill_lock_digests[s]} if s in skill_lock_digests else {})} for s in selected]
     instructions = (
@@ -398,6 +480,8 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, r
     if pipeline_context:
         instructions += f" Read pipeline workflow {pipeline_context['workflow']} and its contract. "
         instructions += "Structural audit is not semantic leakage clearance. Follow the data, solver and verifier gates."
+    if task_phase == "exploratory":
+        instructions += " Label outputs exploratory drafts. Keep compilation outputs in the assigned drafts/ directory."
     guides = [str(contained(root, guide)) for guide in agent.get("reference_guides", [])
               if policy == 'standard' or not exemplar_guide(contained(root, guide).relative_to(root).as_posix())]
     if policy == 'official_and_methods':
@@ -416,7 +500,8 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, r
         table_bytes = b"".join(struct.pack(">d", value) for row in build_palette(anchors) for value in row)
         palette_info = {"palette_id": "user_ember_v1", "palette_sha256": hashlib.sha256(palette_path.read_bytes()).hexdigest(), "palette_table_sha256": hashlib.sha256(table_bytes).hexdigest(), "palette_path": str(palette_path)}
         instructions += " Palette changes invalidate dependent figures and final PDF review."
-    return {"palette": palette_info, "reference_policy": policy, "role": role, "role_file": str(contained(root, agent["file"])),
+    return {"palette": palette_info, "reference_policy": policy, "role": role, "task_phase": task_phase,
+            "formal_context": task_context, "role_file": str(contained(root, agent["file"])),
             "reference_guides": guides,
             "protocol": str(protocol), "skills": selected_paths,
             "inputs": [str(p) for p in resolved_inputs], "output": str(out), "outline": str(outline) if outline else None,
@@ -477,6 +562,10 @@ def main(argv=None):
     pack.add_argument("--pipeline", choices=['ml-data'])
     pack.add_argument("--reference-policy", choices=["standard", "official_and_methods"])
     pack.add_argument("--config", type=Path, help="Runtime JSON containing local_skill_roots")
+    pack.add_argument("--task-phase", choices=["formal", "exploratory"], default="formal")
+    pack.add_argument("--research-plan", help="Run-relative frozen research plan for research and solver tasks")
+    pack.add_argument("--writing-manifest", help="Run-relative formal writing manifest")
+    pack.add_argument("--audit-ready", help="Run-relative audit readiness manifest for a full audit")
     ml_audit = sub.add_parser('ml-audit', help='Read-only CSV split/feature structural audit')
     ml_audit.add_argument('--contract', required=True)
     args = parser.parse_args(argv)
@@ -487,7 +576,11 @@ def main(argv=None):
             code = int(bool(errors))
         elif args.command == "packet":
             config = json.loads(args.config.read_text(encoding="utf-8-sig")) if args.config else {}
-            result = packet(args.root, args.role, args.skills, args.input, args.output, pipeline=args.pipeline, run_root=args.run_root, reference_policy=args.reference_policy, local_skill_roots=config.get("local_skill_roots"))
+            result = packet(args.root, args.role, args.skills, args.input, args.output, pipeline=args.pipeline,
+                            run_root=args.run_root, reference_policy=args.reference_policy,
+                            local_skill_roots=config.get("local_skill_roots"), task_phase=args.task_phase,
+                            research_plan=args.research_plan, writing_manifest=args.writing_manifest,
+                            audit_ready=args.audit_ready)
             code = 0
         elif args.command == 'ml-audit':
             result = ml_module().audit(args.root, args.contract)

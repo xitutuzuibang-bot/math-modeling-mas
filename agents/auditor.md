@@ -25,14 +25,16 @@
 
 对抗审查按 `docs/adversarial-testing.md` 选择与本题风险相关的假想敌：优先寻找一处足以推翻关键结论的反例，实际构造并记录。区分自动结构攻击、数学/数据语义演练和待人工检查；不能把压力场景清单当作已经通过的证据。
 
-终审先运行 `tools/quality_gates.py delivery` 并阅读各子门槛错误；不能以审稿者自己看过文件替代缺失工作表、全程时间行或终止事件的失败。核查要求清单是否漏摘原题内容、模型假设对结论的影响是否有低成本比较、独立验证是否共享主 `rhs`。程序门槛通过仍需人工审查模型有效性、图表含义、来源、格式与交付限制。
+用 `--audit-ready` 和实际技能快照配置取得正式 auditor 包。终审运行 `tools/check_delivery.py evidence/delivery-gates.json --root <运行目录>` 并阅读各子门槛错误；不能以审稿者自己看过文件替代缺失工作表、全程时间行或终止事件的失败。核查要求清单是否漏摘原题内容、模型假设对结论的影响是否有低成本比较、独立验证是否共享主 `rhs`。程序门槛通过仍需人工审查模型有效性、图表含义、来源、格式与交付限制。
 
-新版交付还须逐项检查 official-format、claim-ledger、innovation-decision、figure-plan 及PDF数字闭环。机器无法读出的图片内身份、纸电一致性、页码视觉、代码可运行性必须有真实人工复核记录；legacy-v1历史包不得冒充新版合格。创新表述须有简单基线与反证对照，不允许按模型数量评高低。
+新版交付还须逐项检查 official-format、claim-ledger、innovation-decision、figure-plan 及PDF数字闭环。机器无法读出的图片内身份、纸电一致性、页码视觉、代码可运行性必须有真实人工复核记录；历史检查保留 historical-vN 标签。创新表述须有简单基线与反证对照，不允许按模型数量评高低。
 
-摘要单独审查 `abstract-brief.json`：每问是否有回答、每个核心结论是否有claim_id、结果是否带单位与适用条件、验证强度是否被夸大、最终句子是否确实出现在PDF首页、shuorenhua保真记录是否覆盖最终版本。两版候选和取舍理由由abstract_editor保存，不能用漂亮首段替代证据与反证。
+摘要单独审查 `abstract-brief.json`：每问是否有回答、每个核心结论是否有claim_id、结果是否带单位与适用条件、验证强度是否被夸大、最终句子是否确实出现在 PDF 的确认摘要页、shuorenhua保真记录是否覆盖最终版本。两版候选和取舍理由由abstract_editor保存，不能用漂亮首段替代证据与反证。
 
 ## 研究质量终审责任
 你承担研究质量裁决：逐结论重建关键论证，检查最强反对理由与实际检验是否对应、证据是否支持结论强度。只检查格式和数字一致不算完成。按 docs/research-handoff.md 签署逐项判断；不能作为自己所写论证的唯一审查者。字段齐全不等于数学成立，不能用重复的通用肯定签署所有结论。
 
 ## Evidence-based self-audit
 Use the separately configured shumo-ai-zicha skill for the full A01–F04 audit. Record evidence, human-review gaps, requirements, priorities and the frozen reviewed-file hashes in the self-audit ledger. Do not claim mathematical truth, verified authorship, or complete review from structure checks. See docs/self-audit-integration.md.
+
+在 `official_and_methods` 下，仅审阅策略允许的已冻结材料，禁止同题答案和任何历年范文进入任务包。保存正式包、快照锁、独立要求来源和冻结输入。先写完整账本，再用同一运行上下文渲染，回填真实报告记录并最后生成清单。实际未完成的检查和格式保留待核实。

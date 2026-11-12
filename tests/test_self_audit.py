@@ -76,7 +76,7 @@ class PacketDependencyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             run = Path(directory)
             with self.assertRaisesRegex(ValueError, 'dependency_missing'):
-                mm.packet(root, 'auditor', [], [], 'task', run_root=run)
+                mm.packet(root, 'auditor', [], [], 'drafts/task', run_root=run, task_phase='exploratory')
             self.assertFalse((run/'task').exists())
 
 class AuditEdgeTests(AuditFixture):
@@ -219,7 +219,7 @@ class RuntimeBindingTests(AuditFixture):
         from tools.mm import packet
         root=Path(__file__).resolve().parents[1]
         config={'shumo-ai-zicha':{'root':str(self.root/'skill'),'lock':str(self.root/'lock.json')}}
-        bundle=packet(root,'auditor',[],[],'packet',run_root=self.root,local_skill_roots=config)
+        bundle=packet(root,'auditor',[],[],'drafts/packet',run_root=self.root,local_skill_roots=config,task_phase='exploratory')
         record=next(x for x in bundle['skills'] if x['id']=='shumo-ai-zicha')
         self.assertEqual(record['lock_sha256'],hashlib.sha256((self.root/'lock.json').read_bytes()).hexdigest())
         (self.root/'audit.json').write_text(json.dumps(self.audit),encoding='utf-8')
@@ -241,7 +241,7 @@ class RuntimeBindingEdgeTests(AuditFixture):
         from tools.mm import packet
         repo=Path(__file__).resolve().parents[1]
         config={'shumo-ai-zicha':{'root':str(self.root/'skill'),'lock':str(self.root/'lock.json')}}
-        bundle=packet(repo,'auditor',[],[],'packet',run_root=self.root,local_skill_roots=config)
+        bundle=packet(repo,'auditor',[],[],'drafts/packet',run_root=self.root,local_skill_roots=config,task_phase='exploratory')
         expected=next(x['lock_sha256'] for x in bundle['skills'] if x['id']=='shumo-ai-zicha')
         path=self.root/'skill/references/default-requirements.md'
         path.write_text('| 项目 | 默认要求 | 检查口径及例外 |\n|---|---|---|\n| Abstract | abstract length | 800-1000 |\n\n',encoding='utf-8')

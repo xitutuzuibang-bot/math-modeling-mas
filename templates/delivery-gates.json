@@ -1,5 +1,5 @@
 {
-  "schema_version": 4,
+  "schema_version": 5,
   "reasoning_depth": "evidence/reasoning-dossier.json",
   "layout_quality": "evidence/layout-review.json",
   "requirements": "evidence/requirements.json",
@@ -14,9 +14,14 @@
   "innovation": "evidence/innovation-decision.json",
   "figure_argument": "evidence/figure-plan.json",
   "paper": "deliverables/paper.pdf",
-  "abstract_min_schema_version": 2,
+  "abstract_min_schema_version": 3,
   "comparison_studies": [
     "evidence/comparison-study.json"
   ],
-  "revision_review": "evidence/revision-review.json"
+  "revision_review": "evidence/revision-review.json",
+  "research_protocol": "evidence/research-protocol.json",
+  "research_execution": "evidence/research-execution.json",
+  "research_handoff": "evidence/research-handoff.json",
+  "self_audit": "evidence/self-audit.json",
+  "final_manifest": "deliverables/final-manifest.json"
 }

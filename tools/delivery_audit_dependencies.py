@@ -8,6 +8,7 @@ if __package__:
     from .palette_contract import check_figure_palette, palette_table_digest
     from .quality_gates import gate_boundary, sha256, within
     from .reference_policy import effective_policy, exemplar_guide
+    from .run_control import check_audit_ready
     from .self_audit import FORMATS, check_audit
     from .self_audit_report import REPORT_NAMES, RETAINED_SOURCE_NAMES, WRITING_DIMENSIONS, content_digest, render_audit
 else:
@@ -15,6 +16,7 @@ else:
     from palette_contract import check_figure_palette, palette_table_digest
     from quality_gates import gate_boundary, sha256, within
     from reference_policy import effective_policy, exemplar_guide
+    from run_control import check_audit_ready
     from self_audit import FORMATS, check_audit
     from self_audit_report import REPORT_NAMES, RETAINED_SOURCE_NAMES, WRITING_DIMENSIONS, content_digest, render_audit
 
@@ -55,7 +57,7 @@ def _bound(root, record):
     return path
 
 
-def _runtime_context(root, provenance, audit):
+def _runtime_context(root, bundle, provenance, audit):
     ref = provenance['self_audit_skill_snapshot_lock']
     try:
         packet_path = _bound(root, {'path': ref['packet_path'], 'sha256': ref['packet_sha256']})
@@ -63,8 +65,17 @@ def _runtime_context(root, provenance, audit):
         raise ValueError(f"auditor packet hash or path invalid: {exc}") from exc
     lock_path = _bound(root, {'path': ref['lock_path'], 'sha256': ref['lock_sha256']})
     packet = _load(packet_path)
-    if packet.get('role') != 'auditor':
-        raise ValueError("packet must be the auditor role")
+    if packet.get('role') != 'auditor' or packet.get('task_phase') != 'formal':
+        raise ValueError("packet must identify the formal auditor role")
+    context = packet['formal_context']
+    if not isinstance(context, dict) or context.get('kind') != 'audit_ready':
+        raise ValueError("auditor packet must bind an audit_ready manifest")
+    readiness = _load(_bound(root, context))
+    if readiness.get('paper', {}).get('path') != bundle['paper']:
+        raise ValueError("auditor packet precheck paper differs from delivery")
+    ready = check_audit_ready(root, readiness)
+    if not ready['passed']:
+        raise ValueError("auditor packet precheck invalid: " + '; '.join(ready['errors']))
     skills = [row for row in packet['skills'] if row['id'] == 'shumo-ai-zicha']
     if len(skills) != 1 or skills[0].get('lock_sha256') != ref['lock_sha256']:
         raise ValueError("auditor packet skill lock hash mismatch")
@@ -97,7 +108,7 @@ def render_release_audit(root, bundle, output_dir):
     if audit.get('mode') != 'full':
         raise ValueError("release report generation requires a full audit")
     provenance = _load(_path(root, bundle['provenance']))
-    expected, _ = _runtime_context(root, provenance, audit)
+    expected, _ = _runtime_context(root, bundle, provenance, audit)
     formats = audit.get('required_formats', sorted(FORMATS))
     if not formats or len(formats) != len(set(formats)) or not set(formats) <= FORMATS:
         raise ValueError("release report formats must be nonempty and distinct")
@@ -198,7 +209,7 @@ def check_release_audit(root, bundle, audit, provenance, source_data):
     root = Path(root).resolve()
     expected, packet, context_error, context_pending = None, None, None, None
     try:
-        expected, packet = _runtime_context(root, provenance, audit)
+        expected, packet = _runtime_context(root, bundle, provenance, audit)
     except (KeyError, FileNotFoundError) as exc:
         context_pending = f"auditor packet or external skill lock binding missing: {exc}"
     except (OSError, ValueError, TypeError, AttributeError, RuntimeError) as exc:

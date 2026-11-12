@@ -93,9 +93,9 @@
     "requirements_sha256": null
   },
   "length_policy": {
-    "basis": "user",
-    "source": "用户要求约占整张纸的五分之四至六分之五；以适用官方要求为准",
-    "scope": "标题和摘要首页",
+    "basis": null,
+    "source": null,
+    "scope": null,
     "deviates_from_default": false,
     "deviation_reason": ""
   },
@@ -125,5 +125,6 @@
       "sentence_counter_review": []
     }
   ],
-  "independent_retelling": ""
+  "independent_retelling": "",
+  "abstract_page": null
 }

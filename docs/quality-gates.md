@@ -28,12 +28,16 @@ solver 对每段积分（包括终点整秒短积分）返回后立刻调用 `gu
 
 ## 5. 版本和最终交付
 
-开始运行时执行 `python tools/quality_gates.py provenance --run-root runs/<项目> --input runs/<项目>/inputs/<原题文件> --output runs/<项目>/evidence/run-provenance.json`，记录系统 Git 提交、技能锁摘要、环境与相对路径题目哈希。系统后续更新不能回填成早先运行的版本。最终运行 `quality_gates.py delivery runs/<项目>/evidence/delivery-gates.json --root runs/<项目>`；它还交叉核对题目来源、要求清单、结果索引和核心验证结论，全部子门槛通过才可称程序交付检查通过。它不替代模型真实性、实验测量、人工审稿或同预算单智能体对照。
+开始运行时执行 `python tools/quality_gates.py provenance --run-root runs/<项目> --input runs/<项目>/inputs/<原题文件> --output runs/<项目>/evidence/run-provenance.json`，记录系统 Git 提交、技能锁摘要、环境与相对路径题目哈希。系统后续更新不能回填成早先运行的版本。最终运行 `python tools/check_delivery.py evidence/delivery-gates.json --root runs/<项目>`，复算题目来源、要求清单、结果索引、核心验证及全部交付子门槛。模型真实性、实验测量、人工审稿和同预算单智能体对照按实际完成情况登记。
 
 test003 是一次完整交付演练，回溯评价见 `benchmarks/test003-retrospective.json`。它证明本轮新增题意门槛可核对现有交付，不证明新门槛在当时已提前阻断错误。
 新版格式的[局部回溯探针](../benchmarks/test003-v2-probe.json)读取旧论文实际PDF：24页、A4、约1.06 MB，但32个文本块越过2.5厘米边距，右边界示例达533.2pt（A4右侧仅约62.1pt）。这是实际发现，不代表旧包已经执行完整v2检查；正式适用性与视觉复核仍须按当届规则判断。
 
-## 6. 新版论文、推理与创新门槛（schema_version=4）
+## 6. 正式 v5 与历史格式
+
+正式 v5 使用 `python tools/check_delivery.py evidence/delivery-gates.json --root <运行目录>`。在前代检查基础上，先从同一自查账本读取[已确认格式来源](source-bound-format.md)，再核对[研究协议与执行](research-protocol.md)、摘要 v3、版式 v2 和[审计报告依赖](self-audit-integration.md)。以下首页、纸型和边距细则描述历史配置，历史检查须显式传 `--allow-legacy`。
+
+### 历史格式检查
 
 新运行还从 `templates/` 复制 `official-format.json`、`claim-ledger.json`、`innovation-decision.json` 和 `figure-plan.json` 到 `evidence/`；本节需 PyMuPDF，已列入 `requirements-quality.txt`。交付总表必须使用 `schema_version: 4` 并保留这些路径；v1/v2/v3 仅允许显式历史检查，标记 historical-vN。
 
@@ -48,9 +52,9 @@ test003 是一次完整交付演练，回溯评价见 `benchmarks/test003-retros
 
 `innovation-decision.json` 要求通过的简单基线。selected 候选须有目标结论、具体变化、额外成本、对照前写下的成功标准、控制条件、消融方案、同指标对照文件及哈希；指标未改善时失败。“首次/首创”须有先前工作审查。允许零个selected候选，不设创新配额。`figure-plan.json` 的正文图写明确切问题、独立贡献、源数据哈希和验证；定量3D必须链接另一幅2D、切片或曲线图。图像语义、相似视角和视觉真实性仍由visual_reviewer实际开图判断。
 
-可分别运行 `quality_gates.py official-format|claim-ledger|innovation|figure-argument <对应JSON> --root <运行目录>`，最终统一运行 `quality_gates.py delivery <delivery-gates.json> --root <运行目录>`。格式规则和用户参考论文分开处理；当届官网或赛区通知变更时更新规则快照和相应门槛，不沿用2026默认值。
+单独的 `quality_gates.py official-format` 命令沿用历史格式检查。正式 PDF 的来源规则与确认摘要页从 v5 bundle 的 `official_format`、`layout_quality` 和 `abstract_brief` 子门读取。格式规则和用户参考论文分开处理；当届官网或赛区通知变更时更新规则快照和相应门槛，不沿用2026默认值。
 从已有 `summary.json` 提取的[假设影响对照](../benchmarks/test003-assumption-impact.json)将 N=160 扰动与同网格基线相减，再与 N=160/320 的终点差比较。既有环境平台、扩散系数和收缩插值扰动的影响大于该网格差，但这些人为扰动不是实测不确定性；潜热、端面和传质边界映射仍缺配对模型。旧交付包保存原脚本哈希，不用新检查器冒充当时已执行的检查。
 
-## 7. v4 对照与修订审阅
+## 7. 历史 v4 对照与修订审阅
 
-`comparison_studies` 是非空 JSON 路径数组，逐项由比较研究检查器核验；每个 `critical: true` 的结论都须由通过的研究覆盖。确无适用比较时，可提交有理由且经独立审阅的 `not_applicable`。`revision_review` 指向修订审阅 JSON，绑定结论台账与实际交付 PDF；首稿使用 `first_draft` 和 `before: null`。审阅记录实际查看的物理页及未解决问题。`--allow-legacy` 仅允许历史 v1/v2/v3，不能降低 v4 要求。机器通过只说明结构、身份与引用绑定通过，不认证数学真实性或人工审核。
+`comparison_studies` 是非空 JSON 路径数组，逐项由比较研究检查器核验；每个 `critical: true` 的结论都须由通过的研究覆盖。确无适用比较时，可提交有理由且经独立审阅的 `not_applicable`。`revision_review` 指向修订审阅 JSON，绑定结论台账与实际交付 PDF；首稿使用 `first_draft` 和 `before: null`。审阅记录实际查看的物理页及未解决问题。`--allow-legacy` 允许检查历史 v1–v4，各版本按各自要求复算。机器通过只说明结构、身份与引用绑定通过，不认证数学真实性或人工审核。
