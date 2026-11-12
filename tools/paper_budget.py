@@ -4,7 +4,10 @@ import hashlib
 import json
 from pathlib import Path
 
-from quality_gates import within
+if __package__:
+    from .quality_gates import within
+else:
+    from quality_gates import within
 
 
 def check_budget(root, spec, target=28, limit=30):

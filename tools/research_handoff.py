@@ -15,7 +15,7 @@ def digest(data):
         sort_keys=True, ensure_ascii=False, allow_nan=False).encode()).hexdigest()
 
 
-def check(root, data, ledger, paper=None, studies=None, *, analytic_context=None):
+def check(root, data, ledger, paper=None, studies=None, *, analytic_context=None, minimum_version=1, body_bounds=None):
     errors=[]
     def require(ok, msg):
         if not ok: errors.append(msg)
@@ -26,7 +26,8 @@ def check(root, data, ledger, paper=None, studies=None, *, analytic_context=None
         if not p.is_relative_to(Path(root).resolve()): raise ValueError('path escape')
         return p
     try:
-        require(data['schema_version']==1,'unsupported handoff schema')
+        version=data['schema_version']
+        require(type(version) is int and version in (1,2) and version >= minimum_version,'unsupported or insufficient handoff schema')
         proofs = validated_analytic_proofs(root, ledger, studies, analytic_context)
         critical={x['claim_id'] for x in ledger['claims'] if x.get('critical') is True}
         units=data['units']; ids=[x['claim_id'] for x in units]
@@ -58,6 +59,13 @@ def check(root, data, ledger, paper=None, studies=None, *, analytic_context=None
                     require(text(unit.get('intervention_definition')) and unit['intervention_definition'] == matched[0].get('intervention', {}).get('definition'), f'{label}: intervention definition mismatch')
             if proof is None:
                 require(proof_reference is None, f'{label}: analytic proof reference requires validated analytical context')
+            if version == 2 and (paper is not None or minimum_version >= 2):
+                paper_anchors=unit.get('paper_anchors', [])
+                roles=('derivation','mechanism','validation','scope')
+                require(isinstance(paper_anchors,list) and len(paper_anchors)==4 and
+                        {a.get('role') for a in paper_anchors}==set(roles), f'{label}: four distinct paper anchor roles required')
+                excerpts=[normalize(a.get('excerpt','')) for a in paper_anchors]
+                require(all(excerpts) and len(set(excerpts))==len(excerpts), f'{label}: distinct paper excerpts required')
             anchors=unit['anchors']
             require(isinstance(anchors,list) and bool(anchors),f'{label}: evidence required')
             kinds=set()
@@ -79,10 +87,49 @@ def check(root, data, ledger, paper=None, studies=None, *, analytic_context=None
         reviews=review['units']; require(set(reviews)==set(ids),'review must cover each unit')
         for key in ids:
             require(text(reviews.get(key)),f'{key}: missing substantive review')
+        if version == 2 and (paper is not None or minimum_version >= 2):
+            anchor_reviews=review.get('paper_anchor_reviews', {})
+            for key in ids:
+                role_supports=[anchor_reviews.get(key,{}).get(role,{}).get('supports','') for role in ('derivation','mechanism','validation','scope')]
+                require(len(set(normalize(x) for x in role_supports if text(x)))==4, f'{key}: role review reasons must be distinct')
+                require(all(isinstance(anchor_reviews.get(key,{}).get(role), dict) and anchor_reviews[key][role].get('status') == 'accepted' and text(anchor_reviews[key][role].get('supports')) for role in ('derivation','mechanism','validation','scope')), f'{key}: independent role reviews required')
+            require(paper is not None, 'v2 requires final PDF')
         if paper is not None:
             import fitz
             p=file(paper)
             with fitz.open(p) as doc:
+                if version == 2:
+                    valid_bounds=(isinstance(body_bounds,(tuple,list)) and len(body_bounds)==2 and
+                                  all(type(n) is int for n in body_bounds) and 1 <= body_bounds[0] < body_bounds[1] <= len(doc)+1)
+                    require(valid_bounds, 'invalid confirmed body bounds')
+                    require(review.get('body_bounds') == list(body_bounds or []), 'review body bounds mismatch')
+                    if valid_bounds:
+                        for unit in units:
+                            candidates={}
+                            for anchor in unit.get('paper_anchors', []):
+                                page=anchor.get('page')
+                                valid_page=type(page) is int and body_bounds[0] <= page < body_bounds[1]
+                                require(valid_page, f'{unit["claim_id"]}: paper anchor outside body')
+                                if valid_page:
+                                    excerpt=anchor.get('excerpt','')
+                                    visible=''.join(''.join(chr(c[0]) for c in span.get('chars', ())) for span in doc[page-1].get_texttrace() if span.get('type') not in (3,7) and span.get('opacity',1)>0 and not (span.get('color') and all(v >= .999 for v in span['color'])))
+                                    visible=normalize(visible); needle=normalize(excerpt) if text(excerpt) else ''
+                                    starts=[]
+                                    if needle:
+                                        pos=visible.find(needle)
+                                        while pos >= 0:
+                                            starts.append((pos,pos+len(needle)))
+                                            pos=visible.find(needle,pos+1)
+                                    require(bool(starts), f'{unit["claim_id"]}: paper anchor missing from visible PDF')
+                                    if starts:
+                                        candidates.setdefault(page,[]).append(starts)
+                            def assign(groups, occupied=()):
+                                if not groups:
+                                    return True
+                                return any(assign(groups[1:], occupied+(span,)) for span in groups[0]
+                                           if all(span[0] >= prior[1] or prior[0] >= span[1] for prior in occupied))
+                            for groups in candidates.values():
+                                require(assign(sorted(groups,key=len)), f'{unit["claim_id"]}: overlapping paper anchors')
                 for unit in units:
                     page=unit.get('paper_page')
                     if type(page) is not int or not 1<=page<=len(doc):
@@ -92,7 +139,8 @@ def check(root, data, ledger, paper=None, studies=None, *, analytic_context=None
             require(review.get('paper_sha256')==hashlib.sha256(p.read_bytes()).hexdigest(),'stale final PDF review')
     except (KeyError,TypeError,ValueError,OSError,AttributeError,ImportError,RuntimeError) as exc:
         errors.append(f'invalid handoff: {exc}')
-    return {'passed':not errors,'errors':errors,'semantic_truth_certified':False}
+    return {'passed':not errors,'errors':errors,'semantic_truth_certified':False,
+            'phase':'final' if paper is not None else 'prewriting'}
 
 
 if __name__=='__main__':

@@ -76,6 +76,9 @@ def install_format(root, bundle, *, left=52, width=500, abstract_page=2, cover='
     spec = load('official_format')
     spec.update(rules_year=2025, rules_scope=SCOPE, rules_snapshot=snapshot_ref,
                 body_start_page=3, appendix_start_page=4)
+    spec['page_boundary_review'] = {'status':'accepted', 'paper_sha256':paper_hash,
+        'body_start_page':3, 'appendix_start_page':4, 'reviewer':'boundary reviewer',
+        'reviewer_kind':'agent', 'notes':'Reviewed the abstract, body and appendix boundaries.'}
     write('official_format', spec)
     rows = []
     for name, (excerpt, params) in RULES.items():
@@ -106,7 +109,7 @@ def install_format(root, bundle, *, left=52, width=500, abstract_page=2, cover='
     write('abstract_brief', brief)
 
     layout = load('layout_quality')
-    layout.update(schema_version=2, pdf={'path': bundle['paper'], 'sha256': paper_hash},
+    layout.update(schema_version=3, pdf={'path': bundle['paper'], 'sha256': paper_hash},
                   figure_dependencies={'configuration': {
                       'path': bundle['figure_argument'], 'sha256': gates.sha256(root / bundle['figure_argument'])},
                       'palette': None},
@@ -116,6 +119,10 @@ def install_format(root, bundle, *, left=52, width=500, abstract_page=2, cover='
                       'title_text_indices': [0], 'abstract_text_indices': [1, 2, 3, 4], 'keywords_text_indices': [5],
                       'visual_observation': 'The title, abstract and keywords are visible in order.',
                       'target_assessment': 'Measured occupancy is within the fixture target.'})
+    layout['body_whitespace'] = {'body_start_page':3, 'appendix_start_page':4,
+        'policy':{'source':'fixture run policy', 'threshold_pt':200},
+        'pages':[{'page':3, 'observation':'Body ends early.', 'reason':'Appendix starts on a separate page.',
+                  'justification':'The short fixture has no further body text.', 'disposition':'accepted'}]}
     layout['review'].update(pdf_sha256=paper_hash, pages=[
         {'page': page, 'checks': dict.fromkeys(layout_quality.CHECKS, 'passed'),
          'notes': 'The fixture text fits the content area.'} for page in range(1, 5)])
@@ -138,6 +145,18 @@ class SourceBoundFormatTests(unittest.TestCase):
             with self.subTest(gate=name):
                 self.assertTrue(result['gates'][name]['passed'], result['gates'][name]['errors'])
         self.assertFalse(any('layout margins' in error or 'first-page abstract' in error for error in result['errors']))
+        self.assertFalse(result['passed'])
+
+    def test_body_appendix_references_are_not_headings_and_bad_range_fails_closed(self):
+        for statement in ('Appendix A provides the convergence details.', '附录A给出收敛细节。'):
+            with fitz.open(self.root / self.bundle['paper']) as doc:
+                doc[2].insert_text((52, 350), statement, fontname='china-s')
+                doc.saveIncr()
+            self.spec['page_boundary_review']['paper_sha256'] = gates.sha256(self.root / self.bundle['paper'])
+            result = gates.check_page_boundary_review(self.root, self.spec)
+            self.assertTrue(result['passed'], result)
+        self.spec['appendix_start_page'] = 99
+        result = gates.check_page_boundary_review(self.root, self.spec)
         self.assertFalse(result['passed'])
 
     def test_source_excerpt_is_read_from_a_hashed_pdf_snapshot(self):
@@ -283,5 +302,5 @@ class SourceBoundFormatTests(unittest.TestCase):
         for name in ('abstract_brief', 'layout_quality'):
             with self.subTest(gate=name):
                 self.assertFalse(result['gates'][name]['passed'], result)
-                self.assertTrue(any('v3' in error or 'version 2' in error
+                self.assertTrue(any('v3' in error or 'version 3' in error
                                     for error in result['gates'][name]['errors']), result)

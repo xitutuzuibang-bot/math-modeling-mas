@@ -2,7 +2,7 @@
 
 This gate checks the delivered PDF and the completeness and freshness of the visual review. For v5, set margins and abstract placement from the confirmed applicable format rules and record the actual run's occupancy target.
 
-`tools.layout_quality.check_layout_quality(root, spec, minimum_version=2, source_rules=...)` returns `passed`, `errors`, and, on successful parsing, an `objects` inventory and `abstract_measurement`. The v5 bundle supplies the resolved rules and checks a review with `schema_version: 2`.
+`tools.layout_quality.check_layout_quality(root, spec, minimum_version=3, source_rules=...)` returns `passed`, `errors`, and, on successful parsing, an `objects` inventory and `abstract_measurement`. The v5 bundle supplies the resolved rules and checks a review with `schema_version: 3`.
 
 ## Review schema
 
@@ -20,7 +20,7 @@ Start with `templates/layout-review.json`. Pending fields deliberately fail.
 
 ## Required visual work
 
-Render and inspect every final PDF page. At the intended print size, inspect each placed figure for readable axis ticks, units, legends and line types. Record the physical page, figure ID and actual observation after placement or resizing. Source figure font size cannot establish readability in the placed figure. Run the v5 delivery check and retain the layout v2 abstract measurements alongside that review. Review the abstract as the reader's entry point: problem and approach, concrete verified results, answer to the question, limitations where needed, readable density and no accidental spillover. The reasoning gate owns evidence and quantitative validity.
+Render and inspect every final PDF page. At the intended print size, inspect each placed figure for readable axis ticks, units, legends and line types. Record the physical page, figure ID and actual observation after placement or resizing. Source figure font size cannot establish readability in the placed figure. Run the v5 delivery check and retain the layout v3 abstract measurements alongside that review. Review the abstract as the reader's entry point: problem and approach, concrete verified results, answer to the question, limitations where needed, readable density and no accidental spillover. The reasoning gate owns evidence and quantitative validity.
 
 Check heading hierarchy, consistent spacing, readable text, figure labels and legends, caption adjacency, table headers/units/precision and continuation, equation alignment/numbering/line breaks, collisions, clipped objects, blank gaps, and page transitions. Record specific observations or defects per page. Correct defects, rebuild and render again, then regenerate hashes and reviews. Hash updates alone are not a new visual review. Do not mark template checks passed without looking at the actual output.
 
@@ -51,4 +51,8 @@ The LaTeX skeleton is a draft, not a visually reviewed final paper. Compile it w
 
 The revised compact title/full-width abstract and Chinese section numbering were compiled with XeLaTeX and both skeleton pages were rendered and inspected. An ignored synthetic smoke document in `runs/layout-hardening-smoke/populated.tex` exercises a wrapping three-line table, a split long equation and paired PDF vector panels. Its three rendered pages were inspected; the figure section starts on a deliberate new page to keep heading, panels and discussion together. Both logs contain no overfull/underfull boxes. The skeleton still warns about its intentionally empty bibliography and unused table-caption setup; the populated smoke has no warnings. These synthetic values are explicitly not research findings. This checks the sample layout, not arbitrary future manuscripts or official compliance.
 
-Historical v3 and v4 delivery inspection requires the same PDF as the delivered artifact, `abstract_pages=[1]`, and margins at least as strict as the historical 70.8 pt boundary. Delivery v5 requires layout schema 2 and uses the confirmed applicable page and margins from the [source-bound format rules](source-bound-format.md).
+Historical v3 and v4 delivery inspection requires the same PDF as the delivered artifact, `abstract_pages=[1]`, and margins at least as strict as the historical 70.8 pt boundary. Delivery v5 requires layout schema 3 and uses the confirmed applicable page and margins from the [source-bound format rules](source-bound-format.md).
+
+正式交付使用 layout v3：body_whitespace 的正文起页和附录起页复用已确认格式边界；policy 记录本次运行的来源与 threshold_pt，阈值只触发逐页审阅，不是官方规则。对触发页填写 page、observation、reason、justification、disposition=accepted；原因应指向结构或对象并说明自然流排为何仍留白。末页不自动豁免，未解决需重编译和复核。计算扣除边距，排除已核验页眉页脚与透明文字，PDF 变化须重测；连续稀疏页应整体检查。
+
+本轮诊断阈值不得超过正文版心高度的一半；这是确保触发机制有效的运行策略边界，不是官方格式规定。白色或全透明绘图不算正文内容，实际图形仍参与测量；需结合渲染页核查复杂图层。

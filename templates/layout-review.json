@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "pdf": {
     "path": "deliverables/paper.pdf",
     "sha256": null
@@ -47,5 +47,14 @@
       "sha256": null
     },
     "palette": null
+  },
+  "body_whitespace": {
+    "body_start_page": null,
+    "appendix_start_page": null,
+    "policy": {
+      "source": "",
+      "threshold_pt": null
+    },
+    "pages": []
   }
 }

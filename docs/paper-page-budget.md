@@ -15,3 +15,5 @@ test005 已声明正文从 PDF 第 2 页起，附录第 14 页起，实际第 13
 在格式清单增加 `page_boundary_review`：`status=accepted`、实际 `paper_sha256`、`body_start_page`、`appendix_start_page`、`reviewer`、`reviewer_kind=agent|human`、`notes`。审阅者须实际查看摘要/正文分界、末个正文页及附录首页，记录对应页内容；代理审查不得写为人工。PDF 或边界变化后重新审查。工具校验绑定与标记存在，不认证审核者身份，也不能防止伪造审核。
 
 无附录时显式设置 `no_appendix=true`、`appendix_start_page=null`，正文计算至 PDF 末页；是否允许无附录仍由适用官方规范另查。当前 30 页配置来自本次规则，后续赛制变化应同步核对口径与 `--limit`，不能自动泛化。
+
+页数目标、当届官方建议和硬限分别记录来源。大纲预算为自然流排估算；正文按证据组织，人工分页应有结构理由，不能凭硬分页或拉大间距凑目标。

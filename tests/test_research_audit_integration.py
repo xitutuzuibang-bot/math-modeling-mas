@@ -118,12 +118,15 @@ class ResearchWritingIntegrationTests(unittest.TestCase):
         self.write('reasoning_depth.json', self.dossier)
 
     def write_handoff(self):
-        data = {'schema_version': 1, 'units': [self.unit]}
+        data = {'schema_version': 2 if getattr(self, 'release_handoff', False) else 1, 'units': [self.unit]}
         data['review'] = {'reviewer': 'handoff-reviewer', 'reviewer_kind': 'agent', 'status': 'accepted',
                           'content_sha256': research_handoff.digest(data),
                           'ledger_sha256': ledger_digest(self.ledger),
                           'paper_sha256': control.sha256(self.root / 'paper.pdf'),
                           'units': {'C1': 'Reviewed the argument and boundary within the stated scope.'}}
+        if getattr(self, 'release_handoff', False):
+            data['review']['body_bounds'] = [2, 3]
+            data['review']['paper_anchor_reviews'] = {'C1': {role: {'status':'accepted', 'supports':role+' reviewed in the context of this claim.'} for role in ('derivation','mechanism','validation','scope')}}
         self.write('research-handoff.json', data)
 
     def transition(self):
@@ -183,9 +186,28 @@ class ResearchWritingIntegrationTests(unittest.TestCase):
             bundle[key] = self.manifest[key]
         return bundle
 
+    def test_v5_release_rejects_legacy_handoff_and_layout(self):
+        from quality_gates import check_delivery_bundle
+        self.prepare('compared')
+        result = check_delivery_bundle(self.root, self.v5_bundle())
+        self.assertFalse(result['gates']['research_handoff']['passed'])
+        self.assertFalse(result['gates']['layout_quality']['passed'])
+
+    def upgrade_handoff(self):
+        import fitz
+        excerpts = ('shared derivation', 'method rationale', 'validation result', 'scope limitation')
+        with fitz.open(self.root / 'paper.pdf') as document:
+            for index, excerpt in enumerate(excerpts):
+                document[1].insert_text((100, 300 + index * 20), excerpt)
+            document.saveIncr()
+        self.unit['paper_anchors'] = [{'role':role, 'page':2, 'excerpt':excerpt} for role, excerpt in zip(('derivation','mechanism','validation','scope'), excerpts)]
+        self.release_handoff = True
+        self.write_handoff()
+
     def test_v5_compared_route_uses_actual_study(self):
         from quality_gates import check_delivery_bundle
         self.prepare('compared')
+        self.upgrade_handoff()
         bundle = self.v5_bundle()
         result = check_delivery_bundle(self.root, bundle)
         self.assertEqual(result['gates']['research_readiness']['route'], 'comparison')
@@ -198,6 +220,7 @@ class ResearchWritingIntegrationTests(unittest.TestCase):
     def test_v5_binds_analytical_reasoning_and_handoff_to_release_paper(self):
         from quality_gates import check_delivery_bundle
         self.prepare('analytic')
+        self.upgrade_handoff()
         bundle = self.v5_bundle()
         result = check_delivery_bundle(self.root, bundle)
         for name in ('research_readiness', 'reasoning_depth', 'research_handoff'):

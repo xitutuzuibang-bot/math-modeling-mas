@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "units": [
     {
       "claim_id": null,
@@ -16,7 +16,29 @@
       "paper_excerpt": null,
       "paper_page": null,
       "disposition": "pending",
-      "anchors": []
+      "anchors": [],
+      "paper_anchors": [
+        {
+          "role": "derivation",
+          "page": null,
+          "excerpt": null
+        },
+        {
+          "role": "mechanism",
+          "page": null,
+          "excerpt": null
+        },
+        {
+          "role": "validation",
+          "page": null,
+          "excerpt": null
+        },
+        {
+          "role": "scope",
+          "page": null,
+          "excerpt": null
+        }
+      ]
     }
   ],
   "review": {
@@ -25,6 +47,8 @@
     "reviewer_kind": "agent",
     "content_sha256": null,
     "ledger_sha256": null,
-    "units": {}
+    "units": {},
+    "body_bounds": [null, null],
+    "paper_anchor_reviews": {}
   }
 }

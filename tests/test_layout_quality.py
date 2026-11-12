@@ -175,3 +175,59 @@ class NewLayoutContractTests(LayoutQualityTests):
         result=self.check(spec)
         self.assertFalse(result['passed'],result)
         self.assertTrue(any('invisible' in e for e in result['errors']))
+
+
+class BodyWhitespaceTests(NewLayoutContractTests):
+    def test_v3_sparse_body_requires_page_disposition_and_ignores_invisible_text(self):
+        spec=self.fixture()
+        doc=fitz.open(self.root/'paper.pdf'); page=doc[0]
+        page.insert_text((50,130),'Abstract text'); page.insert_text((50,180),'Keywords')
+        page=doc.new_page(width=400,height=500); page.insert_text((50,80),'Short body')
+        page.insert_text((50,440),'invisible padding',render_mode=3)
+        doc.new_page(width=400,height=500).insert_text((50,80),'Appendix')
+        doc.save(self.root/'new.pdf'); doc.close()
+        (self.root/'paper.pdf').unlink(); (self.root/'new.pdf').rename(self.root/'paper.pdf')
+        sha=hashlib.sha256((self.root/'paper.pdf').read_bytes()).hexdigest()
+        spec['schema_version']=3; spec['pdf']['sha256']=sha; spec['review']['pdf_sha256']=sha
+        spec['abstract_measurement']={'page':1,'policy':{'basis':'user','source':'user','target_fraction':.15,'tolerance':.03},'title_text_indices':[0],'abstract_text_indices':[1],'keywords_text_indices':[2],'visual_observation':'checked','target_assessment':'checked'}
+        spec['body_whitespace']={'body_start_page':2,'appendix_start_page':3,'policy':{'source':'run policy','threshold_pt':100},'pages':[]}
+        for n in (2,3): spec['review']['pages'].append({'page':n,'checks':{k:'passed' for k in ('readability','hierarchy','captions','tables','formulas','abstract')},'notes':'checked'})
+        from layout_quality import review_digest, check_layout_quality
+        def check():
+            spec['review']['content_sha256']=review_digest(spec)
+            return check_layout_quality(self.root,spec,minimum_version=3,body_bounds=(2,3))
+        result=check(); self.assertFalse(result['passed'],result)
+        self.assertGreater(result['body_whitespace'][0]['empty_pt'],300)
+        spec['body_whitespace']['pages']=[{'page':2,'observation':'Body ends early','reason':'Section ends here','justification':'Natural flow leaves this section short','disposition':'accepted'}]
+        self.assertTrue(check()['passed'],check())
+        del spec['body_whitespace']['pages'][0]['justification']
+        self.assertFalse(check()['passed'])
+        spec['body_whitespace']['pages'][0]['justification']='Natural flow leaves this section short'
+        spec['body_whitespace']['pages'][0]['disposition']='revise'
+        self.assertFalse(check()['passed'])
+
+class DrawingWhitespaceTests(BodyWhitespaceTests):
+    def test_white_and_transparent_drawings_do_not_hide_sparse_pages(self):
+        spec=self.fixture()
+        doc=fitz.open(self.root/'paper.pdf'); page=doc[0]; page.insert_text((50,130),'Abstract text'); page.insert_text((50,180),'Keywords')
+        for fill,opacity in (((1,1,1),1),((0,0,0),0)):
+            page=doc.new_page(width=400,height=500); page.insert_text((50,80),'Short body')
+            page.draw_rect(fitz.Rect(50,440,340,459),color=None,fill=fill,fill_opacity=opacity)
+            page.insert_text((198,480),'2')
+            page.insert_text((50,450),'hidden padding',render_mode=3)
+            page.insert_text((50,440),'white padding',color=(1,1,1))
+        doc.new_page(width=400,height=500).insert_text((50,80),'Appendix')
+        doc.save(self.root/'new.pdf'); doc.close(); (self.root/'paper.pdf').unlink(); (self.root/'new.pdf').rename(self.root/'paper.pdf')
+        sha=hashlib.sha256((self.root/'paper.pdf').read_bytes()).hexdigest(); spec['schema_version']=3; spec['pdf']['sha256']=sha; spec['review']['pdf_sha256']=sha
+        spec['abstract_measurement']={'page':1,'policy':{'basis':'user','source':'user','target_fraction':.15,'tolerance':.03},'title_text_indices':[0],'abstract_text_indices':[1],'keywords_text_indices':[2],'visual_observation':'checked','target_assessment':'checked'}
+        spec['body_whitespace']={'body_start_page':2,'appendix_start_page':4,'policy':{'source':'run policy','threshold_pt':100},'pages':[]}
+        with fitz.open(self.root/'paper.pdf') as pdf:
+            spec['exclusions']=[{'page':n,'kind':'text','index':1,'bbox':list(pdf[n-1].get_texttrace()[1]['bbox']),'purpose':'footer','reason':'Page number','reviewer':'reviewer','pdf_sha256':sha} for n in (2,3)]
+        for n in (2,3,4): spec['review']['pages'].append({'page':n,'checks':{k:'passed' for k in ('readability','hierarchy','captions','tables','formulas','abstract')},'notes':'checked'})
+        from layout_quality import review_digest,check_layout_quality
+        def check():
+            spec['review']['content_sha256']=review_digest(spec)
+            return check_layout_quality(self.root,spec,minimum_version=3,body_bounds=(2,4))
+        result=check(); self.assertFalse(result['passed']); self.assertEqual([p['triggered'] for p in result['body_whitespace']],[True,True])
+        spec['body_whitespace']['policy']['threshold_pt']=1000
+        self.assertFalse(check()['passed'])

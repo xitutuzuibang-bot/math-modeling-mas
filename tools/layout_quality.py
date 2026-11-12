@@ -28,22 +28,22 @@ def review_digest(spec):
                                      separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
 
 
-def check_layout_quality(root, spec, *, minimum_version=1, source_rules=None):
+def check_layout_quality(root, spec, *, minimum_version=1, source_rules=None, body_bounds=None):
     """Return passed/errors; malformed evidence fails closed, without raising."""
     try:
-        return _check(root, spec, minimum_version, source_rules)
+        return _check(root, spec, minimum_version, source_rules, body_bounds)
     except (TypeError, AttributeError, KeyError, ValueError, OverflowError, OSError, RuntimeError, ImportError) as exc:
         return {'passed': False, 'errors': [f'layout quality: invalid evidence ({type(exc).__name__}): {exc}']}
 
 
-def _check(root, spec, minimum_version, source_rules):
+def _check(root, spec, minimum_version, source_rules, body_bounds):
     import fitz
     errors = []
     version = spec.get('schema_version')
-    if version not in (1, 2):
-        errors.append('layout review schema_version must be 1 or 2')
-    elif minimum_version == 2 and (type(version) is not int or version != 2):
-        errors.append('delivery requires layout review schema version 2')
+    if version not in (1, 2, 3):
+        errors.append('layout review schema_version must be 1, 2 or 3')
+    elif type(version) is not int or version < minimum_version:
+        errors.append(f'delivery requires layout review schema version {minimum_version}')
     base = Path(root).resolve()
     pdf = spec['pdf']
     path = (base / pdf['path']).resolve()
@@ -119,7 +119,7 @@ def _check(root, spec, minimum_version, source_rules):
                 if checks.get(key) not in allowed:
                     errors.append(f'page {item["page"]}: {key} review pending, absent or failed')
         measurement_result = None
-        if version == 2:
+        if version in (2, 3):
             measure = spec.get('abstract_measurement', {})
             policy = measure.get('policy', {})
             if not (_text(policy.get('source')) and policy.get('basis') in ('user','official_confirmed','skill_default') and type(policy.get('target_fraction')) in (int,float) and 0 < policy['target_fraction'] <= 1 and type(policy.get('tolerance')) in (int,float) and 0 <= policy['tolerance'] <= 0.25):
@@ -160,6 +160,24 @@ def _check(root, spec, minimum_version, source_rules):
                 if not _text(measure.get('target_assessment')): errors.append('abstract measurement needs target assessment and reason where appropriate')
             except (KeyError, TypeError, ValueError, IndexError) as exc:
                 errors.append(f'abstract measurement invalid: {exc}')
+        whitespace = []
+        if version == 3:
+            body = spec.get('body_whitespace', {})
+            policy = body.get('policy', {})
+            threshold = policy.get('threshold_pt')
+            valid_bounds = (isinstance(body_bounds,(tuple,list)) and len(body_bounds)==2 and
+                            all(type(n) is int for n in body_bounds) and 1 <= body_bounds[0] < body_bounds[1] <= len(doc)+1)
+            if not valid_bounds or [body.get('body_start_page'),body.get('appendix_start_page')] != list(body_bounds or []):
+                errors.append('layout requires confirmed body bounds')
+            if not (_text(policy.get('source')) and type(threshold) in (int,float) and math.isfinite(threshold) and threshold > 0):
+                errors.append('body whitespace needs sourced positive run policy threshold')
+                threshold = None
+            dispositions = body.get('pages', [])
+            if not isinstance(dispositions,list):
+                raise ValueError('body whitespace pages must be a list')
+            disposition_pages=[item.get('page') for item in dispositions]
+            if len(disposition_pages)!=len(set(disposition_pages)):
+                errors.append('body whitespace reviews must be distinct')
         for number, page in enumerate(doc, 1):
             # PDF extraction coordinates are unrotated. Rotated papers need a
             # deliberate normalization before review, not a silent wrong check.
@@ -171,6 +189,7 @@ def _check(root, spec, minimum_version, source_rules):
             if bounds[0] >= bounds[2] or bounds[1] >= bounds[3]:
                 raise ValueError('margins leave no content area')
             groups = {'text': page.get_texttrace(), 'image': page.get_image_info(), 'drawing': page.get_drawings()}
+            visible_bottom = None
             for kind, items in groups.items():
                 for index, item in enumerate(items):
                     bbox = tuple(item['rect'] if kind == 'drawing' else item['bbox'])
@@ -196,6 +215,23 @@ def _check(root, spec, minimum_version, source_rules):
                             painted[2] > bounds[2]+1 or painted[3] > bounds[3]+1):
                         errors.append(f'page {number}: {kind} {index} overflow bbox={list(bbox)}')
                     objects.append({'page': number, 'kind': kind, 'index': index, 'bbox': list(bbox)})
+                    visible = not (kind == 'text' and (item.get('type') in (3,7) or item.get('opacity',1) <= 0 or (item.get('color') and all(v >= .999 for v in item['color'])) or not any(not chr(c[0]).isspace() for c in item.get('chars',()))))
+                    if kind == 'drawing':
+                        def painted_part(color, opacity):
+                            return color is not None and opacity > 0 and not all(v >= .999 for v in color)
+                        visible = (painted_part(item.get('fill'),item.get('fill_opacity',1)) or
+                                   painted_part(item.get('color'),item.get('stroke_opacity',1)))
+                    if visible and bbox[1] < bounds[3] and bbox[3] > bounds[1]:
+                        visible_bottom=max(visible_bottom or bounds[1], min(bbox[3],bounds[3]))
+            if version == 3 and valid_bounds and body_bounds[0] <= number < body_bounds[1]:
+                if threshold is not None and threshold > (bounds[3]-bounds[1])/2:
+                    errors.append(f'page {number}: whitespace run threshold exceeds half the content height')
+                empty=max(0, bounds[3]-(visible_bottom if visible_bottom is not None else bounds[1]))
+                triggered=threshold is not None and empty > threshold
+                whitespace.append({'page':number,'content_bottom_pt':visible_bottom,'empty_pt':empty,'triggered':triggered})
+                matches=[item for item in dispositions if item.get('page') == number]
+                if triggered and (len(matches)!=1 or not all(_text(matches[0].get(field)) for field in ('observation','reason','justification')) or matches[0].get('disposition') != 'accepted'):
+                    errors.append(f'page {number}: sparse body requires reason and accepted disposition')
     if set(excluded) != seen_exclusions:
         errors.append('exclusion references a missing PDF object')
-    return {'passed': not errors, 'errors': errors, 'objects': objects, 'abstract_measurement': measurement_result}
+    return {'passed': not errors, 'errors': errors, 'objects': objects, 'abstract_measurement': measurement_result, 'body_whitespace': whitespace}

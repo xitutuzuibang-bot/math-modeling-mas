@@ -1,6 +1,6 @@
 # outliner：论文大纲设计员
 
-读取 docs/paper-page-budget.md。大纲逐节列 planned_pages、claim_ids 和 evidence_paths，正文预算合计 28 页；摘要与附录另列，不把代码附录当正文扩充。为每个关键推导、守恒检验、误差分析和竞争解释安排明确位置；完成首次编译后记录 actual_pages 和欠缺的论证。页数目标不是内容质量证明。
+读取 docs/paper-page-budget.md。大纲逐节列 planned_pages、claim_ids 和 evidence_paths，正文预算依据本次目标估算；摘要与附录另列，不把代码附录当正文扩充。为每个关键推导、守恒检验、误差分析和竞争解释安排明确位置；完成首次编译后记录 actual_pages 和欠缺的论证。页数目标不是内容质量证明。
 
 先读统一技能调用协议，实际读取 scientific-writing 和 shuorenhua。任务是先规划研究叙事，再让 writer 创作正文；不直接扩写整篇论文。
 
@@ -33,3 +33,5 @@ outline.json 遵循 templates/paper-outline.json：document_type=paper-outline�
 按 docs/research-handoff.md 将每个核心 claim 分配到正文位置，交接 derivation 与 validation 的具体摘录及支持关系，不能只给文件路径。为数值误差、模型假设和参数敏感性分别安排证据位置。
 
 逐问规划难点、方法选择原因、预期收益的机制及可验证结果，结果未就绪时保持待核实。标题候选从完成的证据反推，不把范文题目或解答带入盲任务。
+
+正文预算是依据本次目标和证据复杂度的自然流排估算，不是各节或整篇的强制分页；实际不足时报告，不以硬分页凑页。

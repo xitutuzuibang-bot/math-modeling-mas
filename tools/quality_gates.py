@@ -1124,7 +1124,7 @@ def check_abstract_brief(root, brief, requirements, ledger, paper_path, minimum_
             "quality_profile": quality['profile'], "semantic_quality_certified": False}
 
 
-def check_formal_research(root, manifest, ledger, *, paper=None):
+def check_formal_research(root, manifest, ledger, *, paper=None, minimum_handoff_version=1, body_bounds=None):
     """Use the same validated research evidence for formal writing and release."""
     if __package__:
         from .reasoning_depth import check_reasoning_depth
@@ -1187,11 +1187,37 @@ def check_formal_research(root, manifest, ledger, *, paper=None):
                                                                analytic_context=analytic_context)
             if "research_handoff" in documents:
                 gates["research_handoff"] = check_handoff(root, documents["research_handoff"], ledger, paper, studies,
-                                                          analytic_context=analytic_context)
+                                                          analytic_context=analytic_context, minimum_version=minimum_handoff_version, body_bounds=body_bounds)
             for key in ("reasoning_depth", "research_handoff"):
                 if key in gates:
                     errors.extend(f"{key}: {message}" for message in gates[key]["errors"])
     return {"passed": not errors, "errors": errors, "gates": gates}
+
+
+def check_page_boundary_review(root, spec):
+    """Reuse the page-budget review and detect an earlier appendix heading."""
+    try:
+        if __package__:
+            from .paper_budget import check_budget
+        else:
+            from paper_budget import check_budget
+        import fitz
+        start, end = spec['body_start_page'], spec['appendix_start_page']
+        if type(start) is not int or type(end) is not int or end <= start:
+            raise ValueError('invalid body boundaries')
+        result = check_budget(root, spec, target=end-start, limit=max(30, end-start))
+        if result['errors']:
+            return result
+        with fitz.open(within(Path(root).resolve(), spec['paper'])) as doc:
+            for page in range(start, end):
+                for line in doc[page-1].get_text().splitlines():
+                    if re.fullmatch(r'\s*(?:附\s*录|appendix)(?:\s*[A-Za-z0-9一二三四五六七八九十]+)?(?:\s*[:：]\s*[^。.!?！？]+)?\s*', line, re.I):
+                        result['errors'].append(f'page {page}: appendix heading precedes declared boundary')
+                        break
+        result['passed'] = not result['errors']
+        return result
+    except (KeyError, TypeError, ValueError, OSError, ImportError, RuntimeError) as exc:
+        return {'passed': False, 'errors': [f'page boundary review: {exc}']}
 
 
 @gate_boundary
@@ -1263,6 +1289,10 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
                 data = json.loads(within(root, bundle[key]).read_text(encoding="utf-8-sig"))
                 source_data[key] = data
                 gates[key] = checker(data)
+                if key == "official_format" and version == 5:
+                    boundary = check_page_boundary_review(root, data)
+                    gates[key]["errors"].extend(boundary["errors"])
+                    gates[key]["passed"] = not gates[key]["errors"]
                 errors.extend(f"{key}: {message}" for message in gates[key]["errors"])
             except (KeyError, OSError, ValueError, ImportError) as exc:
                 errors.append(f"{key}: {exc}")
@@ -1313,7 +1343,8 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
             from reasoning_depth import check_reasoning_depth
             from layout_quality import check_layout_quality
         checkers = [("layout_quality", lambda data: check_layout_quality(
-            root, data, minimum_version=2 if version == 5 else 1, source_rules=source_rules))]
+            root, data, minimum_version=3 if version == 5 else 1, source_rules=source_rules,
+            body_bounds=(source_data.get("official_format", {}).get("body_start_page"), source_data.get("official_format", {}).get("appendix_start_page")) if version == 5 else None))]
         if version < 5:
             checkers.append(("reasoning_depth", lambda data: check_reasoning_depth(root, data, source_data.get("claim_ledger", {}))))
         for key, checker in checkers:
@@ -1393,7 +1424,8 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
             from .delivery_audit_dependencies import check_release_audit, check_final_manifest, check_figure_dependencies
         else:
             from delivery_audit_dependencies import check_release_audit, check_final_manifest, check_figure_dependencies
-        research = check_formal_research(root, bundle, ledger, paper=bundle.get("paper"))
+        research = check_formal_research(root, bundle, ledger, paper=bundle.get("paper"), minimum_handoff_version=2,
+                                         body_bounds=(source_data.get("official_format", {}).get("body_start_page"), source_data.get("official_format", {}).get("appendix_start_page")))
         errors.extend(research["errors"])
         gates.update(research["gates"])
         layout = source_data.get("layout_quality", {})

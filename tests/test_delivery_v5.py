@@ -175,6 +175,9 @@ def build_release(root, route):
     with ZipFile(root / 'support.zip', 'w') as archive:
         for path in support:
             archive.write(root / path, path)
+    spec['page_boundary_review'] = {'status':'accepted', 'paper_sha256':binding(root, bundle['paper'])['sha256'],
+        'body_start_page':spec['body_start_page'], 'appendix_start_page':spec['appendix_start_page'],
+        'reviewer':'boundary-reviewer', 'reviewer_kind':'agent', 'notes':'Reviewed the abstract, body and appendix boundary pages.'}
     write_json(root, bundle['official_format'], spec)
     audit['review']['files'] = [spec['rules_snapshot']]
     for row in audit['requirements']:
@@ -208,16 +211,16 @@ def build_release(root, route):
     dossier['semantic_review']['content_sha256'] = reasoning_depth.review_digest(dossier, ledger)
     write_json(root, bundle['reasoning_depth'], dossier)
     paper_hash = binding(root, bundle['paper'])['sha256']
-    handoff = {'schema_version': 1, 'units': [dict(ref, claim_id='C1', author='fixture-author',
+    handoff = {'schema_version': 2, 'units': [dict(ref, claim_id='C1', author='fixture-author',
         question=question, derivation=method, method_choice=method, finding=finding,
         strongest_objection=claim['falsifier'], test_performed=validation, test_result=validation,
         scope=claim['limitations'], disposition='bounded', paper_section='results', paper_page=3,
-        paper_excerpt=finding, anchors=[dict(derive, kind='derivation', supports=method),
+        paper_excerpt=finding, paper_anchors=[{'role': role, 'page': 3, 'excerpt': excerpt} for role, excerpt in zip(('derivation','mechanism','validation','scope'), (question, assumption, validation, finding))], anchors=[dict(derive, kind='derivation', supports=method),
                                        dict(boundary, kind='validation', supports=validation)])]}
     handoff['review'] = {'reviewer': 'fixture-handoff-reviewer', 'reviewer_kind': 'agent',
         'status': 'accepted', 'content_sha256': research_handoff.digest(handoff),
         'ledger_sha256': abstract_quality.ledger_digest(ledger), 'paper_sha256': paper_hash,
-        'units': {'C1': validation}}
+        'units': {'C1': validation}, 'body_bounds': [spec['body_start_page'], spec['appendix_start_page']], 'paper_anchor_reviews': {'C1': {role: {'status': 'accepted', 'supports': role + ': ' + validation} for role in ('derivation','mechanism','validation','scope')}}}
     write_json(root, bundle['research_handoff'], handoff)
     brief = read_json(root, bundle['abstract_brief'])
     user_layout = 'user-layout.txt'
@@ -235,6 +238,8 @@ def build_release(root, route):
         requirements_sha256=abstract_quality.ledger_digest(requirements), question_reviews={'Q1': validation})
     write_json(root, bundle['abstract_brief'], brief)
     layout = read_json(root, bundle['layout_quality'])
+    layout['schema_version'] = 3
+    layout['body_whitespace'] = {'body_start_page': spec['body_start_page'], 'appendix_start_page': spec['appendix_start_page'], 'policy': {'source': 'fixture run policy', 'threshold_pt': 200}, 'pages': [{'page': 3, 'observation':'Body ends after the figure.', 'reason':'Appendix begins on a separate page.', 'justification':'No further body text remains.', 'disposition':'accepted'}]}
     layout['abstract_measurement']['policy']['source'] = user_layout
     layout['review']['content_sha256'] = layout_quality.review_digest(layout)
     write_json(root, bundle['layout_quality'], layout)
@@ -408,6 +413,28 @@ class FullV5ReleaseTests(unittest.TestCase):
         result = quality_gates.check_delivery_bundle(self.root, bundle)
         self.assertFalse(result['passed'])
         self.assertIn('formal auditor', str(result['gates']['self_audit']['errors']))
+
+    def test_release_requires_pdf_bound_boundary_review(self):
+        bundle = build_release(self.root, 'analytic')
+        spec = read_json(self.root, bundle['official_format'])
+        spec.pop('page_boundary_review', None)
+        write_json(self.root, bundle['official_format'], spec)
+        result = quality_gates.check_delivery_bundle(self.root, bundle)
+        self.assertFalse(result['gates']['official_format']['passed'])
+
+    def test_boundary_review_rejects_appendix_relabeled_as_body(self):
+        bundle = build_release(self.root, 'analytic')
+        spec = read_json(self.root, bundle['official_format'])
+        paper = self.root / bundle['paper']
+        with fitz.open(paper) as document:
+            document[3].insert_text((100, 350), 'Appendix A')
+            document.new_page().insert_text((100,100), 'Appendix')
+            document.saveIncr()
+        spec['appendix_start_page'] = 5
+        spec['appendix_markers'] = ['Appendix']
+        spec['page_boundary_review'] = {'status':'accepted', 'paper_sha256':binding(self.root,bundle['paper'])['sha256'],
+            'body_start_page':3, 'appendix_start_page':5, 'reviewer':'reviewer', 'reviewer_kind':'agent', 'notes':'reviewed'}
+        self.assertFalse(quality_gates.check_page_boundary_review(self.root,spec)['passed'])
 
     def test_actual_analytic_release_passes(self):
         bundle = build_release(self.root, 'analytic')
