@@ -124,3 +124,38 @@ class ReportRuntimeBindingTests(AuditFixture):
             result=render_audit(Path(d), {'mode':'precheck','findings':[], 'checks':[], 'review':{'files':[]}}, 'out', ['html_pdf'])
             item=result['generated'][0]
             self.assertEqual(item['source_sha256'], hashlib.sha256((Path(d)/item['source_path']).read_bytes()).hexdigest())
+
+class ReportDimensionEvidenceTests(unittest.TestCase):
+    def test_sections_show_actual_dimensions_and_mark_missing(self):
+        from tools.self_audit_report import _sections
+        audit = {'mode':'precheck','checks':[], 'findings':[], 'review': {'files':[],
+            'writing_dimensions':[{'dimension':'词汇','status':'issue','evidence':['paper.pdf#p2'],'reason':'重复词语'},
+                                  {'dimension':'逻辑','status':'pass','evidence':['paper.pdf#p3'],'reason':'推导已核对'}]}}
+        section = _sections(Path('.'), audit)[2][1]
+        text = '\n'.join(section)
+        self.assertIn('词汇', text); self.assertIn('issue', text); self.assertIn('paper.pdf#p2', text)
+        self.assertIn('逻辑', text); self.assertIn('pass', text); self.assertIn('paper.pdf#p3', text)
+        self.assertTrue(any('图表' in line and '未记录' in line for line in section))
+
+    def test_appendix_reports_methods_runs_and_missing(self):
+        from tools.self_audit_report import _sections
+        audit = {'mode':'precheck','checks':[], 'findings':[], 'review': {'files':[],
+            'methods':[{'description':'逐句对照论文和结果','evidence':['paper.pdf#p1']}],
+            'runs':[{'description':'执行残差复核','evidence':['verify.log']} ]}}
+        appendix = '\n'.join(_sections(Path('.'), audit)[4][1])
+        for phrase in ('逐句对照论文和结果','paper.pdf#p1','执行残差复核','verify.log'): self.assertIn(phrase,appendix)
+        audit['review'].pop('methods'); audit['review'].pop('runs')
+        appendix = '\n'.join(_sections(Path('.'), audit)[4][1])
+        self.assertIn('方法：未记录',appendix); self.assertIn('运行记录：未记录',appendix)
+    def test_dimension_without_evidence_is_pending(self):
+        from tools.self_audit_report import _sections
+        audit={'mode':'precheck','checks':[], 'findings':[], 'review':{'files':[], 'writing_dimensions':[{'dimension':'词汇','status':'pass','evidence':[]}]}}
+        rows=_sections(Path('.'),audit)[2][1]
+        row=next(x for x in rows if x.startswith('词汇：'))
+        self.assertIn('待核实',row)
+        self.assertIn('证据：未记录',row)
+    def test_dimension_without_observation_remains_pending(self):
+        from tools.self_audit_report import _sections
+        audit={'mode':'precheck','checks':[],'findings':[],'review':{'files':[],'writing_dimensions':[{'dimension':'逻辑','status':'pass','evidence':['paper.pdf#p1'],'reason':''}]}}
+        row=next(x for x in _sections(Path('.'),audit)[2][1] if x.startswith('逻辑：'))
+        self.assertIn('待核实',row)

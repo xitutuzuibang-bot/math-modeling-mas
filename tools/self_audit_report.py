@@ -64,10 +64,38 @@ def _sections(root, audit, *, expected_skill_lock_sha256=None):
         rows = [x for x in checks if str(x.get('id','')).startswith(letter)]
         counts = {key: sum(x.get('status') == key for x in rows) for key in ('pass','issue','pending','not_applicable')}
         modules.append(f"模块 {letter}：" + ('；'.join(f"{status_names[key]} {value}项" for key, value in counts.items()) if rows else '未记录'))
-    modules.append('写作维度：按实际检查项及证据判断，未列项不视为通过。')
+    dimensions = ('词汇','句式','段落','逻辑','作者判断','数据表述','图表','结构','引用','整体')
+    review = audit.get('review', {})
+    writing = review.get('writing_dimensions', [])
+    if not isinstance(writing, list): writing = []
+    modules.append('写作维度：按台账记录展示，字段不完整时保持待核实。')
+    for dimension in dimensions:
+        entries = [x for x in writing if isinstance(x, dict) and x.get('dimension') == dimension]
+        if not entries:
+            modules.append(f'{dimension}：未记录，待核实')
+            continue
+        for entry in entries:
+            declared = entry.get('status', '')
+            evidence_list = entry.get('evidence', [])
+            valid = declared in ('pass','issue','pending','not_applicable') and isinstance(evidence_list, list) and bool(evidence_list) and all(isinstance(v,str) and v.strip() for v in evidence_list) and isinstance(entry.get('reason'),str) and bool(entry['reason'].strip())
+            rendered_status = status_names.get(declared, declared) if valid else '待核实'
+            evidence_text = '、'.join(evidence_list) if isinstance(evidence_list,list) and all(isinstance(v,str) for v in evidence_list) else ''
+            modules.append(f'{dimension}：{rendered_status} ({declared or "未记录"})；证据：{evidence_text or "未记录"}；说明：{entry.get("reason", "") or "未记录"}')
     modules += [f"{x.get('id','')}：{status_names.get(x.get('status'),x.get('status',''))} ({x.get('status','')})；证据：{', '.join(x.get('evidence', []))}；说明：{x.get('reason','')}" for x in checks]
     review = audit.get('review', {})
     evidence = [f"审查文件：{x.get('path','')}；SHA-256：{x.get('sha256','')}" for x in review.get('files', []) if isinstance(x,dict)]
+    for key, label in (('methods','方法'), ('runs','运行记录')):
+        records = review.get(key, [])
+        if not isinstance(records, list) or not records:
+            evidence.append(f'{label}：未记录')
+            continue
+        for record in records:
+            if not isinstance(record, dict):
+                evidence.append(f'{label}：记录无效，待核实')
+                continue
+            refs = record.get('evidence', [])
+            refs_text = '、'.join(refs) if isinstance(refs,list) and all(isinstance(v,str) for v in refs) else ''
+            evidence.append(f'{label}：{record.get("description", "") or "未记录"}；证据：{refs_text or "未记录"}')
     evidence += [f"人工审查记录：{review.get('human_review',{}).get('status','pending')}；证据：{review.get('human_review',{}).get('evidence','')}"]
     evidence += ['未检查与待核实：'] + (incomplete or ['未记录待核实项；不代表审查结论正确。'])
     return [
