@@ -133,6 +133,7 @@ def _check_evaluator(root, protocol, argv):
         data = json.loads(_path(root, review['path']).read_text(encoding='utf-8-sig'))
         if (not isinstance(data, dict) or not all(isinstance(data.get(k), str) and data[k].strip() for k in
                 ('reviewer', 'reviewer_task_id', 'author_task_id', 'notes')) or
+                data.get('status') != 'passed' or
                 data['reviewer_task_id'] == data['author_task_id'] or
                 data['reviewer'] == protocol.get('scope', {}).get('author') or
                 data.get('script_sha256') != script['sha256'] or
@@ -140,6 +141,26 @@ def _check_evaluator(root, protocol, argv):
             raise ValueError('evaluator review is missing, mismatched, or not independent')
     except (KeyError, TypeError, OSError) as exc:
         raise ValueError('invalid evaluator or review') from exc
+
+
+def _frozen_paths(root, value):
+    """Collect every hash-bound file declared anywhere in the frozen contract."""
+    paths = []
+    if isinstance(value, dict):
+        if isinstance(value.get('path'), str) and isinstance(value.get('sha256'), str):
+            paths.append(_path(root, value['path']))
+        for child in value.values():
+            paths.extend(_frozen_paths(root, child))
+    elif isinstance(value, list):
+        for child in value:
+            paths.extend(_frozen_paths(root, child))
+    return paths
+
+
+def _same_file(first, second):
+    if first == second:
+        return True
+    return first.exists() and second.exists() and first.samefile(second)
 
 
 def run_candidate(root: Path, protocol: dict, candidate_id: str, argv: list[str], output_csv: str) -> dict:
@@ -153,18 +174,22 @@ def run_candidate(root: Path, protocol: dict, candidate_id: str, argv: list[str]
     inputs, code = ev['inputs'], ev['code']
     _check_records(root, inputs); _check_records(root, code); _check_records(root, [ev['evaluation_set']]); _check_evaluator(root, protocol, argv)
     output = _path(root, output_csv)
-    protected = {r['path'] for r in inputs + code + [ev['evaluation_set']]}
-    if output_csv in protected: raise ValueError('output conflicts with inputs')
-    if output.exists(): output.unlink()
     token = uuid.uuid4().hex
     stdout_name, stderr_name = f'{output_csv}.{token}.stdout.log', f'{output_csv}.{token}.stderr.log'
+    log_paths = [_path(root, stdout_name), _path(root, stderr_name)]
+    protected = _frozen_paths(root, protocol)
+    if any(_same_file(target, frozen) for target in [output, *log_paths] for frozen in protected):
+        raise ValueError('output or log conflicts with frozen evidence')
+    if any(p.exists() for p in log_paths) or any(_same_file(output, p) for p in log_paths):
+        raise ValueError('log path already exists or conflicts with output')
+    if output.exists(): output.unlink()
     started = datetime.now(timezone.utc).isoformat()
     clock = time.monotonic()
     timeout = protocol['budget']['wall_seconds']
     if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0: raise ValueError('invalid wall budget')
     timed_out = False
     launch_failed = False
-    with _path(root, stdout_name).open('wb') as stdout, _path(root, stderr_name).open('wb') as stderr:
+    with log_paths[0].open('xb') as stdout, log_paths[1].open('xb') as stderr:
         try:
             result = subprocess.run(argv, cwd=root, stdout=stdout, stderr=stderr, timeout=timeout, shell=False)
             status = result.returncode
@@ -182,7 +207,7 @@ def run_candidate(root: Path, protocol: dict, candidate_id: str, argv: list[str]
         'outputs': [_record(root, output_csv)] if output.is_file() else [], 'metrics': {}}
     if status == 0 and not timed_out and output.is_file():
         try: receipt['metrics'] = _evaluate(root, protocol, output_csv)
-        except (ValueError, KeyError, TypeError, OSError, OverflowError): pass
+        except (ValueError, KeyError, TypeError, OSError, OverflowError, csv.Error): pass
     return receipt
 
 
@@ -202,6 +227,6 @@ def validate_receipt(root: Path, receipt: dict, protocol: dict) -> dict:
         if len(receipt['logs']) != 2 or len(receipt['outputs']) != 1: raise ValueError('missing logs or output')
         actual = _evaluate(root, protocol, receipt['outputs'][0]['path'])
         if receipt['metrics'] != actual: raise ValueError('metric differs from recomputed output')
-    except (ValueError, TypeError, KeyError, OSError, OverflowError, AttributeError) as exc:
+    except (ValueError, TypeError, KeyError, OSError, OverflowError, AttributeError, csv.Error) as exc:
         errors.append(str(exc))
     return {'passed': not errors, 'errors': errors, 'semantic_truth_certified': False}

@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 try:
     from tools.experiment_runner import run_candidate, validate_receipt, aggregate_metric
@@ -77,7 +78,7 @@ class ExperimentRunnerTests(unittest.TestCase):
         (self.root / 'evaluate.py').write_text(script, encoding='utf-8')
         evaluator = self.record('evaluate.py')
         self.protocol['evaluation']['code'] = [evaluator]
-        review = {'reviewer': 'reviewer', 'reviewer_task_id': 'review', 'author_task_id': 'author',
+        review = {'status': 'passed', 'reviewer': 'reviewer', 'reviewer_task_id': 'review', 'author_task_id': 'author',
                   'notes': 'Checked squared metric', 'script_sha256': evaluator['sha256'],
                   'metric': 'value', 'aggregation': 'sum'}
         (self.root / 'evaluator-review.json').write_text(json.dumps(review), encoding='utf-8')
@@ -99,6 +100,77 @@ class ExperimentRunnerTests(unittest.TestCase):
         self.protocol['evaluation']['evaluator'] = {'script': self.record('run.py'), 'review': self.record('input.csv')}
         with self.assertRaises(ValueError):
             self.run_it()
+
+    def test_output_alias_does_not_remove_frozen_files(self):
+        for name in ('./input.csv', './set.csv', './run.py', 'INPUT.CSV'):
+            if name == 'INPUT.CSV' and sys.platform != 'win32':
+                continue
+            before = {p: (self.root / p).read_bytes() for p in ('input.csv', 'set.csv', 'run.py')}
+            args = [sys.executable, 'run.py', 'input.csv', name]
+            self.protocol['evaluation']['candidate_argv'] = {'B': args}
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                run_candidate(self.root, self.protocol, 'B', args, name)
+            self.assertEqual(before, {p: (self.root / p).read_bytes() for p in before})
+
+    def test_review_and_nested_manifest_cannot_be_output(self):
+        (self.root / 'config.json').write_text('{}', encoding='utf-8')
+        self.protocol['evaluation']['extra_manifest'] = self.record('config.json')
+        for name in ('./config.json', './input.csv'):
+            args = [sys.executable, 'run.py', 'input.csv', name]
+            self.protocol['evaluation']['candidate_argv'] = {'B': args}
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                run_candidate(self.root, self.protocol, 'B', args, name)
+            self.assertTrue((self.root / name).exists())
+        review = {'status': 'passed', 'reviewer': 'reviewer', 'reviewer_task_id': 'review',
+                  'author_task_id': 'author', 'notes': 'checked', 'script_sha256': self.record('run.py')['sha256'],
+                  'metric': 'value', 'aggregation': 'sum'}
+        (self.root / 'review.json').write_text(json.dumps(review), encoding='utf-8')
+        self.protocol['evaluation']['evaluator'] = {'script': self.record('run.py'), 'review': self.record('review.json')}
+        args = [sys.executable, 'run.py', 'input.csv', './review.json']
+        self.protocol['evaluation']['candidate_argv'] = {'B': args}
+        with self.assertRaises(ValueError):
+            run_candidate(self.root, self.protocol, 'B', args, './review.json')
+        self.assertEqual(json.loads((self.root / 'review.json').read_text()), review)
+
+    def test_log_collision_preserves_frozen_file_and_output(self):
+        (self.root / 'out.csv').write_text('existing output', encoding='utf-8')
+        (self.root / 'out.csv.fixed.stdout.log').write_text('frozen log', encoding='utf-8')
+        self.protocol['evaluation']['extra_manifest'] = self.record('out.csv.fixed.stdout.log')
+        with patch('tools.experiment_runner.uuid.uuid4') as token:
+            token.return_value.hex = 'fixed'
+            with self.assertRaises(ValueError): self.run_it()
+        self.assertEqual((self.root / 'out.csv').read_text(), 'existing output')
+        self.assertEqual((self.root / 'out.csv.fixed.stdout.log').read_text(), 'frozen log')
+
+    def test_malformed_csv_returns_failure_and_next_run_succeeds(self):
+        (self.root / 'bad.csv').write_text('id,value,unit,window,feasible\na,"unterminated', encoding='utf-8')
+        ev = self.protocol['evaluation']
+        ev['inputs'] = [self.record('input.csv'), self.record('bad.csv')]
+        self.protocol['candidates'].append({'id': 'T'})
+        ev['candidate_configs']['T'] = {'method': 'challenger'}
+        ev['candidate_argv'] = {'B': [sys.executable, 'run.py', 'bad.csv', 'bad-out.csv'],
+                                'T': [sys.executable, 'run.py', 'input.csv', 'good-out.csv']}
+        failed = run_candidate(self.root, self.protocol, 'B', ev['candidate_argv']['B'], 'bad-out.csv')
+        self.assertFalse(validate_receipt(self.root, failed, self.protocol)['passed'])
+        success = run_candidate(self.root, self.protocol, 'T', ev['candidate_argv']['T'], 'good-out.csv')
+        self.assertTrue(validate_receipt(self.root, success, self.protocol)['passed'])
+        self.assertFalse(validate_receipt(self.root, failed, self.protocol)['passed'])
+
+    def test_malformed_csv_validation_fails_closed(self):
+        r = self.run_it()
+        (self.root / 'out.csv').write_text('id,value\na,"unterminated', encoding='utf-8')
+        r['outputs'] = [self.record('out.csv')]
+        self.assertFalse(validate_receipt(self.root, r, self.protocol)['passed'])
+
+    def test_evaluator_requires_passed_review(self):
+        review = {'reviewer': 'reviewer', 'reviewer_task_id': 'review', 'author_task_id': 'author',
+                  'notes': 'checked', 'script_sha256': self.record('run.py')['sha256'],
+                  'metric': 'value', 'aggregation': 'sum'}
+        for status in (None, 'pending', 'rejected'):
+            if status is not None: review['status'] = status
+            (self.root / 'review.json').write_text(json.dumps(review), encoding='utf-8')
+            self.protocol['evaluation']['evaluator'] = {'script': self.record('run.py'), 'review': self.record('review.json')}
+            with self.subTest(status=status), self.assertRaises(ValueError): self.run_it()
 
     def test_output_nan(self):
         self.check_bad_rows('id,value,unit,window,feasible\na,nan,u,all,true\nb,4,u,all,true\n')
