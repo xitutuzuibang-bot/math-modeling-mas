@@ -138,6 +138,8 @@ def check_protocol(root: Path, protocol: dict, ledger: dict, studies: list[dict]
             if before == len(errors):
                 try:
                     review = json.loads((Path(root) / reference['path']).read_text(encoding='utf-8-sig'))
+                    if not isinstance(review, dict):
+                        raise ValueError('exception review must be an object')
                     require(text(review.get('reviewer')) and review['reviewer'].strip() != author.strip(), 'exception independent reviewer required')
                     require(text(review.get('reviewer_task_id')) and text(review.get('author_task_id')) and review['reviewer_task_id'] != review['author_task_id'], 'distinct review task required')
                     require(text(review.get('scope')) and text(review.get('basis')), 'exception review scope and basis required')
@@ -268,7 +270,7 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
             if isinstance(transitions, list) and transitions and all(isinstance(t, dict) for t in transitions):
                 require(transitions[0].get('from') == 'planned' and all(transitions[i-1].get('to') == transitions[i].get('from') for i in range(1, len(transitions))) and transitions[-1].get('to') == status, f'{cid}: transition chain mismatch')
             if status == 'run':
-                require(bool(rids), f'{cid}: run receipt required')
+                require(any(r in index and index[r].get('exit_status') == 0 for r in rids), f'{cid}: successful run receipt required')
             if status == 'retained':
                 require(any(r in index and index[r].get('exit_status') == 0 for r in rids), f'{cid}: successful receipt required')
                 candidate = candidates.get(cid, {}); sid = candidate.get('comparison_id')
@@ -291,14 +293,15 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
                     errors.append(f'{cid}: failure requires diagnosis and alternative or explicit stop')
         closure = execution.get('closure')
         require(closure in ('ready', 'exploratory', 'blocked'), 'invalid closure')
-        if closure == 'ready':
+        if closure in ('ready', 'exploratory'):
             review = execution.get('review') if isinstance(execution.get('review'), dict) else {}
             author = protocol.get('scope', {}).get('author')
             require(review.get('status') == 'passed' and text(review.get('reviewer')) and review['reviewer'].strip() != str(author).strip() and text(review.get('notes')), 'execution independent review required')
             require(text(review.get('reviewer_task_id')) and text(review.get('author_task_id')) and review['reviewer_task_id'] != review['author_task_id'], 'execution distinct review task required')
             require(review.get('content_sha256') == protocol_digest({k: v for k, v in execution.items() if k != 'review'}), 'execution review digest mismatch')
-            require(any(c.get('baseline_id') is not None for c in candidates.values()), 'exception cannot claim ready')
             require(all(o.get('status') != 'planned' for o in outcomes if isinstance(o, dict)), 'unfinished candidate')
+        if closure == 'ready':
+            require(any(c.get('baseline_id') is not None for c in candidates.values()), 'exception cannot claim ready')
             for base_id, base in candidates.items():
                 if base.get('baseline_id') is None:
                     base_outcome = next((o for o in outcomes if isinstance(o, dict) and o.get('candidate_id') == base_id), {})

@@ -43,6 +43,14 @@ class ResearchProtocolTests(unittest.TestCase):
                 'remaining_risk': 'proof assumptions', 'budget_evidence': [self.file], 'decision': 'stop'}}],
             'receipts': [], 'study_sha256': {}, 'closure': 'exploratory'}
         self.studies = []
+        self.sign_execution()
+
+    def sign_execution(self):
+        self.execution['review'] = {'status': 'passed', 'reviewer': 'reviewer',
+            'reviewer_task_id': 'review-task', 'author_task_id': 'author-task',
+            'notes': 'Reviewed closure and remaining risk'}
+        self.execution['review']['content_sha256'] = protocol_digest(
+            {k: v for k, v in self.execution.items() if k != 'review'})
 
     def protocol_check(self):
         return check_protocol(self.root, self.protocol, self.ledger, self.studies)
@@ -208,6 +216,34 @@ class ResearchProtocolTests(unittest.TestCase):
     def test_malformed_transition_fails_closed(self):
         self.make_compared_execution()
         self.execution['candidate_outcomes'][1]['transitions'] = [None]
+        self.assertFalse(self.readiness()['passed'])
+
+    def test_exploratory_closure_rejects_planned_outcome(self):
+        self.execution['candidate_outcomes'][0]['status'] = 'planned'
+        self.sign_execution()
+        self.assertTrue(self.protocol_check()['passed'])
+        self.assertFalse(self.readiness()['passed'])
+
+    def test_exploratory_closure_requires_bound_review(self):
+        self.execution.pop('review')
+        self.assertFalse(self.readiness()['passed'])
+        self.sign_execution()
+        self.execution['candidate_outcomes'][0]['resource_cost'] = 1
+        self.assertFalse(self.readiness()['passed'])
+
+    def test_non_object_exception_review_fails_closed(self):
+        raw = b'[]'
+        (self.root / 'exception-review.json').write_bytes(raw)
+        self.protocol['scope']['comparison_exception']['review_ref']['sha256'] = hashlib.sha256(raw).hexdigest()
+        result = self.protocol_check()
+        self.assertFalse(result['passed'])
+        self.assertTrue(result['errors'])
+
+    def test_exploratory_failed_run_requires_stop_or_followup(self):
+        self.execution['candidate_outcomes'][0].update(status='run', receipt_ids=['R'])
+        self.execution['receipts'] = [{'id': 'R', 'candidate_id': 'B',
+            'protocol_sha256': self.execution['protocol_sha256'], 'exit_status': 1, 'outputs': [self.file]}]
+        self.sign_execution()
         self.assertFalse(self.readiness()['passed'])
 
 

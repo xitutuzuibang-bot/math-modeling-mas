@@ -10,4 +10,6 @@ Receipt IDs reference records with `candidate_id`, `protocol_sha256`, integer `e
 
 `execution.result_indexes` lists hashed, root-relative result-index files; studies reference rows in `result_claim_ids` as `{claim_id, requirement_id}` pairs. Each pair resolves uniquely to a passed row, matches the ledger requirement and has hashed output files. This reuses the existing result-index identity and does not duplicate numeric results.
 
-For ready closure, `execution.review` records status, reviewer, distinct reviewer and author task IDs, notes, and `content_sha256` over the execution object excluding the review itself. Reviewers must actually inspect the actions and counterexamples; the fields do not establish independence or correctness on their own.
+For ready or exploratory closure, `execution.review` records status, reviewer, distinct reviewer and author task IDs, notes, and `content_sha256` over the execution object excluding the review itself. Reviewers must actually inspect the actions and counterexamples; the fields do not establish independence or correctness on their own.
+
+A readiness closure requires every candidate to have left planned status. A run requires a successful receipt; rejected or deferred outcomes require the recorded follow-up or explicit stop evidence described above. `check_protocol` remains usable before execution with planned candidates.
