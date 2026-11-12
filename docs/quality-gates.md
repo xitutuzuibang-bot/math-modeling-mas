@@ -4,6 +4,8 @@
 
 ## 1. 先立题意契约，再求解
 
+官方表格若使用日期、文本区间或分组标签，应以 [`row_keys` 类型序列](requirements-typed-rows.md) 校验真实单元格，而不是把日期或区间强转数字。期望序列来自题意及独立核验的源结果，不能自拷交付表；所有非键列均检查数值有效性，不能为通过门槛删掉时间覆盖或改坏官方布局。
+
 research 从原题建立 `requirements.json`。记录原题哈希、问题总数、逐问原文位置、数量、时间覆盖与步长、空间采样、论文表格标题、附件及工作表、四位精度；题目含糊时在 `interpretations` 引用原文并写明决定。`source_question_pattern` 可从 PDF 提取题号，与清单的题号集合对比。modeler 和另一名审阅者人工复核清单与原题一致；自动检查只能证明**声明的要求**被实际交付，不能保证人没有漏摘非结构化原文。
 
 求解前运行 `python tools/quality_gates.py requirements-plan runs/<项目>/evidence/requirements.json --root runs/<项目>`，此时附件可以不存在。若终点要由阈值求出，在时间规范写 `stop_policy`，求解后再填数值 `stop`。交付前运行 `python tools/quality_gates.py requirements runs/<项目>/evidence/requirements.json --root runs/<项目>` 全量读取附件的行、时间网格、空间表头、工作表和数值小数位；论文各表需在 `table_checks` 指定标题、必有时间行和最低数值单元数量，避免正文仅提到表名就误判存在。PDF文本提取仍不能证明每个表格单元值正确，数值合稿另由结果索引核对。要求有变化，重算关联产物；不能用旧附件继续交付。test003 的事后重建清单见 `benchmarks/test003-requirements.json`，其中第二问明确区分论文前 3 小时与附件全程。
