@@ -145,6 +145,15 @@ class ResearchWritingIntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'verification'):
             self.transition()
 
+    def test_formal_writing_requires_reviewed_run_history(self):
+        self.prepare('compared')
+        self.assertEqual(self.transition()['stage'], 'writing')
+        state = self.load('state.json')
+        state['budget'].pop('review')
+        self.write('state.json', state)
+        with self.assertRaisesRegex(ValueError, 'run budget pending'):
+            self.transition()
+
     def test_exploratory_draft_not_formal_writing(self):
         self.prepare('exploratory')
         result = self.research.readiness()

@@ -9,6 +9,24 @@ from pathlib import Path
 from tools.research_protocol import protocol_digest, check_protocol, check_readiness
 
 
+def bind_run_budget(root, execution, *, usage=(), constraints=None):
+    """Write a synthetic reviewed run budget independently of execution."""
+    state_path = root / 'state.json'
+    state = json.loads(state_path.read_text(encoding='utf-8')) if state_path.exists() else {}
+    budget = {'user_constraints': constraints if constraints is not None else {'wall_seconds': 30},
+              'observed_usage': list(usage)}
+    budget['review'] = {
+        'status': 'passed', 'reviewer': 'synthetic budget reviewer',
+        'reviewer_task_id': 'budget-review-task', 'author_task_id': 'budget-author-task',
+        'history_complete': True, 'notes': 'Synthetic history reviewed against retained receipts.',
+        'content_sha256': protocol_digest(budget),
+    }
+    state['budget'] = budget
+    state_path.write_text(json.dumps(state), encoding='utf-8')
+    execution['budget_history_sha256'] = protocol_digest(budget)
+    return budget
+
+
 class ResearchProtocolTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -72,6 +90,7 @@ class ResearchProtocolTests(unittest.TestCase):
                 'boundary_or_counterexample': 'Equality holds at x=0. The statement assumes an ordered field.',
                 'boundary_evidence': [boundary], 'conclusion_kind': 'restricted_derivation',
                 'restricted_conclusion': 'For real x, x*x+1 >= 1.'}])
+        bind_run_budget(self.root, self.execution)
         self.sign_execution()
 
     def sign_execution(self):
@@ -203,7 +222,7 @@ class ResearchProtocolTests(unittest.TestCase):
         self.assertFalse(self.readiness()['passed'])
 
 
-    def make_compared_execution(self):
+    def make_compared_execution(self, *, with_prior=False):
         from tools.comparison_study import review_digest, ledger_digest
         self.protocol['candidates'].append({'id': 'T', 'baseline_id': 'B', 'change': 'a=2', 'rationale': 'test', 'comparison_id': 'S'})
         self.protocol['hypotheses'][0]['candidate_ids'].append('T')
@@ -242,6 +261,7 @@ class ResearchProtocolTests(unittest.TestCase):
         argv = {'B': [sys.executable, '-B', 'runner.py', 'input.csv', 'base.csv', '0'],
                 'T': [sys.executable, '-B', 'runner.py', 'input.csv', 'trial.csv', '1']}
         self.protocol['evaluation']['candidate_argv'] = argv
+        prior = self.make_prior_failed_pilot() if with_prior else None
         rb = run_candidate(self.root, self.protocol, 'B', argv['B'], 'base.csv')
         rt = run_candidate(self.root, self.protocol, 'T', argv['T'], 'trial.csv')
         study['baseline_receipt_id'] = rb['id']
@@ -258,13 +278,132 @@ class ResearchProtocolTests(unittest.TestCase):
                                                 {'candidate_id': 'T', 'status': 'retained', 'receipt_ids': [rt['id']], 'resource_cost': 1}]
         self.execution['review'] = {'status': 'passed', 'reviewer': 'reviewer', 'reviewer_task_id': 'review-task', 'author_task_id': 'author-task', 'notes': 'Reviewed comparison and counterexamples'}
         self.execution['closure'] = 'ready'
+        bind_run_budget(self.root, self.execution, usage=[prior[1]] if prior else [])
         self.execution['review']['content_sha256'] = protocol_digest({k: v for k, v in self.execution.items() if k != 'review'})
+        return prior
 
     def test_ready_compared_candidate(self):
         self.make_compared_execution()
         result = self.readiness()
         self.assertTrue(result['passed'], result['errors'])
         self.assertEqual(result['closure'], 'ready')
+
+    def make_prior_failed_pilot(self):
+        from tools.experiment_runner import run_candidate
+
+        previous = copy.deepcopy(self.protocol)
+        previous['scope']['version'] = 'earlier frozen protocol'
+        prior_code = self.evidence('prior-pilot.py', 'raise SystemExit(3)\n')
+        command = [sys.executable, '-B', prior_code['path']]
+        previous['evaluation']['code'] = [prior_code]
+        previous['evaluation']['candidate_argv']['B'] = command
+        receipt = run_candidate(self.root, previous, 'B', command, 'prior-output.csv')
+        self.assertEqual(receipt['exit_status'], 3)
+        self.assertNotEqual(receipt['protocol_sha256'], protocol_digest(self.protocol))
+        return receipt, self.evidence('prior-receipt.json', json.dumps(receipt))
+
+    def test_ready_counts_actual_failed_pilot_under_an_earlier_protocol(self):
+        receipt, _ = self.make_compared_execution(with_prior=True)
+        self.assertLessEqual(receipt['ended_at'], self.execution['receipts'][0]['started_at'])
+        result = self.readiness()
+        self.assertTrue(result['passed'], result['errors'])
+        expected = receipt['wall_seconds'] + sum(row['wall_seconds'] for row in self.execution['receipts'])
+        self.assertAlmostEqual(result['run_budget']['totals']['wall_seconds'], expected)
+
+    def test_protocol_rollover_cannot_reset_an_exhausted_run_cap(self):
+        pilot, reference = self.make_compared_execution(with_prior=True)
+        earlier = pilot['wall_seconds']
+        current = sum(row['wall_seconds'] for row in self.execution['receipts'])
+        cap = max(earlier, current) + min(earlier, current) / 2
+        bind_run_budget(self.root, self.execution, usage=[reference], constraints={'wall_seconds': cap})
+        self.sign_execution()
+        result = self.readiness()
+        self.assertFalse(result['passed'], result)
+        self.assertIn('run cap', ' '.join(result['errors']))
+        self.assertAlmostEqual(result['run_budget']['totals']['wall_seconds'], earlier + current)
+
+    def test_missing_or_unknown_run_accounting_stays_pending(self):
+        pilot, reference = self.make_compared_execution(with_prior=True)
+        state_path = self.root / 'state.json'
+        state_path.unlink()
+        result = self.readiness()
+        self.assertFalse(result['passed'], result)
+        self.assertEqual(result['run_budget']['status'], 'pending')
+        state_path.write_text(json.dumps({'budget': {'user_constraints': {'wall_seconds': 10},
+            'observed_usage': [{'protocol': 'previous', 'wall_seconds': 100}]}}), encoding='utf-8')
+        result = self.readiness()
+        self.assertFalse(result['passed'], result)
+        self.assertEqual(result['run_budget']['status'], 'pending')
+        incomplete = bind_run_budget(self.root, self.execution, usage=[reference])
+        incomplete.pop('observed_usage')
+        state_path.write_text(json.dumps({'budget': incomplete}), encoding='utf-8')
+        self.sign_execution()
+        result = self.readiness()
+        self.assertFalse(result['passed'], result)
+        self.assertIn('explicit observed_usage', ' '.join(result['errors']))
+        bind_run_budget(self.root, self.execution, usage=[reference],
+                        constraints={'wall_seconds': 30, 'cpu_seconds': 1})
+        self.sign_execution()
+        result = self.readiness()
+        self.assertFalse(result['passed'], result)
+        self.assertEqual(result['run_budget']['status'], 'pending')
+        self.assertIn('cpu_seconds', ' '.join(result['errors']))
+        unknown = self.evidence('unknown-duration.json', json.dumps(dict(pilot, wall_seconds=None)))
+        bind_run_budget(self.root, self.execution, usage=[unknown])
+        self.sign_execution()
+        result = self.readiness()
+        self.assertFalse(result['passed'], result)
+        self.assertEqual(result['run_budget']['status'], 'pending')
+        self.assertIn('wall_seconds must be measured', ' '.join(result['errors']))
+
+    def test_stale_run_budget_or_receipt_cannot_pass(self):
+        receipt, reference = self.make_compared_execution(with_prior=True)
+        budget = bind_run_budget(self.root, self.execution, usage=[reference])
+        self.sign_execution()
+        state_path = self.root / 'state.json'
+        state_path.write_text(json.dumps({'budget': budget, 'stage': 'audit'}), encoding='utf-8')
+        self.assertTrue(self.readiness()['passed'])
+        budget['user_constraints']['wall_seconds'] = 20
+        state_path.write_text(json.dumps({'budget': budget, 'stage': 'audit'}), encoding='utf-8')
+        result = self.readiness()
+        self.assertFalse(result['passed'], result)
+        self.assertIn('stale', ' '.join(result['errors']))
+        bind_run_budget(self.root, self.execution, usage=[reference])
+        self.sign_execution()
+        self.evidence(reference['path'], json.dumps(dict(receipt, wall_seconds=0)))
+        result = self.readiness()
+        self.assertFalse(result['passed'], result)
+        self.assertIn('stale', ' '.join(result['errors']))
+
+    def test_substitute_budget_file_cannot_replace_canonical_state(self):
+        _, reference = self.make_compared_execution(with_prior=True)
+        canonical = bind_run_budget(self.root, self.execution, usage=[reference], constraints={'wall_seconds': .001})
+        bind_run_budget(self.root, self.execution)
+        alternate = (self.root / 'state.json').read_bytes()
+        (self.root / 'alternate-state.json').write_bytes(alternate)
+        self.execution['budget_history'] = 'alternate-state.json'
+        (self.root / 'state.json').write_text(json.dumps({'budget': canonical}), encoding='utf-8')
+        self.sign_execution()
+        result = self.readiness()
+        self.assertFalse(result['passed'], result)
+        self.assertIn('different state', ' '.join(result['errors']))
+
+    def test_noncanonical_receipt_alias_cannot_enter_run_budget(self):
+        _, reference = self.make_compared_execution(with_prior=True)
+        bind_run_budget(self.root, self.execution, usage=[dict(reference, path='./prior-receipt.json')])
+        self.sign_execution()
+        result = self.readiness()
+        self.assertFalse(result['passed'], result)
+        self.assertIn('canonical', ' '.join(result['errors']))
+
+    def test_same_receipt_cannot_be_counted_in_history_and_current_execution(self):
+        self.make_compared_execution()
+        reference = self.evidence('duplicated-receipt.json', json.dumps(self.execution['receipts'][0]))
+        bind_run_budget(self.root, self.execution, usage=[reference])
+        self.sign_execution()
+        result = self.readiness()
+        self.assertFalse(result['passed'], result)
+        self.assertIn('duplicate receipt ID', ' '.join(result['errors']))
 
     def test_ready_rejects_cumulative_wall_budget_with_failed_pilot(self):
         self.make_compared_execution()

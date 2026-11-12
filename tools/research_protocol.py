@@ -2,7 +2,8 @@
 import hashlib
 import json
 import math
-from pathlib import Path, PureWindowsPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
+import re
 
 if __package__:
     from .comparison_study import check_comparison_study
@@ -168,6 +169,110 @@ def check_protocol(root: Path, protocol: dict, ledger: dict, studies: list[dict]
     except (TypeError, ValueError, OverflowError, OSError, RecursionError, KeyError, AttributeError) as exc:
         errors.append(f'invalid protocol: {exc}')
     return {'passed': not errors, 'errors': errors, 'warnings': warnings, 'closure': 'blocked' if errors else 'exploratory', 'semantic_truth_certified': False}
+
+
+def _check_run_budget(root, protocol, execution, current_receipts):
+    """Account against the canonical run state, independent of execution's chosen files."""
+    result = {'status': 'pending', 'totals': {}, 'errors': []}
+
+    def stop(status, message):
+        result.update(status=status, errors=[f'run budget {status}: {message}'])
+        return result
+
+    root = Path(root).resolve()
+    state_path = root / 'state.json'
+    try:
+        if state_path.is_symlink() or state_path.resolve() != state_path:
+            return stop('failed', 'state.json must be the canonical run state')
+        state = json.loads(state_path.read_text(encoding='utf-8-sig'))
+        budget = state.get('budget') if isinstance(state, dict) else None
+    except FileNotFoundError:
+        return stop('pending', 'state.json with reviewed cumulative accounting required')
+    except (OSError, ValueError, RuntimeError) as exc:
+        return stop('failed', f'invalid state.json: {exc}')
+    if not isinstance(budget, dict):
+        return stop('pending', 'state.json budget required')
+    caps, history, review = (budget.get(field) for field in ('user_constraints', 'observed_usage', 'review'))
+    if not isinstance(caps, dict) or 'wall_seconds' not in caps:
+        return stop('pending', 'run wall_seconds cap required')
+    if not isinstance(history, list):
+        return stop('pending', 'explicit observed_usage required, including a reviewed empty history')
+    if (not isinstance(review, dict) or review.get('status') != 'passed'
+            or review.get('history_complete') is not True):
+        return stop('pending', 'independent review of the complete observed_usage and run caps required')
+
+    review_fields = ('reviewer', 'reviewer_task_id', 'author_task_id', 'notes')
+    if any(not isinstance(review.get(key), str) or not review[key].strip() for key in review_fields):
+        return stop('pending', 'budget reviewer, distinct task IDs and notes required')
+    execution_review = execution.get('review')
+    author_task = execution_review.get('author_task_id') if isinstance(execution_review, dict) else None
+    if (review['reviewer'].strip() == protocol['scope']['author'].strip()
+            or review['reviewer_task_id'].strip() in (review['author_task_id'].strip(),
+                                                    str(author_task).strip())):
+        return stop('failed', 'budget review must be independent of the authors')
+    if review.get('content_sha256') != protocol_digest({key: value for key, value in budget.items() if key != 'review'}):
+        return stop('failed', 'stale review of run caps or observed_usage')
+    if not execution.get('budget_history_sha256'):
+        return stop('pending', 'execution must bind the reviewed state.json budget')
+    if execution['budget_history_sha256'] != protocol_digest(budget):
+        return stop('failed', 'execution budget history digest is stale or from a different state')
+
+    receipts = list(current_receipts)
+    receipt_ids = {receipt['id'] for receipt in receipts}
+    for item in history:
+        if (not isinstance(item, dict) or not isinstance(item.get('path'), str)
+                or not isinstance(item.get('sha256'), str)):
+            return stop('pending', 'each prior attempt requires a retained receipt path and SHA-256')
+        name = item['path']
+        path = PurePosixPath(name)
+        if path.is_absolute() or path.as_posix() != name or '..' in path.parts or '\\' in name or ':' in name:
+            return stop('failed', f'canonical prior receipt path required: {name!r}')
+        try:
+            target = root / name
+            if target.resolve().relative_to(root).as_posix() != name:
+                return stop('failed', f'canonical prior receipt path required: {name!r}')
+            raw = target.read_bytes()
+            if hashlib.sha256(raw).hexdigest() != item['sha256']:
+                return stop('failed', f'stale prior receipt: {name}')
+            prior = json.loads(raw.decode('utf-8-sig'))
+            if (not isinstance(prior, dict) or not isinstance(prior.get('id'), str) or not prior['id'].strip()
+                    or not isinstance(prior.get('protocol_sha256'), str)
+                    or not re.fullmatch(r'[0-9a-f]{64}', prior['protocol_sha256'])
+                    or not (type(prior.get('exit_status')) is int
+                            or prior.get('timed_out') is True or prior.get('launch_failed') is True)):
+                return stop('pending', f'prior attempt receipt lacks identity, protocol or outcome: {name}')
+        except FileNotFoundError:
+            return stop('pending', f'prior receipt missing: {name}')
+        except (OSError, ValueError, RuntimeError) as exc:
+            return stop('failed', f'invalid prior receipt {name}: {exc}')
+        if prior['id'] in receipt_ids:
+            return stop('failed', f'duplicate receipt ID across run accounting: {prior["id"]}')
+        receipt_ids.add(prior['id'])
+        receipts.append(prior)
+
+    result['prior_attempts'] = len(history)
+    result['current_attempts'] = len(receipts) - len(history)
+    pending, exceeded = [], []
+    for field, cap in caps.items():
+        if field not in ('wall_seconds', 'cpu_seconds'):
+            pending.append(f'{field} cap has no supported cumulative measurement')
+            continue
+        values = [receipt.get(field) for receipt in receipts]
+        if type(cap) not in (int, float) or not math.isfinite(cap) or cap <= 0:
+            pending.append(f'{field} cap must be known, finite and positive')
+        elif any(type(value) not in (int, float) or not math.isfinite(value) or value < 0 for value in values):
+            pending.append(f'{field} must be measured for every recorded attempt')
+        else:
+            total = math.fsum(values)
+            result['totals'][field] = total
+            if total > cap:
+                exceeded.append(f'{field} cumulative usage {total:.8g} exceeds run cap {cap:.8g}')
+    if exceeded:
+        return stop('failed', '; '.join(exceeded + pending))
+    if pending:
+        return stop('pending', '; '.join(pending))
+    result['status'] = 'passed'
+    return result
 
 
 def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, studies: list[dict]) -> dict:
@@ -347,6 +452,9 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
             require(text(review.get('reviewer_task_id')) and text(review.get('author_task_id')) and review['reviewer_task_id'].strip() != review['author_task_id'].strip(), 'execution distinct review task required')
             require(review.get('content_sha256') == protocol_digest({k: v for k, v in execution.items() if k != 'review'}), 'execution review digest mismatch')
             require(all(o.get('status') != 'planned' for o in outcomes if isinstance(o, dict)), 'unfinished candidate')
+        if closure == 'ready':
+            result['run_budget'] = _check_run_budget(root, protocol, execution, index.values())
+            errors.extend(result['run_budget']['errors'])
         if analytic_ready:
             route = 'analytic'
             require(not receipts and not study_index, 'analytical-only closure requires no comparison studies or candidate receipts')

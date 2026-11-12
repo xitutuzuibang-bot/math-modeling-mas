@@ -64,7 +64,7 @@ def build_release(root, route):
         failure_condition=claim['falsifier'], decision_implication=claim['limitations'])
     if compared:
         research.protocol['scope'].pop('comparison_exception')
-        research.make_compared_execution()
+        research.make_compared_execution(with_prior=True)
         with (root / 'trial.csv').open(encoding='utf-8', newline='') as stream:
             values = [float(row['value']) for row in csv.DictReader(stream)]
         assert max(values) == 3
@@ -276,6 +276,7 @@ class FullV5ReleaseTests(unittest.TestCase):
         result = quality_gates.check_delivery_bundle(self.root, bundle)
         self.assertTrue(result['passed'], result['errors'])
         self.assertEqual(result['gates']['research_readiness']['route'], 'comparison')
+        self.assertEqual(result['gates']['research_readiness']['run_budget']['prior_attempts'], 1)
         planned = read_json(self.root, 'study.json')
         planned['status'] = 'planned'
         for key in ('baseline_receipt_id', 'candidate_receipt_id', 'review'):
@@ -312,7 +313,8 @@ class FullV5ReleaseTests(unittest.TestCase):
             ('writing', 'audit', 'audit_ready', 'audit-ready.json'),
             ('audit', 'delivery', 'delivery', 'bundle.json'),
         ):
-            write_json(self.root, 'state.json', {'stage': from_stage, 'reference_policy': 'official_and_methods'})
+            state = read_json(self.root, 'state.json')
+            write_json(self.root, 'state.json', dict(state, stage=from_stage))
             write_json(self.root, 'gate.json', binding(self.root, manifest, kind=kind))
             code, state = self.command('tools/run_control.py', 'transition', '--root', str(self.root),
                                        '--path', 'state.json', '--next-stage', stage, '--gate', 'gate.json')
@@ -329,6 +331,24 @@ class FullV5ReleaseTests(unittest.TestCase):
         rejected = quality_gates.check_delivery_bundle(self.root, bundle)
         self.assertFalse(rejected['passed'])
         self.assertTrue(any('result index' in error for error in rejected['errors']), rejected['errors'])
+
+    def test_delivery_cli_rejects_exhausted_cumulative_run_cap(self):
+        bundle = build_release(self.root, 'comparison')
+        execution_path = bundle['research_execution']
+        execution = read_json(self.root, execution_path)
+        usage = read_json(self.root, 'state.json')['budget']['observed_usage']
+        prior_seconds = read_json(self.root, usage[0]['path'])['wall_seconds']
+        current_seconds = sum(receipt['wall_seconds'] for receipt in execution['receipts'])
+        test_research_protocol.bind_run_budget(
+            self.root, execution, usage=usage, constraints={'wall_seconds': current_seconds + prior_seconds / 2})
+        execution['review']['content_sha256'] = protocol_digest({
+            key: value for key, value in execution.items() if key != 'review'})
+        write_json(self.root, execution_path, execution)
+        code, report = self.command('tools/check_delivery.py', 'bundle.json', '--root', str(self.root))
+        self.assertEqual(code, 1, report)
+        budget = report['gates']['research_readiness']['run_budget']
+        self.assertEqual(budget['status'], 'failed')
+        self.assertIn('exceeds run cap', ' '.join(budget['errors']))
 
     def test_generic_cli_uses_explicit_historical_mode(self):
         build_valid_bundle(self.root)

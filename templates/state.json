@@ -8,7 +8,11 @@
   "year": null,
   "selected_problem": null,
   "deadline": null,
-  "budget": {"user_constraints": null, "observed_usage": []},
+  "budget": {
+    "user_constraints": {"wall_seconds": null},
+    "observed_usage": [],
+    "review": {"status": "pending", "history_complete": false, "reviewer": null, "reviewer_task_id": null, "author_task_id": null, "notes": null, "content_sha256": null}
+  },
   "stage": "intake",
   "inputs": [],
   "applicable_rules": [],

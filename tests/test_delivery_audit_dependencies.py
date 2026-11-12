@@ -116,7 +116,8 @@ def install_audit_dependencies(root, bundle, *, figures=True, material=None, ext
     paths.update(extra_sources or {})
     if palette_binding:
         paths['palette.json'] = 'run_material'
-    write_json(root, 'state.json', {'reference_policy': 'official_and_methods'})
+    state = read_json(root, 'state.json') if (root / 'state.json').is_file() else {}
+    write_json(root, 'state.json', dict(state, reference_policy='official_and_methods'))
     audit.update(required_formats=['docx', 'html'], artifacts=[],
         format_override={'source': 'user-report-formats.txt', 'reason': 'The fixture user requested portable reports.'},
         requirement_inventory={'path': 'inventory.json', 'snapshot_root': 'skill', 'lock_path': 'lock.json',
