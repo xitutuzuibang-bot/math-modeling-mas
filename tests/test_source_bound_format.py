@@ -89,6 +89,9 @@ def install_format(root, bundle, *, left=52, width=500, abstract_page=2, cover='
 
     layout = load('layout_quality')
     layout.update(schema_version=2, pdf={'path': bundle['paper'], 'sha256': paper_hash},
+                  figure_dependencies={'configuration': {
+                      'path': bundle['figure_argument'], 'sha256': gates.sha256(root / bundle['figure_argument'])},
+                      'palette': None},
                   abstract_pages=[2], content_bounds_pt=dict(MARGINS),
                   abstract_measurement={'page': 2, 'policy': {'basis': 'user', 'source': 'Fixture brief',
                       'target_fraction': 5 / 6, 'tolerance': .04},

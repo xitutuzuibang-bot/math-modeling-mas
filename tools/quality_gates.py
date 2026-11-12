@@ -1293,6 +1293,7 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
         for key, checker in checkers:
             try:
                 data = json.loads(within(root, bundle[key]).read_text(encoding="utf-8-sig"))
+                source_data[key] = data
                 gates[key] = checker(data)
                 errors.extend(f"{key}: {message}" for message in gates[key]["errors"])
                 if key == "layout_quality" and within(root, data["pdf"]["path"]) != within(root, bundle["paper"]):
@@ -1345,38 +1346,7 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
             errors.extend(f"revision_review: {message}" for message in gates["revision_review"]["errors"])
         except (KeyError, OSError, ValueError, TypeError) as exc:
             errors.append(f"revision_review: {exc}")
-    if version == 5:
-        # Keep fail-closed until the combined v5 release gates are complete.
-        errors.append("v5 integration incomplete: format and dependency graph gates required")
-        research = check_formal_research(root, bundle, ledger, paper=bundle.get("paper"))
-        errors.extend(research["errors"])
-        gates.update(research["gates"])
-        if audit is not None:
-            if __package__:
-                from .self_audit import check_audit
-            else:
-                from self_audit import check_audit
-            expected = None
-            try:
-                prov = json.loads(within(root, bundle["provenance"]).read_text(encoding="utf-8-sig"))
-                ref = prov["self_audit_skill_snapshot_lock"]
-                packet_path = within(root, ref["packet_path"])
-                if sha256(packet_path) != ref["packet_sha256"]:
-                    raise ValueError("auditor packet hash mismatch")
-                packet = json.loads(packet_path.read_text(encoding="utf-8-sig"))
-                if packet.get("role") != "auditor":
-                    raise ValueError("packet is not auditor role")
-                rows = [row for row in packet.get("skills", []) if row.get("id") == "shumo-ai-zicha"]
-                if len(rows) != 1 or rows[0].get("lock_sha256") != ref["lock_sha256"]:
-                    raise ValueError("auditor packet skill lock mismatch")
-                expected = ref["lock_sha256"]
-            except (KeyError, OSError, ValueError, TypeError) as exc:
-                errors.append(f"self_audit provenance: {exc}")
-            audit_result = check_audit(root, audit, final=True, expected_skill_lock_sha256=expected)
-            gates["self_audit"] = audit_result
-            errors.extend(f"self_audit: {message}" for group in ("errors", "pending_checks", "release_blockers", "missing_formats") for message in audit_result[group])
-            if not audit_result["passed"] and not any(e.startswith("self_audit:") for e in errors):
-                errors.append("self_audit: review has unresolved issues")
+    provenance = {}
     try:
         provenance = json.loads(within(root, bundle["provenance"]).read_text(encoding="utf-8-sig"))
         if not provenance.get("system_commit") or not provenance.get("skill_lock_sha256") or not provenance.get("question_inputs"):
@@ -1392,6 +1362,33 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
                 errors.append("cross-reference: provenance question hash disagrees with requirements")
     except (KeyError, OSError, ValueError) as exc:
         errors.append(f"provenance: {exc}")
+    if version == 5:
+        # Keep fail-closed until 6D wires and verifies the combined release flow.
+        errors.append("v5 integration incomplete: format and dependency graph gates required")
+        if __package__:
+            from .delivery_audit_dependencies import check_release_audit, check_final_manifest, check_figure_dependencies
+        else:
+            from delivery_audit_dependencies import check_release_audit, check_final_manifest, check_figure_dependencies
+        research = check_formal_research(root, bundle, ledger, paper=bundle.get("paper"))
+        errors.extend(research["errors"])
+        gates.update(research["gates"])
+        layout = source_data.get("layout_quality", {})
+        gates["figure_dependencies"] = check_figure_dependencies(root, bundle, layout)
+        if not gates["figure_dependencies"]["passed"] and gates.get("layout_quality", {}).get("passed"):
+            gates["layout_quality"]["passed"] = False
+            gates["layout_quality"]["errors"].append("final PDF visual review has stale or invalid figure dependencies")
+        if audit is not None:
+            audit_result = check_release_audit(root, bundle, audit, provenance, source_data)
+            gates["self_audit"] = audit_result
+            gates["final_manifest"] = check_final_manifest(
+                root, bundle, audit, layout,
+                expected_skill_lock_sha256=audit_result.get("runtime_skill_lock_sha256"))
+        for key in ("self_audit", "final_manifest", "figure_dependencies"):
+            if key not in gates or gates[key]["passed"]:
+                continue
+            messages = [message for group in ("errors", "pending_checks", "release_blockers", "missing_formats")
+                        for message in gates[key].get(group, [])]
+            errors.extend(f"{key}: {message}" for message in (messages or ["review has unresolved issues"]))
     try:
         paper = within(root, bundle["paper"])
         if not paper.is_file() or paper.stat().st_size == 0:

@@ -1,6 +1,12 @@
 """Shared sRGB palette and figure encoding checks (not an accessibility audit)."""
+import hashlib
 import math
 import re
+import struct
+
+
+NAMESPACES = {'sequential': 'sequential', 'absolute': 'sequential',
+              'categorical': 'categorical', 'diverging': 'diverging'}
 
 
 def interpolate_rgb(anchors, t):
@@ -19,6 +25,12 @@ def build_palette(anchors, size=256):
     if not isinstance(size, int) or isinstance(size, bool) or size < 2:
         raise ValueError('size must be an integer >= 2')
     return [interpolate_rgb(anchors, j / (size - 1)) for j in range(size)]
+
+
+def palette_table_digest(palette, encoding_kind, palette_id):
+    """Hash the canonical 256-row RGB table in big-endian binary64 order."""
+    table = build_palette(palette[NAMESPACES[encoding_kind]][palette_id])
+    return hashlib.sha256(b''.join(struct.pack('>d', value) for row in table for value in row)).hexdigest()
 
 
 def check_figure_palette(manifest, palette):
@@ -42,8 +54,7 @@ def check_figure_palette(manifest, palette):
         missing = str(f.get('missing_encoding', '')).strip().lower()
         if missing in ('', 'zero', '0', 'none', 'black', '#000000'): err('missing values must be distinct from zero')
         kind = f.get('encoding_kind')
-        namespace = {'sequential': 'sequential', 'absolute': 'sequential',
-                     'categorical': 'categorical', 'diverging': 'diverging'}.get(kind)
+        namespace = NAMESPACES.get(kind)
         options = palette.get(namespace, {}) if isinstance(palette, dict) and namespace else {}
         palette_id = f.get('palette_id')
         if not isinstance(options, dict) or not isinstance(palette_id, str) or palette_id not in options:

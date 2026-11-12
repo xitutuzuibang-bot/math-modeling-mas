@@ -17,6 +17,13 @@ except ImportError:
     from self_audit import check_audit, summarize_findings
 
 
+WRITING_DIMENSIONS = ('词汇', '句式', '段落', '逻辑', '作者判断', '数据表述', '图表', '结构', '引用', '整体')
+REPORT_NAMES = {'md': 'audit.md', 'html': 'audit.html', 'docx': 'audit.docx',
+                'word_pdf': 'audit-word.pdf', 'html_pdf': 'audit-html.pdf'}
+RETAINED_SOURCE_NAMES = {'word_pdf': ('docx', 'audit-word-source.docx'),
+                         'html_pdf': ('html', 'audit-html-source.html')}
+
+
 def content_digest(audit):
     payload = {k: v for k, v in audit.items() if k != 'artifacts'}
     return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True,
@@ -64,12 +71,11 @@ def _sections(root, audit, *, expected_skill_lock_sha256=None):
         rows = [x for x in checks if str(x.get('id','')).startswith(letter)]
         counts = {key: sum(x.get('status') == key for x in rows) for key in ('pass','issue','pending','not_applicable')}
         modules.append(f"模块 {letter}：" + ('；'.join(f"{status_names[key]} {value}项" for key, value in counts.items()) if rows else '未记录'))
-    dimensions = ('词汇','句式','段落','逻辑','作者判断','数据表述','图表','结构','引用','整体')
     review = audit.get('review', {})
     writing = review.get('writing_dimensions', [])
     if not isinstance(writing, list): writing = []
     modules.append('写作维度：按台账记录展示，字段不完整时保持待核实。')
-    for dimension in dimensions:
+    for dimension in WRITING_DIMENSIONS:
         entries = [x for x in writing if isinstance(x, dict) and x.get('dimension') == dimension]
         if not entries:
             modules.append(f'{dimension}：未记录，待核实')
@@ -87,7 +93,11 @@ def _sections(root, audit, *, expected_skill_lock_sha256=None):
     for key, label in (('methods','方法'), ('runs','运行记录')):
         records = review.get(key, [])
         if not isinstance(records, list) or not records:
-            evidence.append(f'{label}：未记录')
+            coverage = review.get('run_coverage')
+            if key == 'runs' and isinstance(coverage, dict) and coverage.get('status') == 'not_applicable':
+                evidence.append(f'{label}：不适用；说明：{coverage.get("reason", "")}；证据：{coverage.get("evidence", "")}')
+            else:
+                evidence.append(f'{label}：未记录')
             continue
         for record in records:
             if not isinstance(record, dict):
@@ -99,7 +109,7 @@ def _sections(root, audit, *, expected_skill_lock_sha256=None):
     evidence += [f"人工审查记录：{review.get('human_review',{}).get('status','pending')}；证据：{review.get('human_review',{}).get('evidence','')}"]
     evidence += ['未检查与待核实：'] + (incomplete or ['未记录待核实项；不代表审查结论正确。'])
     return [
-        ('审查概况及审查范围与要求', [f"模式: { {'precheck':'预检','full':'完整自查'}.get(audit.get('mode'),audit.get('mode','unknown')) } ({audit.get('mode','unknown')})", '结构检查: ' + ('passed' if validation['passed'] else '未通过或待核实'), f"唯一问题数: {summary['total']}", '优先级计数: ' + '；'.join(f'{k} {v}项' for k,v in summary['by_priority'].items()), '状态计数: ' + '；'.join(f'{status_names.get(k,k)} ({k}) {v}项' for k,v in summary['by_status'].items()), '结构检查不证明数学结论或审核独立性。', '调用方提供的技能锁 SHA-256：' + (expected_skill_lock_sha256 or '未提供')] + (scope or ['范围未记录'])),
+        ('审查概况及审查范围与要求', [f"模式: { {'precheck':'预检','full':'完整自查'}.get(audit.get('mode'),audit.get('mode','unknown')) } ({audit.get('mode','unknown')})", '结构检查: ' + ('passed' if validation['passed'] else '未通过或待核实'), f"唯一问题数: {summary['total']}", '优先级计数: ' + '；'.join(f'{k} {v}项' for k,v in summary['by_priority'].items()), '状态计数: ' + '；'.join(f'{status_names.get(k,k)} ({k}) {v}项' for k,v in summary['by_status'].items()), '结构检查不证明数学结论或审核独立性。', '审查内容 SHA-256：' + content_digest(audit), '调用方提供的技能锁 SHA-256：' + (expected_skill_lock_sha256 or '未提供')] + (scope or ['范围未记录'])),
         ('论文顺序的问题详情', [detail(f) for f in paper] or ['无已记录问题']),
         ('六模块与写作维度汇总', modules),
         ('优先级顺序整改清单', [detail(f) for f in priority] or ['无已记录问题']),
@@ -155,9 +165,13 @@ def render_audit(root: Path, audit: dict, output_dir: str, formats: list[str], *
     out = (root / output_dir).resolve()
     if not out.is_relative_to(root) or out == root: raise ValueError('output directory must be inside run root')
     reviewed = {(root / x['path']).resolve() for x in audit.get('review', {}).get('files', []) if isinstance(x, dict) and isinstance(x.get('path'), str)}
-    names = {'md':'audit.md','html':'audit.html','docx':'audit.docx','word_pdf':'audit-word.pdf','html_pdf':'audit-html.pdf'}
-    for name in (*names.values(), 'audit-word-source.docx', 'audit-html-source.html'):
-        if (out / name).resolve() in reviewed: raise ValueError('report cannot overwrite reviewed file')
+    outputs = audit.get('review', {}).get('outputs', {})
+    protected = reviewed | {(root / outputs[key]).resolve() for key in ('ledger', 'manifest')
+                            if isinstance(outputs.get(key), str)}
+    for name in (*REPORT_NAMES.values(), *(name for _, name in RETAINED_SOURCE_NAMES.values())):
+        path = out / name
+        if path.resolve() != path or path in protected:
+            raise ValueError('report cannot alias another file or overwrite an audit dependency')
     out.mkdir(parents=True, exist_ok=True)
     sections = _sections(root, audit, expected_skill_lock_sha256=expected_skill_lock_sha256)
     digest = content_digest(audit)
@@ -175,20 +189,20 @@ def render_audit(root: Path, audit: dict, output_dir: str, formats: list[str], *
                 _docx(docx_source, sections)
             return docx_source
         for fmt in dict.fromkeys(formats):
-            if fmt not in names:
+            if fmt not in REPORT_NAMES:
                 missing.append({'format':fmt,'reason':'unsupported format'}); continue
-            target = out / names[fmt]
+            target = out / REPORT_NAMES[fmt]
             try:
                 origin = None
-                if fmt in ('md','html'): shutil.copyfile(temp/names[fmt], target)
+                if fmt in ('md','html'): shutil.copyfile(temp/REPORT_NAMES[fmt], target)
                 elif fmt == 'docx': shutil.copyfile(ensure_docx(), target)
                 elif fmt == 'word_pdf':
                     source = ensure_docx()
-                    retained_source = out / ('audit.docx' if 'docx' in formats else 'audit-word-source.docx')
+                    retained_source = out / (REPORT_NAMES['docx'] if 'docx' in formats else RETAINED_SOURCE_NAMES[fmt][1])
                     shutil.copyfile(source, retained_source)
                     origin = _word_pdf(retained_source, target)
                 else:
-                    retained_source = out / ('audit.html' if 'html' in formats else 'audit-html-source.html')
+                    retained_source = out / (REPORT_NAMES['html'] if 'html' in formats else RETAINED_SOURCE_NAMES[fmt][1])
                     shutil.copyfile(temp/'audit.html', retained_source)
                     origin = _html_pdf(retained_source, target)
                 item = {'path':target.relative_to(root).as_posix(),'format':fmt,'sha256':hashlib.sha256(target.read_bytes()).hexdigest(),'derived_from':digest}
