@@ -425,7 +425,10 @@ def check_verifications(records, core_claims=None, root=None):
                     errors.append(f'{claim}: {category} missing')
                 for file in evidence.get(category, []):
                     _verified_file(root, file, claim, errors)
-            from run_control import compare
+            if __package__:
+                from .run_control import compare
+            else:
+                from run_control import compare
             comparison = compare(root, evidence['path'], atol=evidence['atol'], rtol=evidence['rtol'])
             if not comparison['passed']:
                 errors.append(f'{claim}: recomputed comparison failed')
@@ -835,7 +838,10 @@ def check_abstract_brief(root, brief, requirements, ledger, paper_path, minimum_
         if (review.get("status") != "passed" or not review.get("reviewer") or not review.get("notes")
                 or review.get("paper_sha256") != paper_hash):
             errors.append("abstract: PDF text unreliable; current manual page/wording review required")
-    from abstract_quality import check as check_quality
+    if __package__:
+        from .abstract_quality import check as check_quality
+    else:
+        from abstract_quality import check as check_quality
     quality = check_quality(brief, requirements, ledger, paper_hash, minimum_version)
     errors.extend(quality['errors'])
     return {"passed": not errors, "errors": errors, "text_extractable": reliable,
@@ -848,10 +854,12 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
     root = Path(root).resolve()
     errors, gates, source_data = [], {}, {}
     version = bundle.get("schema_version", 1)
-    if type(version) is not int or version not in (1, 2, 3):
-        return {"passed": False, "errors": ["schema_version must be integer 1/2 (historical) or 3"], "gates": {}}
-    abstract_minimum = bundle.get("abstract_min_schema_version", 1 if allow_legacy or version < 3 else 2)
-    if version >= 3 and not allow_legacy and abstract_minimum != 2:
+    if type(version) is not int or version not in (1, 2, 3, 4):
+        return {"passed": False, "errors": ["schema_version must be integer 1/2/3 (historical) or 4"], "gates": {}}
+    if version < 4 and not allow_legacy:
+        return {"passed": False, "errors": ["schema_version 1/2/3 requires explicit allow_legacy for historical inspection"], "gates": {}, "profile": f"historical-v{version}", "historical_inspection": False}
+    abstract_minimum = bundle.get("abstract_min_schema_version", 2 if version == 4 else 1)
+    if version == 4 and abstract_minimum != 2:
         errors.append("new delivery requires abstract_min_schema_version=2; downgrade only for explicit historical inspection")
         abstract_minimum = 2
     for key, checker in (
@@ -931,8 +939,12 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
         except (KeyError, OSError, ValueError) as exc:
             errors.append(f"abstract_brief: {exc}")
     if version >= 3:
-        from reasoning_depth import check_reasoning_depth
-        from layout_quality import check_layout_quality
+        if __package__:
+            from .reasoning_depth import check_reasoning_depth
+            from .layout_quality import check_layout_quality
+        else:
+            from reasoning_depth import check_reasoning_depth
+            from layout_quality import check_layout_quality
         for key, checker in (
             ("reasoning_depth", lambda data: check_reasoning_depth(root, data, source_data.get("claim_ledger", {}))),
             ("layout_quality", lambda data: check_layout_quality(root, data)),
@@ -954,6 +966,39 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
                         errors.append("cross-reference: layout must review the first-page abstract")
             except (KeyError, OSError, ValueError, ImportError) as exc:
                 errors.append(f"{key}: {exc}")
+    if version == 4:
+        if __package__:
+            from .comparison_study import check_comparison_study
+            from .revision_review import check_revision_review
+        else:
+            from comparison_study import check_comparison_study
+            from revision_review import check_revision_review
+        ledger = source_data.get("claim_ledger", {})
+        paths = bundle.get("comparison_studies")
+        covered = set()
+        if not isinstance(paths, list) or not paths or any(not isinstance(p, str) or not p.strip() for p in paths) or len(paths) != len(set(paths)):
+            errors.append("comparison_studies: nonempty distinct path list required")
+        else:
+            gates["comparison_studies"] = []
+            for path in paths:
+                try:
+                    study = json.loads(within(root, path).read_text(encoding="utf-8-sig"))
+                    result = check_comparison_study(root, study, ledger)
+                    gates["comparison_studies"].append(result)
+                    errors.extend(f"comparison_studies {path}: {message}" for message in result["errors"])
+                    if result["passed"]:
+                        covered.update(study["claim_ids"])
+                except (OSError, ValueError, TypeError, KeyError) as exc:
+                    errors.append(f"comparison_studies {path}: {exc}")
+        critical = {row.get("claim_id") for row in ledger.get("claims", []) if row.get("critical") is True}
+        for claim in critical - covered:
+            errors.append(f"comparison coverage missing for critical claim {claim}")
+        try:
+            review = json.loads(within(root, bundle["revision_review"]).read_text(encoding="utf-8-sig"))
+            gates["revision_review"] = check_revision_review(root, review, ledger, bundle["paper"])
+            errors.extend(f"revision_review: {message}" for message in gates["revision_review"]["errors"])
+        except (KeyError, OSError, ValueError, TypeError) as exc:
+            errors.append(f"revision_review: {exc}")
     try:
         provenance = json.loads(within(root, bundle["provenance"]).read_text(encoding="utf-8-sig"))
         if not provenance.get("system_commit") or not provenance.get("skill_lock_sha256") or not provenance.get("question_inputs"):
@@ -976,9 +1021,8 @@ def check_delivery_bundle(root, bundle, allow_legacy=False):
     except (KeyError, OSError, ValueError) as exc:
         errors.append(f"paper: {exc}")
     return {"passed": not errors, "errors": errors, "gates": gates,
-            "profile": (f"historical-v{version}" if allow_legacy else
-                        f"hardened-v{version}" if version >= 2 else "legacy-v1"),
-            "historical_inspection": allow_legacy}
+            "profile": f"historical-v{version}" if version < 4 else "hardened-v4",
+            "historical_inspection": version < 4}
 
 
 def snapshot_provenance(system_root, question_paths, run_root):
@@ -1038,8 +1082,6 @@ def main():
                   "innovation": lambda: check_innovation_decision(args.root, data),
                   "figure-argument": lambda: check_figure_argument(args.root, data),
                   "delivery": lambda: check_delivery_bundle(args.root, data, allow_legacy=args.allow_legacy)}[args.command]()
-        if args.command == "delivery" and not args.allow_legacy and (not isinstance(data, dict) or data.get("schema_version") != 3):
-            result = {"passed": False, "errors": ["new delivery requires schema_version=3; --allow-legacy is for historical inspection only"]}
     print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
     raise SystemExit(int(result.get("passed") is False))
 

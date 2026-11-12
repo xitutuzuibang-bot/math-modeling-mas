@@ -5,7 +5,10 @@ import csv
 import json
 import math
 from pathlib import Path
-from quality_gates import sha256, within, check_requirements, check_assumptions, check_delivery_bundle
+if __package__:
+    from .quality_gates import sha256, within, check_requirements, check_assumptions, check_delivery_bundle
+else:
+    from quality_gates import sha256, within, check_requirements, check_assumptions, check_delivery_bundle
 
 STAGES = ['intake', 'formulation', 'baseline', 'solving', 'verification', 'writing', 'audit', 'delivery']
 
@@ -60,8 +63,8 @@ def transition(root, state, next_stage, gate):
             checks.append(check_reasoning_depth(root, dossier, claims))
             result = {'passed': all(x['passed'] for x in checks)}
         else:
-            if type(data.get('schema_version')) is not int or data.get('schema_version') != 3:
-                raise ValueError('release requires v3 bundle')
+            if type(data.get('schema_version')) is not int or data.get('schema_version') != 4:
+                raise ValueError('release requires v4 bundle')
             result = check_delivery_bundle(root, data)
     if not result['passed']:
         raise ValueError('recomputed gate failed')

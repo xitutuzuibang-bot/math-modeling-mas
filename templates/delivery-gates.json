@@ -1,5 +1,5 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "reasoning_depth": "evidence/reasoning-dossier.json",
   "layout_quality": "evidence/layout-review.json",
   "requirements": "evidence/requirements.json",
@@ -14,5 +14,9 @@
   "innovation": "evidence/innovation-decision.json",
   "figure_argument": "evidence/figure-plan.json",
   "paper": "deliverables/paper.pdf",
-  "abstract_min_schema_version": 2
+  "abstract_min_schema_version": 2,
+  "comparison_studies": [
+    "evidence/comparison-study.json"
+  ],
+  "revision_review": "evidence/revision-review.json"
 }

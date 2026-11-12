@@ -33,7 +33,7 @@ test003 是一次完整交付演练，回溯评价见 `benchmarks/test003-retros
 
 ## 6. 新版论文、推理与创新门槛（schema_version=2）
 
-新运行还从 `templates/` 复制 `official-format.json`、`claim-ledger.json`、`innovation-decision.json` 和 `figure-plan.json` 到 `evidence/`；本节需 PyMuPDF，已列入 `requirements-quality.txt`。交付总表必须保留 `schema_version: 2` 与四份路径，删掉任一份会失败。旧案例无此记录时只显示 `legacy-v1`，不得称通过新门槛。
+新运行还从 `templates/` 复制 `official-format.json`、`claim-ledger.json`、`innovation-decision.json` 和 `figure-plan.json` 到 `evidence/`；本节需 PyMuPDF，已列入 `requirements-quality.txt`。交付总表必须使用 `schema_version: 4` 并保留这些路径；v1/v2/v3 仅允许显式历史检查，标记 historical-vN。
 
 `official-format.json` 填适用年份、组委会网址，以及保存在本次运行 `inputs/` 的官方格式原件及SHA-256。工具检查实际PDF：首页摘要、无目录、A4、内容块2.5厘米边距、正文不超过30页、附录起页及支撑材料/代码声明、单文件20 MB上限、指定身份词在可提取文本和元数据中缺席；ZIP支持包同时检查大小、声明文件与附录清单。扫描页、图片内文字、页码视觉、实际代码运行和纸电一致性不能仅靠文本检查，因此 `human_review` 的页码、图片内身份、文本身份、支撑材料身份、纸电一致性和代码可运行性六项需真实审阅者与说明，或明确不适用原因；pending 会阻断正式交付。身份词表必须由队伍结合本队信息填写，空表不证明匿名。RAR 内容列为人工复核。
 
@@ -48,3 +48,7 @@ test003 是一次完整交付演练，回溯评价见 `benchmarks/test003-retros
 
 可分别运行 `quality_gates.py official-format|claim-ledger|innovation|figure-argument <对应JSON> --root <运行目录>`，最终统一运行 `quality_gates.py delivery <delivery-gates.json> --root <运行目录>`。格式规则和用户参考论文分开处理；当届官网或赛区通知变更时更新规则快照和相应门槛，不沿用2026默认值。
 从已有 `summary.json` 提取的[假设影响对照](../benchmarks/test003-assumption-impact.json)将 N=160 扰动与同网格基线相减，再与 N=160/320 的终点差比较。既有环境平台、扩散系数和收缩插值扰动的影响大于该网格差，但这些人为扰动不是实测不确定性；潜热、端面和传质边界映射仍缺配对模型。旧交付包保存原脚本哈希，不用新检查器冒充当时已执行的检查。
+
+## 7. v4 对照与修订审阅
+
+`comparison_studies` 是非空 JSON 路径数组，逐项由比较研究检查器核验；每个 `critical: true` 的结论都须由通过的研究覆盖。确无适用比较时，可提交有理由且经独立审阅的 `not_applicable`。`revision_review` 指向修订审阅 JSON，绑定结论台账与实际交付 PDF；首稿使用 `first_draft` 和 `before: null`。审阅记录实际查看的物理页及未解决问题。`--allow-legacy` 仅允许历史 v1/v2/v3，不能降低 v4 要求。机器通过只说明结构、身份与引用绑定通过，不认证数学真实性或人工审核。

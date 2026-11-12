@@ -27,7 +27,7 @@
 
 数据规模可能超过内存或重复扫描成本较高时，由data进入 [大文件管线](big-data.md)，交付Parquet分片manifest、磁盘索引审计与可复现性能记录，再由verifier检查；不会自动替代ML语义防泄漏门槛。
 
-新版运行还须复制 `templates/official-format.json`、`claim-ledger.json`、`innovation-decision.json`、`figure-plan.json`、`abstract-brief.json`；`delivery-gates.json` 使用 schema_version=3。旧案例的 schema_version=1 只报告为 legacy-v1，不能称为通过新版门槛。
+新版运行还须复制 `templates/official-format.json`、`claim-ledger.json`、`innovation-decision.json`、`figure-plan.json`、`abstract-brief.json`；`delivery-gates.json` 使用 schema_version=4。旧案例的 v1/v2/v3 仅显式历史检查并标记 historical-vN，不能称为通过新版门槛。
 
 每次运行复制 `templates/requirements.json`、`assumptions.json`、`verification-evidence.json`、`solver-records.json`、`result-index.json`、`delivery-gates.json` 到运行目录 `evidence/`，填入真实题目、文件名和哈希。空模板只供填写，不是通过证据。`requirements.json` 是后续代码输出网格、论文表格计划和附件检查的共同规范；变更它后，结果索引关联产物全部变为 stale。含糊的终点、采样或域外位置须记录原题依据与解释。求解前运行 `quality_gates.py requirements-plan <清单> --root <运行目录>`，只校验原题、题号集合、清单结构和解释，不要求产物已存在；动态终点可先用 `stop_policy` 声明，求解后填入真实 `stop` 再运行完整 requirements 门槛。
 
@@ -49,7 +49,7 @@
 
 ## 时间与预算
 
-审查阶段按 `docs/adversarial-testing.md` 进行风险驱动的对抗演练。先证明合格基线可通过，再注入错配、失效与反例；对关键结论选择相关语义攻击并留真实证据。正式delivery命令默认只接受schema_version=3；`--allow-legacy`仅供历史回溯。
+审查阶段按 `docs/adversarial-testing.md` 进行风险驱动的对抗演练。先证明合格基线可通过，再注入错配、失效与反例；对关键结论选择相关语义攻击并留真实证据。正式delivery命令默认只接受schema_version=4；`--allow-legacy`仅供历史回溯。
 
 启动时询问已有上下文未提供的截止时间和资源预算。没有精确token/费用接口时记录可观察的调用、时长与计算资源，不估造开销。先保留完整题意覆盖、正确基线、关键验证、论文一致和提交要求，再裁剪候选数量与非必要复杂模型。
 
@@ -63,7 +63,7 @@
 
 按 docs/reasoning-depth.md 在建模阶段创建研究记录，验证阶段完成证据与语义审查。先大纲后创作仍为强制顺序；正式写作任务包通过 outline.research_review 读取当前运行的dossier和ledger并重新验收。run_control writing清单新增reasoning_depth路径。
 
-最终按 docs/layout-quality.md 对实际PDF逐页审阅，记录可核对的视觉检查；不能只看提取文本或LaTeX源文件。templates/delivery-gates.json 的v3清单同时检查研究深度、官方合规和视觉版式。保留实际未完成项目，不把合成测试通过当作真实论文通过。
+最终按 docs/layout-quality.md 对实际PDF逐页审阅，记录可核对的视觉检查；不能只看提取文本或LaTeX源文件。templates/delivery-gates.json 的v4清单同时检查研究深度、官方合规和视觉版式。保留实际未完成项目，不把合成测试通过当作真实论文通过。
 
 ## MATLAB 绘图分支
 
@@ -72,3 +72,7 @@
 ## 修订经验与摘要 v2
 
 执行 docs/revision-learning.md：按本题配置受控对照、验证对象、输出决策与参考可比性。新运行使用摘要 brief schema_version=2 及 delivery 的 abstract_min_schema_version=2，逐问方法/结果/解释与独立验证进入真实首页，修改内容、台账或PDF后重新审核。旧简报只能标记 legacy-v1，不冒充通过新增门槛。通用规则不包含特定赛题的模型、参数、题数或误差阈值。
+
+## v4 对照与修订交接
+
+modeler 提交竞争解释和可失败试验；verifier 独立核对控制变量并签署对照研究。writer 将证据与限定写进正文，abstract_editor 按题问选择已验证材料，visual_reviewer 记录实际查看的最终 PDF 物理页。所有关键结论须由通过的 study 覆盖，或提供经审阅的不适用理由；修订审阅绑定最终 PDF 与台账。

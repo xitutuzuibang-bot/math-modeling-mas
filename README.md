@@ -37,7 +37,7 @@
 
 **求解前先建立可执行题意清单。** 从 `templates/requirements.json` 逐问填原题依据、目标量、完整时间/空间网格、论文表格、附件文件/工作表与精度；`quality_gates.py` 在交付前逐行核对真实文件。高风险物理假设先做低成本影响比较；每段积分检查求解成功、事件和有限值；验证证据按方法独立程度分级。运行开始保存系统提交、技能锁及题目哈希。完整操作见 [交付门槛](docs/quality-gates.md)。
 
-新版交付还检查[官方格式、结论级证据链、创新对照、PDF数字与图像论证](docs/quality-gates.md#6-新版论文推理与创新门槛schema_version2)：模板位于 `templates/official-format.json`、`claim-ledger.json`、`innovation-decision.json`、`figure-plan.json`，由 `delivery-gates.json` 的 `schema_version=2` 强制调用。历史运行显示 `legacy-v1`，不追认其通过新版检查。
+新版交付还检查[官方格式、结论级证据链、创新对照、PDF数字与图像论证](docs/quality-gates.md#6-新版论文推理与创新门槛schema_version2)：模板位于 `templates/official-format.json`、`claim-ledger.json`、`innovation-decision.json`、`figure-plan.json`，由 `delivery-gates.json` 的 `schema_version=4` 强制调用，并检查对照研究覆盖与修订审阅。v1/v2/v3 只可显式历史检查，标为 historical，不追认通过新版检查。
 
 **写作强制顺序：大纲 → 正文初稿 → 摘要主编逐句创作 → shuorenhua保真润色 → 数值/图注核对 → 合稿。** outliner交付outline.json/outline.md和figure-plan，结构就绪后才允许writer任务包；abstract_editor要求已验证结论与结果索引；writer、abstract_editor和style_editor不能省略shuorenhua。artist3d主动制作有意义的丰富3D，visual_reviewer实际开图检查。用户参考版式见[版式研究](references/style-study/format-profile.md)，低饱和风格见[视觉方向](references/visual-direction.md)。
 
@@ -131,7 +131,7 @@ CLI读取CSV做结构检查，不自动训练，也不代替字段来源与折�
 
 ![低饱和合成3D设计图组](examples/visual-gallery/gallery.png)
 
-新增运行使用[研究深度与版式计划](docs/superpowers/plans/2026-11-03-reasoning-layout.md)的v3门槛：核心结论的[研究记录](docs/reasoning-depth.md)在写作前复核，最终PDF接受[逐页版式审查](docs/layout-quality.md)。机器检查只确认可验证的契约和证据一致性，数学判断与视觉判断保留真实审核记录。
+新增运行使用 v4 门槛，包含[研究深度与版式计划](docs/superpowers/plans/2026-11-03-reasoning-layout.md)的研究与版式检查：核心结论的[研究记录](docs/reasoning-depth.md)在写作前复核，最终PDF接受[逐页版式审查](docs/layout-quality.md)。机器检查只确认可验证的契约和证据一致性，数学判断与视觉判断保留真实审核记录。
 
 经典案例学习已接入角色任务包：六篇官方展示论文的24个页面、三份官方讲评的指定页，详见[迁移指南](docs/classic-paper-transfer.md)与[来源索引](references/style-study/classic-papers.json)。使用 `python tools/paper_reference.py --tags geometry coverage` 按机制选参考；这不是全文综述或论文排名。
 

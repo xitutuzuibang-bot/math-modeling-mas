@@ -202,21 +202,21 @@ class QualityGateTests(unittest.TestCase):
         (self.root / "paper.txt").write_text("draft", encoding="utf-8")
         bundle = {key: key + ".json" for key in ("requirements", "assumptions", "verification", "results", "solver", "provenance")}
         bundle["paper"] = "paper.txt"
-        result = self.gates.check_delivery_bundle(self.root, bundle)
+        result = self.gates.check_delivery_bundle(self.root, bundle, allow_legacy=True)
         self.assertFalse(result["passed"])
         self.assertTrue(any("solver did not" in error for error in result["errors"]))
         files["solver.json"]["records"][0]["success"] = True
         (self.root / "solver.json").write_text(json.dumps(files["solver.json"]), encoding="utf-8")
-        result = self.gates.check_delivery_bundle(self.root, bundle)
+        result = self.gates.check_delivery_bundle(self.root, bundle, allow_legacy=True)
         self.assertFalse(result["passed"])
         self.assertTrue(any("required event missing" in error for error in result["errors"]))
         files["solver.json"]["records"][0]["event_triggered"] = True
         (self.root / "solver.json").write_text(json.dumps(files["solver.json"]), encoding="utf-8")
-        self.assertTrue(self.gates.check_delivery_bundle(self.root, bundle)["passed"])
+        self.assertTrue(self.gates.check_delivery_bundle(self.root, bundle, allow_legacy=True)["passed"])
         files["results.json"]["results"][0]["requirement_id"] = "wrong-question"
         (self.root / "results.json").write_text(json.dumps(files["results.json"]), encoding="utf-8")
         self.assertTrue(any("cross-reference" in error for error in
-                            self.gates.check_delivery_bundle(self.root, bundle)["errors"]))
+                            self.gates.check_delivery_bundle(self.root, bundle, allow_legacy=True)["errors"]))
 
     def test_assumption_report_uses_same_grid_baseline(self):
         summary = {"sensitivity_baselines": {"3": 10.0},

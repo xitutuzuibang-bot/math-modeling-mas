@@ -113,7 +113,7 @@ class NewGateTests(unittest.TestCase):
         self.assertFalse(gates.check_innovation_decision(self.root, plan)["passed"])
 
     def test_version_two_delivery_cannot_omit_new_gates(self):
-        result = gates.check_delivery_bundle(self.root, {"schema_version": 2, "paper": "paper.pdf"})
+        result = gates.check_delivery_bundle(self.root, {"schema_version": 2, "paper": "paper.pdf"}, allow_legacy=True)
         self.assertTrue(any("official_format" in error for error in result["errors"]))
         self.assertTrue(any("claim_ledger" in error for error in result["errors"]))
         self.assertTrue(any("innovation" in error for error in result["errors"]))
@@ -186,9 +186,9 @@ class NewGateTests(unittest.TestCase):
             path = f"{key}.json"
             (self.root / path).write_text(__import__("json").dumps(value, ensure_ascii=False), encoding="utf-8")
             bundle[key] = path
-        result = gates.check_delivery_bundle(self.root, bundle)
+        result = gates.check_delivery_bundle(self.root, bundle, allow_legacy=True)
         self.assertTrue(result["passed"], result["errors"])
-        self.assertEqual(result["profile"], "hardened-v2")
+        self.assertEqual(result["profile"], "historical-v2")
         # Upgrade the same delivered artifacts; extra gates cannot be omitted.
         import copy
         import json
@@ -214,16 +214,18 @@ class NewGateTests(unittest.TestCase):
             for key, value in (('reasoning_depth', dossier), ('layout_quality', layout)):
                 v3[key] = f'{key}.json'
                 (self.root/v3[key]).write_text(json.dumps(value), encoding='utf-8')
-            checked = gates.check_delivery_bundle(self.root, v3)
+            v3["abstract_min_schema_version"] = 2
+            checked = gates.check_delivery_bundle(self.root, v3, allow_legacy=True)
             self.assertFalse(checked['passed'])
             self.assertTrue(any('legacy brief' in e for e in checked['errors']))
+            v3.pop("abstract_min_schema_version")
             checked = gates.check_delivery_bundle(self.root, v3, allow_legacy=True)
             self.assertTrue(checked['passed'], checked['errors'])
             self.assertEqual(checked['profile'], 'historical-v3')
             self.assertTrue(checked['gates']['reasoning_depth']['passed'])
             self.assertTrue(checked['gates']['layout_quality']['passed'])
             v3['abstract_min_schema_version'] = 2
-            tightened = gates.check_delivery_bundle(self.root, v3)
+            tightened = gates.check_delivery_bundle(self.root, v3, allow_legacy=True)
             self.assertFalse(tightened['passed'])
             self.assertTrue(any('legacy brief' in e for e in tightened['errors']))
             v3['abstract_min_schema_version'] = 1
@@ -232,7 +234,7 @@ class NewGateTests(unittest.TestCase):
             layout['content_bounds_pt']['left'] = 1
             layout['review']['content_sha256'] = layout_quality.review_digest(layout)
             (self.root/v3['layout_quality']).write_text(json.dumps(layout), encoding='utf-8')
-            checked = gates.check_delivery_bundle(self.root, v3)
+            checked = gates.check_delivery_bundle(self.root, v3, allow_legacy=True)
             self.assertFalse(checked['passed'])
             self.assertTrue(any('margins weaker' in e for e in checked['errors']))
             layout['content_bounds_pt']['left'] = 70.8
@@ -240,7 +242,7 @@ class NewGateTests(unittest.TestCase):
             layout['pdf']['path'] = 'copy.pdf'
             layout['review']['content_sha256'] = layout_quality.review_digest(layout)
             (self.root/v3['layout_quality']).write_text(json.dumps(layout), encoding='utf-8')
-            checked = gates.check_delivery_bundle(self.root, v3)
+            checked = gates.check_delivery_bundle(self.root, v3, allow_legacy=True)
             self.assertFalse(checked['passed'])
             self.assertTrue(any('layout PDF differs' in e for e in checked['errors']))
         finally:
@@ -259,7 +261,7 @@ class NewGateTests(unittest.TestCase):
             path = self.root / bundle[key]
             path.write_text(json.dumps(changed, ensure_ascii=False), encoding="utf-8")
             with self.subTest(cross_reference=key):
-                check = gates.check_delivery_bundle(self.root, bundle)
+                check = gates.check_delivery_bundle(self.root, bundle, allow_legacy=True)
                 self.assertFalse(check['passed'])
                 self.assertTrue(any(expected in error for error in check['errors']), check['errors'])
             path.write_text(json.dumps(files[key], ensure_ascii=False), encoding="utf-8")

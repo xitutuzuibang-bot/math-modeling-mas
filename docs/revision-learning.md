@@ -40,7 +40,7 @@ abstract_editor 先逐问列“这一问难在哪里、为何用此方法、得�
 
 `validation_summary` 指向 verification 句，交代 scope 与 finding。独立审核人填写 `quality_review.question_reviews`（题号到具体评论），身份不得与顶层 author 相同。`tools/abstract_quality.py` 的 digest(brief) 排除 quality_review，ledger_digest(ledger) 绑定整个台账，requirements_sha256 使用 ledger_digest(requirements) 绑定题意，paper_sha256 绑定最终 PDF。哈希只绑定已经发生的审核，不能通过重算哈希冒充重新审核。
 
-正式 schema_version=3 delivery 无论是否填写字段均强制摘要 v2，显式降级也拒绝；新模板同时声明 `abstract_min_schema_version=2`。旧简报缺少版本时仅在摘要单项回溯或 delivery --allow-legacy 历史检查中按 legacy-v1 明示；后一模式的总报告标记 historical-v3，不能声称通过新门槛；迁移时补内容与真实审查，禁止只改版本。现有 delivery 命令联合检查简报与 PDF 首页；程序只证明契约和摘录一致，不认证文字优秀、证据语义或审核身份真实。例如，程序能识别 method 字段错误引用 result 标签，不能识别作者把结果内容伪标成 method；这必须由实际语义审稿识别。
+正式 schema_version=4 delivery 无论是否填写字段均强制摘要 v2，显式降级也拒绝；新模板同时声明 `abstract_min_schema_version=2`。旧简报缺少版本时仅在摘要单项回溯或 delivery --allow-legacy 历史检查中按 legacy-v1 明示；后一模式的总报告按版本标记 historical-v1/v2/v3，不能声称通过新门槛；迁移时补内容与真实审查，禁止只改版本。现有 delivery 命令联合检查简报与 PDF 首页；程序只证明契约和摘录一致，不认证文字优秀、证据语义或审核身份真实。例如，程序能识别 method 字段错误引用 result 标签，不能识别作者把结果内容伪标成 method；这必须由实际语义审稿识别。
 
 ## 6. 对照参考论文时保留可比性边界
 

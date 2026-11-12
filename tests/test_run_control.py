@@ -46,12 +46,20 @@ class ControlTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as directory:
             self.assertFalse(check_verifications([row], ['C1'], root=directory)['passed'])
 
-    def test_release_cannot_use_v2(self):
+    def test_release_cannot_use_v3(self):
         with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as directory:
             root = Path(directory)
-            (root/'bundle.json').write_text(json.dumps({'schema_version': 2}), encoding='utf-8')
+            (root/'bundle.json').write_text(json.dumps({'schema_version': 3}), encoding='utf-8')
             gate = {'kind': 'delivery', 'path': 'bundle.json', 'sha256': c.sha256(root/'bundle.json')}
-            with self.assertRaisesRegex(ValueError, 'v3'):
+            with self.assertRaisesRegex(ValueError, 'v4'):
                 c.transition(root, {'stage': 'audit'}, 'delivery', gate)
+
+    def test_valid_v4_advances(self):
+        from test_delivery_v4 import build_valid_bundle
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            build_valid_bundle(root)
+            gate = {'kind': 'delivery', 'path': 'bundle.json', 'sha256': c.sha256(root/'bundle.json')}
+            self.assertEqual(c.transition(root, {'stage': 'audit'}, 'delivery', gate)['stage'], 'delivery')
 
 if __name__ == '__main__': unittest.main()

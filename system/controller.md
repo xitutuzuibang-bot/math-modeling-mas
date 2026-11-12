@@ -73,7 +73,7 @@ modeler在精细计算前提交 `evidence/assumptions.json`。高影响假设先
 
 正式写作前，outline.research_review 指向当前运行的 dossier 与 ledger；writer、style_editor、abstract_editor 的任务包重新核查研究记录。run_control 的writing门槛也要求 reasoning_depth 路径。outliner仍可先写结构草案；缺证据时只继续研究和补证，不把不完整结论写成定论。
 
-交付清单必须含 reasoning_depth 和 layout_quality。版式审查见 docs/layout-quality.md：实际最终PDF、逐页审阅、图表和公式可读性、图片与矢量图边界、窄范围例外均留证。修改PDF使审查失效；官方规则检查与视觉质量检查均须通过。v1/v2仅可通过 --allow-legacy 回溯，不代表当前正式交付。
+交付清单必须含 reasoning_depth 和 layout_quality。版式审查见 docs/layout-quality.md：实际最终PDF、逐页审阅、图表和公式可读性、图片与矢量图边界、窄范围例外均留证。修改PDF使审查失效；官方规则检查与视觉质量检查均须通过。v1/v2/v3仅可通过 --allow-legacy 回溯，不代表当前正式交付。
 
 ## 按机制调用经典论文经验
 
@@ -89,3 +89,7 @@ modeler在精细计算前提交 `evidence/assumptions.json`。高影响假设先
 ## 修订经验与摘要 v2
 
 执行 docs/revision-learning.md：按本题配置受控对照、验证对象、输出决策与参考可比性。新运行使用摘要 brief schema_version=2 及 delivery 的 abstract_min_schema_version=2，逐问方法/结果/解释与独立验证进入真实首页，修改内容、台账或PDF后重新审核。旧简报只能标记 legacy-v1，不冒充通过新增门槛。通用规则不包含特定赛题的模型、参数、题数或误差阈值。
+
+## v4 交付
+
+新交付必须通过对照研究覆盖和最终 PDF 修订审阅，运行控制复算同一 v4 门槛；历史模式不能放松 v4。保持官方人工审核实际状态，机器通过不代表人工审核或数学真实性认证。
