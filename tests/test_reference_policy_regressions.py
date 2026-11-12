@@ -67,5 +67,3 @@ class AliasTests(unittest.TestCase):
             proc = subprocess.run(base + ['--reference-policy', 'standard'], capture_output=True, text=True, encoding='utf-8', errors='replace')
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             self.assertEqual(json.loads(proc.stdout)['reference_policy'], 'official_and_methods')
-
-
