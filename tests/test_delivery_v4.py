@@ -139,6 +139,32 @@ class DeliveryV4Tests(unittest.TestCase):
         self.assertEqual(result['profile'], 'historical-v3')
 
     def test_v4_removing_fields_cannot_downgrade(self):
-        del self.bundle['comparison_studies']
-        del self.bundle['revision_review']
-        self.assertFalse(gates.check_delivery_bundle(self.root, self.bundle, allow_legacy=True)['passed'])
+        for field in ('comparison_studies', 'revision_review'):
+            with self.subTest(field=field):
+                bundle = dict(self.bundle)
+                del bundle[field]
+                result = gates.check_delivery_bundle(self.root, bundle, allow_legacy=True)
+                self.assertFalse(result['passed'])
+                self.assertTrue(any(field in error for error in result['errors']), result['errors'])
+
+    def test_v4_abstract_minimum_cannot_be_downgraded(self):
+        baseline = gates.check_delivery_bundle(self.root, self.bundle)
+        self.assertTrue(baseline['passed'], baseline['errors'])
+        self.bundle['abstract_min_schema_version'] = 1
+        for allow_legacy in (False, True):
+            with self.subTest(allow_legacy=allow_legacy):
+                result = gates.check_delivery_bundle(self.root, self.bundle, allow_legacy=allow_legacy)
+                self.assertFalse(result['passed'])
+                self.assertTrue(any('new delivery requires abstract_min_schema_version=2' in error
+                                    for error in result['errors']), result['errors'])
+
+    def test_revision_review_rejects_same_bytes_different_path(self):
+        (self.root/'copy.pdf').write_bytes((self.root/'paper.pdf').read_bytes())
+        path = self.root/'revision.json'
+        review = json.loads(path.read_text(encoding='utf-8'))
+        review['after']['path'] = 'copy.pdf'
+        review['review']['content_sha256'] = revision_digest(review)
+        path.write_text(json.dumps(review), encoding='utf-8')
+        result = gates.check_delivery_bundle(self.root, self.bundle)
+        self.assertFalse(result['passed'])
+        self.assertTrue(any('paper must identify after file' in error for error in result['errors']), result['errors'])

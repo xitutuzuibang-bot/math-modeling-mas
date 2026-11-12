@@ -31,7 +31,7 @@ solver 对每段积分（包括终点整秒短积分）返回后立刻调用 `gu
 test003 是一次完整交付演练，回溯评价见 `benchmarks/test003-retrospective.json`。它证明本轮新增题意门槛可核对现有交付，不证明新门槛在当时已提前阻断错误。
 新版格式的[局部回溯探针](../benchmarks/test003-v2-probe.json)读取旧论文实际PDF：24页、A4、约1.06 MB，但32个文本块越过2.5厘米边距，右边界示例达533.2pt（A4右侧仅约62.1pt）。这是实际发现，不代表旧包已经执行完整v2检查；正式适用性与视觉复核仍须按当届规则判断。
 
-## 6. 新版论文、推理与创新门槛（schema_version=2）
+## 6. 新版论文、推理与创新门槛（schema_version=4）
 
 新运行还从 `templates/` 复制 `official-format.json`、`claim-ledger.json`、`innovation-decision.json` 和 `figure-plan.json` 到 `evidence/`；本节需 PyMuPDF，已列入 `requirements-quality.txt`。交付总表必须使用 `schema_version: 4` 并保留这些路径；v1/v2/v3 仅允许显式历史检查，标记 historical-vN。
 

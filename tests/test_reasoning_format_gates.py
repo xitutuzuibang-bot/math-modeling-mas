@@ -228,8 +228,6 @@ class NewGateTests(unittest.TestCase):
             tightened = gates.check_delivery_bundle(self.root, v3, allow_legacy=True)
             self.assertFalse(tightened['passed'])
             self.assertTrue(any('legacy brief' in e for e in tightened['errors']))
-            v3['abstract_min_schema_version'] = 1
-            self.assertFalse(gates.check_delivery_bundle(self.root, v3)['passed'])
             v3.pop('abstract_min_schema_version')
             layout['content_bounds_pt']['left'] = 1
             layout['review']['content_sha256'] = layout_quality.review_digest(layout)
