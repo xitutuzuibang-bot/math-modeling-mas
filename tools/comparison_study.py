@@ -1,0 +1,147 @@
+"""Validate comparison evidence bindings, without certifying scientific truth."""
+import hashlib
+import math
+from pathlib import Path, PureWindowsPath
+
+from tools.abstract_quality import ledger_digest
+
+
+def review_digest(study):
+    """Hash the study content independently of its review record."""
+    return ledger_digest({key: value for key, value in study.items() if key != 'review'})
+
+
+def check_comparison_study(root: Path, study: dict, ledger: dict) -> dict:
+    errors = []
+
+    def require(condition, message):
+        if not condition:
+            errors.append(message)
+
+    def text(value):
+        return isinstance(value, str) and bool(value.strip())
+
+    def strings(value, name, nonempty=True):
+        valid = (isinstance(value, list) and (bool(value) or not nonempty)
+                 and all(text(item) for item in value)
+                 and len(set(value)) == len(value))
+        require(valid, f'{name} must be a list of distinct nonempty strings')
+        return value if valid else []
+
+    def files(value, name, nonempty=False):
+        if not isinstance(value, list) or (nonempty and not value):
+            errors.append(f'{name} must be a list of file records' + (' and nonempty' if nonempty else ''))
+            return
+        for record in value:
+            if not isinstance(record, dict) or not text(record.get('path')) or not text(record.get('sha256')):
+                errors.append(f'{name} has an invalid file record')
+                continue
+            path = record['path']
+            try:
+                relative = Path(path)
+                winpath = PureWindowsPath(path)
+                if relative.is_absolute() or winpath.is_absolute() or winpath.drive or '..' in relative.parts or '..' in winpath.parts:
+                    raise ValueError('path must stay inside root')
+                base = Path(root).resolve()
+                candidate = base / relative
+                # Windows sandbox may deny strict final-path resolution even for
+                # readable files. Reject links and junctions before resolving.
+                current = base
+                for part in relative.parts:
+                    current = current / part
+                    if current.is_symlink() or (hasattr(current, 'is_junction') and current.is_junction()):
+                        raise ValueError('links in evidence paths are not allowed')
+                target = candidate.resolve()
+                if not target.is_relative_to(base) or not target.is_file():
+                    raise ValueError('path must identify a regular file inside root')
+                actual = hashlib.sha256(target.read_bytes()).hexdigest()
+                require(record['sha256'] == actual, f'{name}: hash mismatch for {path}')
+            except (OSError, ValueError, RuntimeError) as exc:
+                errors.append(f'{name}: invalid file {path}: {exc}')
+
+    def configuration(value, name):
+        valid = isinstance(value, dict)
+        if valid:
+            for key, item in value.items():
+                if not text(key) or not (item is None or isinstance(item, (str, bool, int, float))):
+                    valid = False
+                    break
+                if isinstance(item, float) and not math.isfinite(item):
+                    valid = False
+                    break
+        require(valid, f'{name} must be a flat JSON scalar dictionary with finite numbers')
+        return value if valid else None
+
+    def same(a, b):
+        if isinstance(a, bool) or isinstance(b, bool):
+            return type(a) is type(b) and a == b
+        return a == b
+
+    try:
+        if not isinstance(study, dict) or not isinstance(ledger, dict):
+            raise ValueError('study and ledger must be objects')
+        require(type(study.get('schema_version')) is int and study['schema_version'] == 1, 'schema_version must be 1')
+        require(study.get('status') == 'completed', 'status must be completed')
+        kind = study.get('study_type')
+        require(kind in ('single_factor', 'joint_intervention', 'observational', 'not_applicable'), 'invalid study_type')
+        require(text(study.get('author')), 'author is required')
+        claims = strings(study.get('claim_ids'), 'claim_ids')
+        questions = strings(study.get('question_ids'), 'question_ids')
+        rows = ledger.get('claims')
+        if not isinstance(rows, list):
+            raise ValueError('ledger claims must be a list')
+        indexed = {}
+        for row in rows:
+            if not isinstance(row, dict) or not text(row.get('claim_id')) or row['claim_id'] in indexed:
+                raise ValueError('ledger claims must have unique claim_id values')
+            indexed[row['claim_id']] = row
+        mapped_questions = set()
+        for claim in claims:
+            if claim not in indexed:
+                errors.append(f'unknown claim: {claim}')
+                continue
+            ids = strings(indexed[claim].get('requirement_ids'), f'{claim} requirement_ids')
+            mapped_questions.update(ids)
+        require(set(questions) == mapped_questions, 'question_ids must match claim requirement_ids')
+
+        review = study.get('review')
+        if not isinstance(review, dict):
+            review = {}
+        require(review.get('status') == 'passed', 'review status must be passed')
+        require(text(review.get('reviewer')) and review.get('reviewer') != study.get('author'), 'independent reviewer is required')
+        require(text(review.get('notes')), 'review notes are required')
+        require(review.get('content_sha256') == review_digest(study), 'review content digest mismatch')
+        require(review.get('ledger_sha256') == ledger_digest(ledger), 'review ledger digest mismatch')
+
+        if kind == 'not_applicable':
+            require(text(study.get('reason')), 'not_applicable requires a reason')
+        elif kind in ('single_factor', 'joint_intervention', 'observational'):
+            for field in ('hypothesis', 'competing_explanation', 'comparison_basis', 'falsifier', 'observed_result', 'supported_interpretation'):
+                require(text(study.get(field)), f'{field} is required')
+            observable = study.get('observable')
+            for field in ('definition', 'unit', 'decision_rule'):
+                require(isinstance(observable, dict) and text(observable.get(field)), f'observable {field} is required')
+            baseline = study.get('baseline') if isinstance(study.get('baseline'), dict) else {}
+            intervention = study.get('intervention') if isinstance(study.get('intervention'), dict) else {}
+            require(text(baseline.get('definition')), 'baseline definition is required')
+            files(baseline.get('inputs'), 'baseline inputs')
+            files(baseline.get('code'), 'baseline code')
+            files(study.get('evidence'), 'evidence', nonempty=True)
+            before = configuration(baseline.get('configuration'), 'baseline configuration')
+            after = configuration(intervention.get('configuration'), 'intervention configuration')
+            changed = strings(intervention.get('changed_factors'), 'changed_factors', nonempty=False)
+            fixed = strings(intervention.get('fixed_factors'), 'fixed_factors', nonempty=False)
+            if before is not None and after is not None:
+                differences = {key for key in before.keys() | after.keys()
+                               if key not in before or key not in after or not same(before[key], after[key])}
+                if kind != 'observational':
+                    require(differences == set(changed), 'configuration differences must equal changed_factors')
+                require(all(key in before and key in after and same(before[key], after[key]) for key in fixed), 'fixed_factors must exist and agree')
+            if kind == 'single_factor':
+                require(len(changed) == 1, 'single_factor requires exactly one changed factor')
+            if kind == 'joint_intervention':
+                require(len(changed) >= 2, 'joint_intervention requires at least two changed factors')
+            confounders = strings(study.get('unresolved_confounders'), 'unresolved_confounders', nonempty=kind == 'joint_intervention')
+    except (TypeError, ValueError, OverflowError, OSError, RecursionError) as exc:
+        errors.append(f'invalid comparison study: {exc}')
+    return {'passed': not errors, 'errors': errors, 'semantic_truth_certified': False}
