@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-11-12-research-strategy-audit-design.md`
 
-状态：配套实施计划候选，待用户批准设计与计划后执行。本轮不实施以下任务。
+状态：用户已批准实施。Task 1 已实现并完成审查修复；Tasks 2–8 继续执行，尚未宣布整体升级完成。后续源码按用户要求直接修改主仓库，运行生成的测试文件和审查记录放在独立试验场。
 
 ## Global Constraints
 
