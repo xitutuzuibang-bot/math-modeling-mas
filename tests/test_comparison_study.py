@@ -1,5 +1,6 @@
-import copy
 import hashlib
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -88,7 +89,7 @@ class ComparisonStudyTests(unittest.TestCase):
             self.sign()
             self.assertFalse(self.check()['passed'])
             self.study[field] = original
-        self.study['review']['reviewer'] = 'Author'
+        self.study['review']['reviewer'] = ' Author '
         self.sign()
         self.assertFalse(self.check()['passed'])
 
@@ -108,6 +109,46 @@ class ComparisonStudyTests(unittest.TestCase):
         self.assertFalse(self.check()['passed'])
         self.sign()
         self.assertFalse(self.check()['passed'])
+
+    def test_observational_recorded_configuration_changes(self):
+        self.study['study_type'] = 'observational'
+        intervention = self.study['intervention']
+        intervention['configuration'] = dict(self.study['baseline']['configuration'])
+        intervention['changed_factors'] = []
+        self.sign()
+        self.assertTrue(self.check()['passed'], self.check()['errors'])
+        self.study['baseline']['configuration'] = {}
+        intervention['configuration'] = {}
+        intervention['fixed_factors'] = []
+        self.sign()
+        self.assertTrue(self.check()['passed'], self.check()['errors'])
+        intervention['configuration'] = {'a': 2}
+        self.sign()
+        self.assertFalse(self.check()['passed'])
+        intervention['configuration'] = {}
+        intervention['changed_factors'] = ['a']
+        self.sign()
+        self.assertFalse(self.check()['passed'])
+
+    def test_stale_content_signature_fails_independently(self):
+        self.study['hypothesis'] = 'Another valid hypothesis'
+        self.assertEqual(self.check()['errors'], ['review content digest mismatch'])
+
+    def test_stale_ledger_signature_fails_independently(self):
+        self.ledger['description'] = 'Changed ledger metadata'
+        self.assertEqual(self.check()['errors'], ['review ledger digest mismatch'])
+
+    def test_package_and_sibling_imports_from_outside_repository(self):
+        repo = Path(__file__).resolve().parents[1]
+        for path, module in ((repo, 'tools.comparison_study'),
+                             (repo / 'tools', 'comparison_study')):
+            with self.subTest(module=module):
+                code = (f'import sys; sys.path.insert(0, {str(path)!r}); '
+                        f'import {module}; print("import OK")')
+                result = subprocess.run([sys.executable, '-I', '-c', code],
+                                        cwd=self.root, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.strip(), 'import OK')
 
     def test_invalid_input_fails_closed(self):
         result = check_comparison_study(self.root, None, self.ledger)

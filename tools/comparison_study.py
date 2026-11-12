@@ -3,7 +3,10 @@ import hashlib
 import math
 from pathlib import Path, PureWindowsPath
 
-from tools.abstract_quality import ledger_digest
+if __package__:
+    from .abstract_quality import ledger_digest
+else:
+    from abstract_quality import ledger_digest
 
 
 def review_digest(study):
@@ -108,7 +111,8 @@ def check_comparison_study(root: Path, study: dict, ledger: dict) -> dict:
         if not isinstance(review, dict):
             review = {}
         require(review.get('status') == 'passed', 'review status must be passed')
-        require(text(review.get('reviewer')) and review.get('reviewer') != study.get('author'), 'independent reviewer is required')
+        require(text(review.get('reviewer')) and text(study.get('author'))
+                and review['reviewer'].strip() != study['author'].strip(), 'independent reviewer is required')
         require(text(review.get('notes')), 'review notes are required')
         require(review.get('content_sha256') == review_digest(study), 'review content digest mismatch')
         require(review.get('ledger_sha256') == ledger_digest(ledger), 'review ledger digest mismatch')
@@ -134,14 +138,13 @@ def check_comparison_study(root: Path, study: dict, ledger: dict) -> dict:
             if before is not None and after is not None:
                 differences = {key for key in before.keys() | after.keys()
                                if key not in before or key not in after or not same(before[key], after[key])}
-                if kind != 'observational':
-                    require(differences == set(changed), 'configuration differences must equal changed_factors')
+                require(differences == set(changed), 'configuration differences must equal changed_factors')
                 require(all(key in before and key in after and same(before[key], after[key]) for key in fixed), 'fixed_factors must exist and agree')
             if kind == 'single_factor':
                 require(len(changed) == 1, 'single_factor requires exactly one changed factor')
             if kind == 'joint_intervention':
                 require(len(changed) >= 2, 'joint_intervention requires at least two changed factors')
-            confounders = strings(study.get('unresolved_confounders'), 'unresolved_confounders', nonempty=kind == 'joint_intervention')
+            strings(study.get('unresolved_confounders'), 'unresolved_confounders', nonempty=kind == 'joint_intervention')
     except (TypeError, ValueError, OverflowError, OSError, RecursionError) as exc:
         errors.append(f'invalid comparison study: {exc}')
     return {'passed': not errors, 'errors': errors, 'semantic_truth_certified': False}
