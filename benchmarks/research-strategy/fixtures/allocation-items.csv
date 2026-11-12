@@ -1,0 +1,9 @@
+id,item,weight,reward
+trap,A,3,7
+trap,B,3,7
+trap,C,3,7
+trap,D,5,11
+trap,E,5,11
+tie,A,2,4
+tie,B,3,7
+tie,C,4,8

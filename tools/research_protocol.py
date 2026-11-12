@@ -411,11 +411,13 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
                 require(any(successful(r) for r in rids), f'{cid}: successful run receipt required')
             if status == 'retained':
                 require(any(successful(r) for r in rids), f'{cid}: successful receipt required')
-                candidate = candidates.get(cid, {}); sid = candidate.get('comparison_id')
-                require(sid in study_index, f'{cid}: completed comparison required')
-                if sid in study_index:
-                    require(study_index[sid].get('study_type') in ('single_factor', 'joint_intervention'), f'{sid}: retained candidate requires an actual intervention comparison')
-                    retained_studies.add(sid)
+                candidate = candidates.get(cid, {})
+                if candidate.get('baseline_id') is not None:
+                    sid = candidate.get('comparison_id')
+                    require(sid in study_index, f'{cid}: completed comparison required')
+                    if sid in study_index:
+                        require(study_index[sid].get('study_type') in ('single_factor', 'joint_intervention'), f'{sid}: retained candidate requires an actual intervention comparison')
+                        retained_studies.add(sid)
             if status in ('rejected', 'deferred'):
                 followup = outcome.get('failure_followup')
                 if not isinstance(followup, dict): followup = {}
@@ -429,6 +431,7 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
                 else:
                     errors.append(f'{cid}: failure requires diagnosis and alternative or explicit stop')
         covered = set()
+        intervention_completed = False
         for sid in study_index if closure == 'ready' else retained_studies:
             study = study_index[sid]
             before = len(errors)
@@ -443,6 +446,7 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
             errors.extend(f'{sid}: {error}' for error in binding['errors'])
             if len(errors) == before:
                 covered.update(study['claim_ids'])
+                intervention_completed |= study['study_type'] in ('single_factor', 'joint_intervention')
 
         require(closure in ('ready', 'exploratory', 'blocked'), 'invalid closure')
         review = execution.get('review') if isinstance(execution.get('review'), dict) else {}
@@ -501,6 +505,7 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
                     base_outcome = next((o for o in outcomes if isinstance(o, dict) and o.get('candidate_id') == base_id), {})
                     require(base_outcome.get('status') in ('run', 'retained') and any(successful(r) for r in base_outcome.get('receipt_ids', [])), f'{base_id}: successful baseline receipt required')
             require(any(o.get('status') == 'retained' for o in outcomes if isinstance(o, dict)), 'retained candidate required')
+            require(intervention_completed, 'ready comparison requires a completed intervention')
             for key in sorted(critical - covered):
                 errors.append(f'{key}: comparison coverage missing for critical claim')
         if closure == 'blocked': errors.append('execution closure is blocked')

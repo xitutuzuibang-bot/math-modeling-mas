@@ -288,6 +288,53 @@ class ResearchProtocolTests(unittest.TestCase):
         self.assertTrue(result['passed'], result['errors'])
         self.assertEqual(result['closure'], 'ready')
 
+    def test_ready_can_retain_winning_baseline_and_reject_challenger(self):
+        self.protocol['evaluation']['direction'] = 'max'
+        self.make_compared_execution()
+        baseline, challenger = self.execution['candidate_outcomes']
+        base_receipt, trial_receipt = self.execution['receipts']
+        self.assertGreater(base_receipt['metrics']['value'], trial_receipt['metrics']['value'])
+        baseline['status'] = 'retained'
+        challenger.update(status='rejected', failure_followup={
+            'decision': 'stop', 'stop_reason': 'Baseline maximum is higher.',
+            'remaining_risk': 'Conclusion applies to the two frozen rows.',
+            'budget_evidence': [self.file],
+        })
+        self.sign_execution()
+        result = self.readiness()
+        self.assertTrue(result['passed'], result['errors'])
+        self.assertEqual(result['closure'], 'ready')
+
+        reviewed = copy.deepcopy(self.execution)
+        for fault, expected in (
+            ('failed baseline', 'successful baseline receipt required'),
+            ('incomplete comparison', 'unresolved or duplicate result reference'),
+            ('unexplained rejection', 'failure requires diagnosis'),
+        ):
+            with self.subTest(fault=fault):
+                self.execution = copy.deepcopy(reviewed)
+                if fault == 'failed baseline':
+                    self.execution['receipts'][0]['exit_status'] = 1
+                elif fault == 'incomplete comparison':
+                    self.execution['result_indexes'] = []
+                else:
+                    self.execution['candidate_outcomes'][1].pop('failure_followup')
+                self.sign_execution()
+                result = self.readiness()
+                self.assertFalse(result['passed'], result)
+                self.assertIn(expected, ' '.join(result['errors']))
+
+        from tools.comparison_study import review_digest
+        self.execution = copy.deepcopy(reviewed)
+        study = self.studies[0]
+        study['study_type'] = 'observational'
+        study['review']['content_sha256'] = review_digest(study)
+        self.execution['study_sha256']['S'] = protocol_digest(study)
+        self.sign_execution()
+        result = self.readiness()
+        self.assertFalse(result['passed'], result)
+        self.assertIn('ready comparison requires a completed intervention', result['errors'])
+
     def make_prior_failed_pilot(self):
         from tools.experiment_runner import run_candidate
 

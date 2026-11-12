@@ -1,0 +1,5 @@
+id,a,b,initial_a,initial_b
+equilibrium,2,1,1,2
+one-zero,0,2,0,1
+both-zero,0,0,3,1
+negative-rate,-1,2,1,0

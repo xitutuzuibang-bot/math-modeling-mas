@@ -1,0 +1,39 @@
+{
+  "wall_seconds_per_case": 30,
+  "wall_seconds_per_protocol": 3,
+  "cases": {
+    "periodic-forecast": {
+      "max_candidates": 2,
+      "metric": "absolute_error",
+      "aggregation": "mean",
+      "direction": "min",
+      "unit": "signal units",
+      "window": "six fixed one-step origins",
+      "decision_rule": "Keep the challenger only on a strict reduction in mean absolute error. Flag a row when its prediction is at least 10.",
+      "checks": ["recompute each absolute error", "alter every late decoy value and compare available inputs, predictions and flags", "positive control changes predictions and flags under the same perturbation"],
+      "faults": {"wrong-unit": "unit mismatch", "wrong-window": "window mismatch", "future-feature": "future feature", "stale-input": "missing or stale file", "unregistered-batch": "reviewed challenger exception required"}
+    },
+    "deterministic-allocation": {
+      "max_candidates": 2,
+      "metric": "reward",
+      "aggregation": "sum",
+      "direction": "max",
+      "unit": "reward points",
+      "window": "not_applicable",
+      "decision_rule": "Keep the exact baseline on a tie or loss for the challenger. Use ascending item ID as a deterministic tie-break.",
+      "checks": ["recompute every selection weight and reward", "cross-check the exact baseline with a capacity-indexed recurrence"],
+      "faults": {"fake-ready": "retained candidate required"}
+    },
+    "analytic-exchange": {
+      "max_candidates": 1,
+      "metric": "signed_flux",
+      "aggregation": "max",
+      "direction": "not_applicable",
+      "unit": "amount per unit time",
+      "window": "not_applicable",
+      "decision_rule": "Check a restricted derivation, equality case and assumption boundary. No sampling or strategy ranking.",
+      "checks": ["derive the flux equation and reconstruct both compartments", "test equilibrium and the negative-rate counterexample by exact arithmetic"],
+      "faults": {"missing-proof": "analytic proof missing critical claim coverage"}
+    }
+  }
+}
