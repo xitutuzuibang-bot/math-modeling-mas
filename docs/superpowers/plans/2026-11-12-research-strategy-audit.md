@@ -77,6 +77,8 @@
 
 ## Task 4：自查报告与写作/摘要任务约束
 
+**用户补充（实施中确认）：** 强化标题，检索并实际阅读官方展示/获奖论文首页，核对标题与来源，不把展示编号自行认定为奖项等级。标题主编提出至少三种有区别的候选并记录取舍，避免算法名堆砌及无依据的“最优/首次”。将“标题＋摘要约占纸张高度5/6”作为用户版式配置写入摘要brief和layout审查；通过实际PDF内容边界测量，不能用字数、空白占位或极端字号冒充。分开记录标题与摘要主体、关键词和页码范围，文字不溢出且满足已确认官方规则；不可行时报告具体冲突。该目标不是官方通用要求，不硬编码C题内容。实现时同步templates/abstract-brief.json、templates/layout-review.json及必要的layout_quality检查，配正反测试。
+
 **Files:** Create tools/self_audit_report.py, tests/test_self_audit_report.py. Modify agents/abstract_editor.md, agents/outliner.md, agents/writer.md, agents/style_editor.md, tools/abstract_quality.py, tests/test_abstract_quality.py。
 
 **Interfaces:** render_audit(root: Path, audit: dict, output_dir: str, formats: list[str])->dict，返回generated[{path,format,sha256,derived_from}]/missing[{format,reason}]。Formats为md/html/docx/word_pdf/html_pdf；统一输入Task3台账。转换依赖由doctor探测，真实调用失败保留missing，禁止拷贝HTML-PDF冒充Word-PDF。
