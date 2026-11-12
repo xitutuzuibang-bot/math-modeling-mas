@@ -125,3 +125,10 @@ class ReasoningDepthTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class ReasoningComparisonTests(ReasoningDepthTests):
+    def test_comparison_binding_matches_study(self):
+        self.dossier['claims'][0]['comparison'].update(comparison_id='S', intervention_definition='wrong')
+        self.sign()
+        studies = [{'study_id': 'S', 'claim_ids': ['C1'], 'intervention': {'definition': 'actual'}}]
+        self.assertFalse(rd.check_reasoning_depth(self.root, self.dossier, self.ledger, studies=studies)['passed'])

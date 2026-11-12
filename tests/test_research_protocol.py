@@ -1,6 +1,7 @@
 import copy
 import hashlib
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -143,16 +144,29 @@ class ResearchProtocolTests(unittest.TestCase):
         study['review']['content_sha256'] = review_digest(study)
         study['review']['ledger_sha256'] = ledger_digest(self.ledger)
         self.studies[:] = [study]
+        from tools.experiment_runner import run_candidate
+        (self.root / 'evaluation.csv').write_text('id\na\nb\n', encoding='utf-8')
+        (self.root / 'input.csv').write_text('id,value,unit,window,feasible\na,2,u,all,true\nb,4,u,all,true\n', encoding='utf-8')
+        (self.root / 'runner.py').write_text('import shutil,sys\nshutil.copyfile(sys.argv[1],sys.argv[2])\n', encoding='utf-8')
+        def rec(name):
+            return {'path': name, 'sha256': hashlib.sha256((self.root / name).read_bytes()).hexdigest()}
+        self.protocol['evaluation'].update(evaluation_set=rec('evaluation.csv'), metric='value', units='u',
+            candidate_configs={'B': {'a': 1}, 'T': {'a': 2}}, inputs=[rec('input.csv')], code=[rec('runner.py')])
+        self.protocol['evaluation']['candidate_argv'] = {'B': [sys.executable, 'runner.py', 'input.csv', 'base.csv'], 'T': [sys.executable, 'runner.py', 'input.csv', 'trial.csv']}
+        rb = run_candidate(self.root, self.protocol, 'B', [sys.executable, 'runner.py', 'input.csv', 'base.csv'], 'base.csv')
+        rt = run_candidate(self.root, self.protocol, 'T', [sys.executable, 'runner.py', 'input.csv', 'trial.csv'], 'trial.csv')
+        study['baseline_receipt_id'] = rb['id']
+        study['candidate_receipt_id'] = rt['id']
+        study['review']['content_sha256'] = review_digest(study)
         digest = protocol_digest(self.protocol)
         index_bytes = json.dumps({'results': [{'claim_id': 'C1', 'requirement_id': 'Q1', 'status': 'passed', 'outputs': [self.file]}]}).encode('utf-8')
         (self.root / 'result-index.json').write_bytes(index_bytes)
         self.execution['result_indexes'] = [{'path': 'result-index.json', 'sha256': hashlib.sha256(index_bytes).hexdigest()}]
         self.execution['protocol_sha256'] = digest
         self.execution['study_sha256'] = {'S': protocol_digest(study)}
-        self.execution['receipts'] = [{'id': 'RB', 'candidate_id': 'B', 'protocol_sha256': digest, 'exit_status': 0, 'outputs': [self.file]},
-                                      {'id': 'RT', 'candidate_id': 'T', 'protocol_sha256': digest, 'exit_status': 0, 'outputs': [self.file]}]
-        self.execution['candidate_outcomes'] = [{'candidate_id': 'B', 'status': 'run', 'receipt_ids': ['RB'], 'resource_cost': 1},
-                                                {'candidate_id': 'T', 'status': 'retained', 'receipt_ids': ['RT'], 'resource_cost': 1}]
+        self.execution['receipts'] = [rb, rt]
+        self.execution['candidate_outcomes'] = [{'candidate_id': 'B', 'status': 'run', 'receipt_ids': [rb['id']], 'resource_cost': 1},
+                                                {'candidate_id': 'T', 'status': 'retained', 'receipt_ids': [rt['id']], 'resource_cost': 1}]
         self.execution['review'] = {'status': 'passed', 'reviewer': 'reviewer', 'reviewer_task_id': 'review-task', 'author_task_id': 'author-task', 'notes': 'Reviewed comparison and counterexamples'}
         self.execution['closure'] = 'ready'
         self.execution['review']['content_sha256'] = protocol_digest({k: v for k, v in self.execution.items() if k != 'review'})
@@ -162,6 +176,16 @@ class ResearchProtocolTests(unittest.TestCase):
         result = self.readiness()
         self.assertTrue(result['passed'], result['errors'])
         self.assertEqual(result['closure'], 'ready')
+
+    def test_study_cannot_claim_invented_metric(self):
+        from tools.comparison_study import review_digest
+        self.make_compared_execution()
+        study = self.studies[0]
+        study['baseline_value'] = 7
+        study['review']['content_sha256'] = review_digest(study)
+        self.execution['study_sha256']['S'] = protocol_digest(study)
+        self.sign_execution()
+        self.assertFalse(self.readiness()['passed'])
 
     def test_result_reference_must_resolve(self):
         self.make_compared_execution()

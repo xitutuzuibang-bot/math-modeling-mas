@@ -115,7 +115,8 @@ def check_protocol(root: Path, protocol: dict, ledger: dict, studies: list[dict]
             evaluation = {}
         files([evaluation.get('evaluation_set')], 'evaluation_set')
         strings(evaluation.get('row_keys'), 'row_keys')
-        for field in ('window', 'units', 'metric', 'direction', 'aggregation', 'constraints', 'information_availability', 'data_split', 'parameter_selection', 'initial_final_conditions', 'postprocessing', 'environment'):
+        require(text(evaluation.get('window')) or isinstance(evaluation.get('window'), dict), 'evaluation window required')
+        for field in ('units', 'metric', 'direction', 'aggregation', 'constraints', 'information_availability', 'data_split', 'parameter_selection', 'initial_final_conditions', 'postprocessing', 'environment'):
             require(text(evaluation.get(field)), f'evaluation {field} required')
         budget = protocol.get('budget')
         if not isinstance(budget, dict):
@@ -204,8 +205,7 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
             index[rec['id']] = rec
             require(rec.get('candidate_id') in candidates, 'receipt candidate unknown')
             require(rec.get('protocol_sha256') == digest, 'receipt protocol mismatch')
-            require(type(rec.get('exit_status')) is int, 'receipt exit_status required')
-            check_files(rec.get('outputs'), 'receipt outputs')
+            require(type(rec.get('exit_status')) is int or rec.get('timed_out') is True or rec.get('launch_failed') is True, 'receipt exit_status required')
         study_index = {s['study_id']: s for s in studies if isinstance(s, dict) and 'study_id' in s}
         hashes = execution.get('study_sha256')
         if not isinstance(hashes, dict):
@@ -253,6 +253,14 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
                 require(all(text(x) for x in key) and key not in seen and key in result_rows, f'{sid}: unresolved or duplicate result reference')
                 seen.add(key)
             require({key[0] for key in seen} == set(study.get('claim_ids', [])), f'{sid}: result claims must match study claims')
+        if __package__:
+            from .experiment_runner import validate_receipt
+            from .comparison_study import check_execution_binding
+        else:
+            from experiment_runner import validate_receipt
+            from comparison_study import check_execution_binding
+        def successful(rid):
+            return rid in index and validate_receipt(root, index[rid], protocol)['passed']
         for outcome in outcomes:
             if not isinstance(outcome, dict):
                 continue
@@ -270,15 +278,20 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
             if isinstance(transitions, list) and transitions and all(isinstance(t, dict) for t in transitions):
                 require(transitions[0].get('from') == 'planned' and all(transitions[i-1].get('to') == transitions[i].get('from') for i in range(1, len(transitions))) and transitions[-1].get('to') == status, f'{cid}: transition chain mismatch')
             if status == 'run':
-                require(any(r in index and index[r].get('exit_status') == 0 for r in rids), f'{cid}: successful run receipt required')
+                require(any(successful(r) for r in rids), f'{cid}: successful run receipt required')
             if status == 'retained':
-                require(any(r in index and index[r].get('exit_status') == 0 for r in rids), f'{cid}: successful receipt required')
+                require(any(successful(r) for r in rids), f'{cid}: successful receipt required')
                 candidate = candidates.get(cid, {}); sid = candidate.get('comparison_id')
                 require(sid in study_index, f'{cid}: completed comparison required')
                 if sid in study_index:
                     require(study_index[sid].get('study_type') in ('single_factor', 'joint_intervention'), f'{sid}: retained candidate requires an actual intervention comparison')
                     checked = check_comparison_study(root, study_index[sid], ledger)
                     errors.extend(f'{sid}: {error}' for error in checked['errors'])
+                    study = study_index[sid]
+                    baseline_outcome = next((o for o in outcomes if isinstance(o, dict) and o.get('candidate_id') == candidate.get('baseline_id')), {})
+                    require(study.get('candidate_receipt_id') in rids and study.get('baseline_receipt_id') in baseline_outcome.get('receipt_ids', []), f'{sid}: comparison receipts must belong to candidate outcomes')
+                    binding = check_execution_binding(root, study, protocol, receipts)
+                    errors.extend(f'{sid}: {error}' for error in binding['errors'])
             if status in ('rejected', 'deferred'):
                 followup = outcome.get('failure_followup')
                 if not isinstance(followup, dict): followup = {}
@@ -305,7 +318,7 @@ def check_readiness(root: Path, protocol: dict, execution: dict, ledger: dict, s
             for base_id, base in candidates.items():
                 if base.get('baseline_id') is None:
                     base_outcome = next((o for o in outcomes if isinstance(o, dict) and o.get('candidate_id') == base_id), {})
-                    require(base_outcome.get('status') in ('run', 'retained') and any(r in index and index[r].get('exit_status') == 0 for r in base_outcome.get('receipt_ids', [])), f'{base_id}: successful baseline receipt required')
+                    require(base_outcome.get('status') in ('run', 'retained') and any(successful(r) for r in base_outcome.get('receipt_ids', [])), f'{base_id}: successful baseline receipt required')
             require(any(o.get('status') == 'retained' for o in outcomes if isinstance(o, dict)), 'retained candidate required')
         if closure == 'blocked': errors.append('execution closure is blocked')
     except (TypeError, ValueError, OverflowError, OSError, RecursionError, KeyError) as exc:

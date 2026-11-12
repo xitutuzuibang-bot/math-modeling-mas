@@ -1,0 +1,207 @@
+"""Execute frozen candidate commands and validate their actual output evidence."""
+import csv
+from datetime import datetime, timezone
+import hashlib
+import json
+import math
+from pathlib import Path, PureWindowsPath
+import subprocess
+import time
+import uuid
+
+if __package__:
+    from .data_relations import causal_times
+    from .research_protocol import protocol_digest
+else:
+    from data_relations import causal_times
+    from research_protocol import protocol_digest
+
+
+def _path(root, name):
+    if not isinstance(name, str) or not name:
+        raise ValueError('path required')
+    rel, win = Path(name), PureWindowsPath(name)
+    if rel.is_absolute() or win.is_absolute() or win.drive or '..' in rel.parts or '..' in win.parts:
+        raise ValueError('path escapes root')
+    base = Path(root).resolve()
+    target = base
+    for part in rel.parts:
+        target /= part
+        if target.is_symlink() or (hasattr(target, 'is_junction') and target.is_junction()):
+            raise ValueError('links are not allowed')
+    target = target.resolve()
+    if not target.is_relative_to(base):
+        raise ValueError('path escapes root')
+    return target
+
+
+def _record(root, name):
+    return {'path': name, 'sha256': hashlib.sha256(_path(root, name).read_bytes()).hexdigest()}
+
+
+def _check_records(root, records):
+    if not isinstance(records, list) or not records:
+        raise ValueError('nonempty file records required')
+    for rec in records:
+        if _record(root, rec['path']) != rec:
+            raise ValueError('missing or stale file: ' + rec['path'])
+
+
+def _rows(root, name):
+    with _path(root, name).open(encoding='utf-8-sig', newline='') as stream:
+        reader = csv.DictReader(stream, strict=True)
+        if not reader.fieldnames or len(set(reader.fieldnames)) != len(reader.fieldnames):
+            raise ValueError('missing or duplicate CSV header')
+        count = 0
+        for row in reader:
+            if None in row or any(v is None for v in row.values()):
+                raise ValueError('malformed CSV')
+            count += 1
+            yield row
+        if not count: raise ValueError('empty CSV')
+
+
+def aggregate_metric(root: Path, csv_path: str, column: str, aggregation: str) -> float:
+    if aggregation not in ('sum', 'mean', 'max'):
+        raise ValueError('unsupported aggregation requires independently reviewed evaluation script')
+    count, total, maximum = 0, 0.0, -math.inf
+    for row in _rows(root, csv_path):
+        value = float(row[column])
+        if not math.isfinite(value): raise ValueError('nonfinite metric')
+        total += value
+        maximum = max(maximum, value)
+        count += 1
+    result = maximum if aggregation == 'max' else total / count if aggregation == 'mean' else total
+    if not math.isfinite(result): raise ValueError('nonfinite aggregate')
+    return result
+
+
+def _evaluate(root, protocol, output):
+    ev = protocol['evaluation']
+    _check_records(root, [ev['evaluation_set']])
+    keys = ev['row_keys']
+    if not isinstance(keys, list) or not keys or len(set(keys)) != len(keys) or not all(isinstance(k, str) and k for k in keys):
+        raise ValueError('row keys required')
+    def indexed(rows):
+        result = set()
+        for row in rows:
+            key = tuple(row[k] for k in keys)
+            if any(not v.strip() for v in key) or key in result: raise ValueError('missing or duplicate evaluation key')
+            result.add(key)
+        return result
+    expected = indexed(_rows(root, ev['evaluation_set']['path']))
+    if indexed(_rows(root, output)) != expected: raise ValueError('evaluation set mismatch')
+    rows = _rows(root, output)
+    columns = ev.get('columns', {})
+    unit = columns.get('unit', 'unit')
+    window = columns.get('window', 'window')
+    feasible = columns.get('feasible', 'feasible')
+    for row in rows:
+        if row[unit] != ev['units'] or row[feasible].lower() != 'true':
+            raise ValueError('unit mismatch or infeasible row')
+        spec = ev['window']
+        if spec != 'not_applicable':
+            if isinstance(spec, str):
+                if row[window] != spec: raise ValueError('window mismatch')
+            elif isinstance(spec, dict):
+                stamp = datetime.fromisoformat(row[window].replace('Z', '+00:00'))
+                start = datetime.fromisoformat(spec['start'].replace('Z', '+00:00'))
+                end = datetime.fromisoformat(spec['end'].replace('Z', '+00:00'))
+                if any(x.tzinfo is None for x in (stamp, start, end)) or not start <= stamp <= end:
+                    raise ValueError('outside evaluation window')
+            else: raise ValueError('invalid window')
+    for item in ev.get('causal_times', []):
+        if not causal_times(item['feature_available_at'], item['prediction_at'], item['label_start']):
+            raise ValueError('future feature')
+    return {ev['metric']: aggregate_metric(root, output, ev['metric'], ev['aggregation'])}
+
+
+def _check_evaluator(root, protocol, argv):
+    ev = protocol['evaluation']
+    evaluator = ev.get('evaluator')
+    computation = ev.get('metric_computation', 'column')
+    if computation not in ('column', 'custom'):
+        raise ValueError('unknown metric computation')
+    if evaluator is None:
+        if computation == 'custom': raise ValueError('custom metric requires reviewed evaluator')
+        return
+    try:
+        script, review = evaluator['script'], evaluator['review']
+        _check_records(root, [script, review])
+        if script not in ev['code'] or script['path'] not in argv:
+            raise ValueError('evaluator script must be in code manifest and argv')
+        data = json.loads(_path(root, review['path']).read_text(encoding='utf-8-sig'))
+        if (not isinstance(data, dict) or not all(isinstance(data.get(k), str) and data[k].strip() for k in
+                ('reviewer', 'reviewer_task_id', 'author_task_id', 'notes')) or
+                data['reviewer_task_id'] == data['author_task_id'] or
+                data['reviewer'] == protocol.get('scope', {}).get('author') or
+                data.get('script_sha256') != script['sha256'] or
+                data.get('metric') != ev['metric'] or data.get('aggregation') != ev['aggregation']):
+            raise ValueError('evaluator review is missing, mismatched, or not independent')
+    except (KeyError, TypeError, OSError) as exc:
+        raise ValueError('invalid evaluator or review') from exc
+
+
+def run_candidate(root: Path, protocol: dict, candidate_id: str, argv: list[str], output_csv: str) -> dict:
+    root = Path(root).resolve()
+    ev = protocol['evaluation']
+    if not isinstance(argv, list) or not argv or not all(isinstance(x, str) and x for x in argv):
+        raise ValueError('argv must be a nonempty list of strings')
+    if candidate_id not in [c['id'] for c in protocol['candidates']]: raise ValueError('unknown candidate')
+    config = ev['candidate_configs'][candidate_id]
+    if ev['candidate_argv'][candidate_id] != argv: raise ValueError('argv differs from frozen command')
+    inputs, code = ev['inputs'], ev['code']
+    _check_records(root, inputs); _check_records(root, code); _check_records(root, [ev['evaluation_set']]); _check_evaluator(root, protocol, argv)
+    output = _path(root, output_csv)
+    protected = {r['path'] for r in inputs + code + [ev['evaluation_set']]}
+    if output_csv in protected: raise ValueError('output conflicts with inputs')
+    if output.exists(): output.unlink()
+    token = uuid.uuid4().hex
+    stdout_name, stderr_name = f'{output_csv}.{token}.stdout.log', f'{output_csv}.{token}.stderr.log'
+    started = datetime.now(timezone.utc).isoformat()
+    clock = time.monotonic()
+    timeout = protocol['budget']['wall_seconds']
+    if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0: raise ValueError('invalid wall budget')
+    timed_out = False
+    launch_failed = False
+    with _path(root, stdout_name).open('wb') as stdout, _path(root, stderr_name).open('wb') as stderr:
+        try:
+            result = subprocess.run(argv, cwd=root, stdout=stdout, stderr=stderr, timeout=timeout, shell=False)
+            status = result.returncode
+        except subprocess.TimeoutExpired:
+            timed_out, status = True, None
+            stderr.write(b'\nProcess exceeded wall-clock budget.\n')
+        except OSError as exc:
+            launch_failed, status = True, None
+            stderr.write(str(exc).encode('utf-8'))
+    receipt = {'id': token, 'candidate_id': candidate_id, 'protocol_sha256': protocol_digest(protocol),
+        'configuration': config.copy(), 'argv': list(argv), 'started_at': started,
+        'ended_at': datetime.now(timezone.utc).isoformat(), 'wall_seconds': time.monotonic() - clock,
+        'exit_status': status, 'timed_out': timed_out, 'launch_failed': launch_failed, 'inputs': inputs.copy(), 'code': code.copy(),
+        'logs': [_record(root, stdout_name), _record(root, stderr_name)],
+        'outputs': [_record(root, output_csv)] if output.is_file() else [], 'metrics': {}}
+    if status == 0 and not timed_out and output.is_file():
+        try: receipt['metrics'] = _evaluate(root, protocol, output_csv)
+        except (ValueError, KeyError, TypeError, OSError, OverflowError): pass
+    return receipt
+
+
+def validate_receipt(root: Path, receipt: dict, protocol: dict) -> dict:
+    errors = []
+    try:
+        if receipt['protocol_sha256'] != protocol_digest(protocol): raise ValueError('protocol changed; run is exploratory')
+        ev = protocol['evaluation']; cid = receipt['candidate_id']
+        if cid not in [c['id'] for c in protocol['candidates']] or receipt['configuration'] != ev['candidate_configs'][cid]: raise ValueError('candidate or configuration mismatch')
+        if receipt['argv'] != ev['candidate_argv'][cid] or not isinstance(receipt['argv'], list) or not receipt['argv'] or not all(isinstance(x, str) and x for x in receipt['argv']): raise ValueError('argv differs from frozen command')
+        if type(receipt['exit_status']) is not int or receipt['exit_status'] != 0 or receipt['timed_out'] is not False or receipt['launch_failed'] is not False: raise ValueError('execution failed or timed out')
+        start, end = (datetime.fromisoformat(receipt[k]) for k in ('started_at', 'ended_at'))
+        if start.tzinfo is None or end.tzinfo is None or end < start or not 0 <= receipt['wall_seconds'] <= protocol['budget']['wall_seconds'] + 1: raise ValueError('invalid execution times')
+        _check_evaluator(root, protocol, receipt['argv'])
+        if receipt['inputs'] != ev['inputs'] or receipt['code'] != ev['code']: raise ValueError('input or code contract mismatch')
+        _check_records(root, receipt['inputs']); _check_records(root, receipt['code']); _check_records(root, receipt['logs']); _check_records(root, receipt['outputs'])
+        if len(receipt['logs']) != 2 or len(receipt['outputs']) != 1: raise ValueError('missing logs or output')
+        actual = _evaluate(root, protocol, receipt['outputs'][0]['path'])
+        if receipt['metrics'] != actual: raise ValueError('metric differs from recomputed output')
+    except (ValueError, TypeError, KeyError, OSError, OverflowError, AttributeError) as exc:
+        errors.append(str(exc))
+    return {'passed': not errors, 'errors': errors, 'semantic_truth_certified': False}

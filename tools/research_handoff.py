@@ -10,7 +10,7 @@ def digest(data):
         sort_keys=True, ensure_ascii=False, allow_nan=False).encode()).hexdigest()
 
 
-def check(root, data, ledger, paper=None):
+def check(root, data, ledger, paper=None, studies=None):
     errors=[]
     def require(ok, msg):
         if not ok: errors.append(msg)
@@ -33,6 +33,12 @@ def check(root, data, ledger, paper=None):
                           'test_performed','test_result','scope','paper_section','paper_excerpt'):
                 require(text(unit.get(field)),f'{label}: missing {field}')
             require(unit.get('disposition') in ('resolved','bounded'),f'{label}: unresolved objection')
+            comparison_id = unit.get('comparison_id')
+            if comparison_id is not None or studies is not None:
+                matched = [s for s in (studies or []) if s.get('study_id') == comparison_id and label in s.get('claim_ids', [])]
+                require(len(matched) == 1, f'{label}: comparison reference missing or ambiguous')
+                if len(matched) == 1:
+                    require(text(unit.get('intervention_definition')) and unit['intervention_definition'] == matched[0].get('intervention', {}).get('definition'), f'{label}: intervention definition mismatch')
             anchors=unit['anchors']
             require(isinstance(anchors,list) and bool(anchors),f'{label}: evidence required')
             kinds=set()

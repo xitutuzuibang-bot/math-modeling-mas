@@ -52,3 +52,11 @@ class HandoffTests(unittest.TestCase):
         fixture.package.write('registry/agents.json',registry)
         with self.assertRaises(FileNotFoundError): fixture.packet()
         self.assertFalse((fixture.run_dir/'writer').exists())
+
+class HandoffComparisonTests(HandoffTests):
+    def test_comparison_binding_matches_intervention(self):
+        self.data['units'][0].update(comparison_id='S', intervention_definition='changed')
+        self.sign()
+        study = {'study_id':'S', 'claim_ids':['C1'], 'intervention':{'definition':'actual'}}
+        self.assertFalse(rh.check(self.root, self.data, self.ledger, studies=[study])['passed'])
+        self.assertFalse(rh.check(self.root, self.data, self.ledger)['passed'])

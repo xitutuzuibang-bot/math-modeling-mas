@@ -150,3 +150,29 @@ def check_comparison_study(root: Path, study: dict, ledger: dict) -> dict:
     except (TypeError, ValueError, OverflowError, OSError, RecursionError) as exc:
         errors.append(f'invalid comparison study: {exc}')
     return {'passed': not errors, 'errors': errors, 'semantic_truth_certified': False}
+
+
+def check_execution_binding(root, study, protocol, receipts):
+    """Bind a strategy comparison to two independently validated executions."""
+    if __package__:
+        from .experiment_runner import validate_receipt
+    else:
+        from experiment_runner import validate_receipt
+    errors = []
+    try:
+        if 'baseline_value' in study or 'candidate_value' in study:
+            raise ValueError('comparison must reference receipt metrics, not duplicate values')
+        index = {r['id']: r for r in receipts}
+        if len(index) != len(receipts): raise ValueError('duplicate receipt ID')
+        ids = [study['baseline_receipt_id'], study['candidate_receipt_id']]
+        if len(set(ids)) != 2 or study['baseline_id'] == study['candidate_id']:
+            raise ValueError('distinct candidate executions required')
+        for rid, cid, part in zip(ids, (study['baseline_id'], study['candidate_id']), ('baseline', 'intervention')):
+            receipt = index[rid]
+            if receipt['candidate_id'] != cid or receipt['configuration'] != study[part]['configuration']:
+                raise ValueError('receipt candidate or configuration mismatch')
+            result = validate_receipt(root, receipt, protocol)
+            if not result['passed']: raise ValueError('invalid receipt: ' + '; '.join(result['errors']))
+    except (KeyError, TypeError, ValueError) as exc:
+        errors.append(str(exc))
+    return {'passed': not errors, 'errors': errors, 'semantic_truth_certified': False}

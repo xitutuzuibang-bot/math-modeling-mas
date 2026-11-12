@@ -25,7 +25,7 @@ def review_digest(dossier, ledger):
                                     separators=(',', ':'), allow_nan=False).encode('utf-8')).hexdigest()
 
 
-def check_reasoning_depth(root, dossier, ledger):
+def check_reasoning_depth(root, dossier, ledger, studies=None):
     """Return {passed, errors}, failing closed for malformed or missing evidence."""
     errors = []
 
@@ -92,6 +92,13 @@ def check_reasoning_depth(root, dossier, ledger):
             require(text(claim.get('question')), f'{key}: specific question required')
             for section in ('assumptions', 'derivation', 'comparison', 'limitations'):
                 reasoning(claim.get(section), f'{key}/{section}')
+            comparison = claim.get('comparison', {})
+            comparison_id = comparison.get('comparison_id')
+            if comparison_id is not None or studies is not None:
+                matched = [s for s in (studies or []) if s.get('study_id') == comparison_id and key in s.get('claim_ids', [])]
+                require(len(matched) == 1, f'{key}: comparison reference missing or ambiguous')
+                if len(matched) == 1:
+                    require(text(comparison.get('intervention_definition')) and comparison['intervention_definition'] == matched[0].get('intervention', {}).get('definition'), f'{key}: intervention definition mismatch')
             candidates = indexed(claim.get('candidates'), f'{key}/candidates', 'id')
             roles = {}
             for candidate_id, candidate in candidates.items():
