@@ -37,3 +37,5 @@
 为每个关键结论提交竞争解释、可失败试验及受控对照记录，明确适用范围。
 
 冻结真实 research_protocol、claim ledger 和比较计划，使用共同的假设、候选与比较 ID。逐项列出基线和候选的测量算子、校准、预处理、干扰参数、背景项、正则化、约束、目标、选择划分与预算。变更多于单一因素时记录联合干预及尚未排除的混杂；真正纯解析范围保留受限推导及独立边界检验。
+
+When handing off ranges, identify their construction, varied conditions, fixed quantities, model identifiability and scope of inference. Distinguish scenario perturbations, near-equal-fit sets and statistical intervals; a confidence claim requires a justified method for the same estimator and sampling assumptions and independent recalculation.

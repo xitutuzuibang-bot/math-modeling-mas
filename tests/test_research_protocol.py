@@ -79,6 +79,34 @@ class ResearchProtocolTests(unittest.TestCase):
         (self.root / name).write_bytes(raw)
         return {'path': name, 'sha256': hashlib.sha256(raw).hexdigest()}
 
+    def test_weighted_protocol_requires_distinct_weight_column(self):
+        ev = self.protocol['evaluation']
+        ev['aggregation'] = 'weighted_mean'
+        self.assertFalse(self.protocol_check()['passed'])
+        ev['weight_column'] = 'bound'
+        self.assertFalse(self.protocol_check()['passed'])
+        ev['weight_column'] = 'weight'
+        self.assertTrue(self.protocol_check()['passed'])
+        ev['row_keys'] = None
+        self.assertFalse(self.protocol_check()['passed'])
+        ev['row_keys'] = ['id']
+        ev['aggregation'] = 'mean'
+        self.assertFalse(self.protocol_check()['passed'])
+
+    def test_split_plan_malformed_evaluation_csv_returns_protocol_failure(self):
+        ev = self.protocol['evaluation']
+        ev['evaluation_set'] = self.evidence('malformed.csv', 'fold_id,sample_id\nf,"unterminated')
+        ev['row_keys'] = ['fold_id', 'sample_id']
+        ev['split_plan'] = self.evidence('split.json', json.dumps({'folds':[{'id':'f','train':['a'],'test':['b'],'inner':[]}]}))
+        result = check_protocol(self.root, self.protocol, self.ledger, self.studies)
+        self.assertFalse(result['passed'])
+        self.assertIn('invalid split plan', ' '.join(result['errors']))
+
+    def test_split_plan_rejected_when_invalid(self):
+        self.protocol['evaluation']['split_plan'] = self.evidence('plan.json', json.dumps({'folds': []}))
+        result = check_protocol(self.root, self.protocol, self.ledger, self.studies)
+        self.assertFalse(result['passed'])
+
     def make_analytical_execution(self):
         self.ledger['claims'][0].update(evidence_kind='analytic', assumption_ids=['A1'], status='passed')
         proof = self.evidence('derivation.txt', 'For real x, x*x is nonnegative. Hence x*x+1 >= 1.')
@@ -561,6 +589,56 @@ class ResearchProtocolTests(unittest.TestCase):
         self.execution.update(receipts=receipts, protocol_sha256=protocol_digest(self.protocol),
                               study_sha256={'S': protocol_digest(study)})
         self.sign_execution()
+
+    def test_split_receipts_bind_lineage_and_invalid_sidecar_blocks_ready(self):
+        from tools.comparison_study import review_digest, ledger_digest
+        self.make_compared_execution()
+        ev = self.protocol['evaluation']
+        plan = {'folds':[{'id':'f','train':['x'],'test':['a','b'],'inner':[]}]}
+        ev['split_plan'] = self.evidence('split.json', json.dumps(plan))
+        ev['row_keys'] = ['fold_id', 'sample_id']
+        ev['evaluation_set'] = self.evidence('evaluation.csv', 'fold_id,sample_id\nf,a\nf,b\n')
+        ev['inputs'] = [self.evidence('input.csv', 'fold_id,sample_id,value,unit,window,feasible\nf,a,2,u,all,true\nf,b,4,u,all,true\n')]
+        script = (self.root / 'runner.py').read_text(encoding='utf-8')
+        script += "\nimport json\nwith open(sys.argv[2]+'.fit.json','w') as f: json.dump({'folds':[{'id':'f','fit':['x'],'init':[],'inner':[]}]},f)\n"
+        ev['code'] = [self.evidence('runner.py', script)]
+        self.make_compared_receipts_for_changed_protocol()
+        rb, rt = self.execution['receipts']
+        self.assertEqual(len(rt['outputs']), 2)
+        index = json.loads((self.root / 'result-index.json').read_text(encoding='utf-8'))
+        row = index['results'][0]
+        row['outputs'] = [rt['outputs'][0]]
+        row['output_lineage']['trial.csv']['receipt_id'] = rt['id']
+        row['values']['objective']['lineage']['receipt_id'] = rt['id']
+        row['values']['physical']['lineage']['receipt_id'] = rt['id']
+        row['values']['change']['lineage']['terms'][0]['source']['receipt_id'] = rt['id']
+        row['values']['change']['lineage']['terms'][1]['source']['receipt_id'] = rb['id']
+        bind_study_lineage(self.studies[0], row, self.ledger)
+        self.execution['study_sha256']['S'] = protocol_digest(self.studies[0])
+        self.execution['result_indexes'] = [self.evidence('result-index.json', json.dumps(index))]
+        self.sign_execution()
+        result = self.readiness()
+        self.assertTrue(result['passed'], result['errors'])
+        # Even rehashing the falsified file cannot make an invalid access declaration usable.
+        rt['outputs'][1] = self.evidence('trial.csv.fit.json', json.dumps({'folds':[{'id':'f','fit':['a'],'init':[],'inner':[]}]}))
+        self.sign_execution()
+        result = self.readiness()
+        self.assertFalse(result['passed'])
+        self.assertIn('coverage missing', ' '.join(result['errors']))
+
+    def test_ready_cannot_cover_claim_with_two_changed_factors_called_single(self):
+        from tools.comparison_study import check_comparison_study
+        self.make_compared_execution()
+        ev = self.protocol['evaluation']
+        ev['candidate_configs']['B']['b'] = 1
+        ev['candidate_configs']['T']['b'] = 2
+        study = self.studies[0]
+        study['baseline']['configuration']['b'] = 1
+        study['intervention']['configuration']['b'] = 2
+        self.make_compared_receipts_for_changed_protocol()
+        self.assertFalse(check_comparison_study(self.root, study, self.ledger)['passed'])
+        self.assertFalse(self.readiness()['passed'])
+        self.assertIn('coverage missing', ' '.join(self.readiness()['errors']))
 
     def test_study_cannot_claim_invented_metric(self):
         from tools.comparison_study import review_digest

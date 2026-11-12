@@ -76,6 +76,49 @@ def aggregate_metric(root: Path, csv_path: str, column: str, aggregation: str) -
     return result
 
 
+def _split_plan(root, ev):
+    record = ev['split_plan']
+    _check_records(root, [record])
+    plan = json.loads(_path(root, record['path']).read_text(encoding='utf-8-sig'))
+    def members(values, nonempty=True):
+        if not isinstance(values, list) or (nonempty and not values) or any(not isinstance(x, str) or not x.strip() for x in values) or len(set(values)) != len(values):
+            raise ValueError('invalid sample IDs')
+        return set(values)
+    def index(rows):
+        if not isinstance(rows, list): raise ValueError('folds must be a list')
+        out = {}
+        for row in rows:
+            if not isinstance(row, dict) or not isinstance(row.get('id'), str) or not row['id'].strip() or row['id'] in out: raise ValueError('invalid fold ID')
+            out[row['id']] = row
+        return out
+    folds = index(plan['folds'])
+    if not folds: raise ValueError('folds required')
+    for fold in folds.values():
+        train, test = members(fold['train']), members(fold['test'])
+        if train & test: raise ValueError('outer split overlaps')
+        for inner in index(fold['inner']).values():
+            a, b = members(inner['train']), members(inner['validation'])
+            if a & b or not (a | b) <= train: raise ValueError('invalid inner split')
+    if ev['row_keys'] != ['fold_id', 'sample_id']: raise ValueError('split plan requires fold and sample keys')
+    for row in _rows(root, ev['evaluation_set']['path']):
+        if row['fold_id'] not in folds or row['sample_id'] not in folds[row['fold_id']]['test']: raise ValueError('evaluation key outside test split')
+    return folds, members, index
+
+
+def _check_fit(root, ev, name):
+    folds, members, index = _split_plan(root, ev)
+    actual = index(json.loads(_path(root, name).read_text(encoding='utf-8-sig'))['folds'])
+    if set(actual) != set(folds): raise ValueError('fit fold coverage mismatch')
+    for fid, fold in folds.items():
+        a = actual[fid]
+        if not members(a['fit']) <= set(fold['train']) or not members(a['init'], False) <= set(fold['train']): raise ValueError('outer fit or init outside train')
+        inner, observed = index(fold['inner']), index(a['inner'])
+        if set(inner) != set(observed): raise ValueError('inner fold coverage mismatch')
+        for iid, spec in inner.items():
+            item = observed[iid]
+            if not members(item['fit']) <= set(spec['train']) or not members(item['init'], False) <= set(spec['train']) or members(item['score']) != set(spec['validation']): raise ValueError('invalid inner fit, init or score')
+
+
 def _evaluate(root, protocol, output):
     ev = protocol['evaluation']
     _check_records(root, [ev['evaluation_set']])
@@ -89,7 +132,9 @@ def _evaluate(root, protocol, output):
             if any(not v.strip() for v in key) or key in result: raise ValueError('missing or duplicate evaluation key')
             result.add(key)
         return result
-    expected = indexed(_rows(root, ev['evaluation_set']['path']))
+    frozen_rows = list(_rows(root, ev['evaluation_set']['path']))
+    expected = indexed(frozen_rows)
+    if 'split_plan' in ev: _split_plan(root, ev)
     if indexed(_rows(root, output)) != expected: raise ValueError('evaluation set mismatch')
     rows = _rows(root, output)
     columns = ev.get('columns', {})
@@ -113,6 +158,27 @@ def _evaluate(root, protocol, output):
     for item in ev.get('causal_times', []):
         if not causal_times(item['feature_available_at'], item['prediction_at'], item['label_start']):
             raise ValueError('future feature')
+    weight = ev.get('weight_column')
+    if ev['aggregation'] == 'weighted_mean':
+        if not isinstance(weight, str) or not weight or weight in keys or weight == ev['metric']: raise ValueError('invalid weight column')
+        weights = {}
+        for row in frozen_rows:
+            w = float(row[weight])
+            if not math.isfinite(w) or w < 0: raise ValueError('invalid frozen weight')
+            weights[tuple(row[k] for k in keys)] = w
+        denominator = math.fsum(weights.values())
+        if not math.isfinite(denominator) or denominator <= 0: raise ValueError('invalid frozen weight total')
+        terms = []
+        for row in _rows(root, output):
+            w = weights[tuple(row[k] for k in keys)]
+            if weight in row and float(row[weight]) != w: raise ValueError('candidate weight mismatch')
+            value = float(row[ev['metric']])
+            if not math.isfinite(value): raise ValueError('nonfinite metric')
+            terms.append(w * value)
+        result = math.fsum(terms) / denominator
+        if not math.isfinite(result): raise ValueError('nonfinite aggregate')
+        return {ev['metric']: result}
+    if weight is not None: raise ValueError('weight column requires weighted_mean')
     return {ev['metric']: aggregate_metric(root, output, ev['metric'], ev['aggregation'])}
 
 
@@ -173,16 +239,21 @@ def run_candidate(root: Path, protocol: dict, candidate_id: str, argv: list[str]
     if ev['candidate_argv'][candidate_id] != argv: raise ValueError('argv differs from frozen command')
     inputs, code = ev['inputs'], ev['code']
     _check_records(root, inputs); _check_records(root, code); _check_records(root, [ev['evaluation_set']]); _check_evaluator(root, protocol, argv)
+    if 'split_plan' in ev: _split_plan(root, ev)
     output = _path(root, output_csv)
+    side_name = output_csv + '.fit.json' if 'split_plan' in ev else None
+    side = _path(root, side_name) if side_name else None
     token = uuid.uuid4().hex
     stdout_name, stderr_name = f'{output_csv}.{token}.stdout.log', f'{output_csv}.{token}.stderr.log'
     log_paths = [_path(root, stdout_name), _path(root, stderr_name)]
     protected = _frozen_paths(root, protocol)
-    if any(_same_file(target, frozen) for target in [output, *log_paths] for frozen in protected):
+    if any(_same_file(target, frozen) for target in [output, *([side] if side else []), *log_paths] for frozen in protected):
         raise ValueError('output or log conflicts with frozen evidence')
     if any(p.exists() for p in log_paths) or any(_same_file(output, p) for p in log_paths):
         raise ValueError('log path already exists or conflicts with output')
+    if side and (any(_same_file(side, p) for p in [output, *log_paths])): raise ValueError('sidecar path collision')
     if output.exists(): output.unlink()
+    if side and side.exists(): side.unlink()
     started = datetime.now(timezone.utc).isoformat()
     clock = time.monotonic()
     timeout = protocol['budget']['wall_seconds']
@@ -205,8 +276,11 @@ def run_candidate(root: Path, protocol: dict, candidate_id: str, argv: list[str]
         'exit_status': status, 'timed_out': timed_out, 'launch_failed': launch_failed, 'inputs': inputs.copy(), 'code': code.copy(),
         'logs': [_record(root, stdout_name), _record(root, stderr_name)],
         'outputs': [_record(root, output_csv)] if output.is_file() else [], 'metrics': {}}
+    if side and side.is_file(): receipt['outputs'].append(_record(root, side_name))
     if status == 0 and not timed_out and output.is_file():
-        try: receipt['metrics'] = _evaluate(root, protocol, output_csv)
+        try:
+            if side_name: _check_fit(root, ev, side_name)
+            receipt['metrics'] = _evaluate(root, protocol, output_csv)
         except (ValueError, KeyError, TypeError, OSError, OverflowError, csv.Error): pass
     return receipt
 
@@ -224,7 +298,16 @@ def validate_receipt(root: Path, receipt: dict, protocol: dict) -> dict:
         _check_evaluator(root, protocol, receipt['argv'])
         if receipt['inputs'] != ev['inputs'] or receipt['code'] != ev['code']: raise ValueError('input or code contract mismatch')
         _check_records(root, receipt['inputs']); _check_records(root, receipt['code']); _check_records(root, receipt['logs']); _check_records(root, receipt['outputs'])
-        if len(receipt['logs']) != 2 or len(receipt['outputs']) != 1: raise ValueError('missing logs or output')
+        if len(receipt['logs']) != 2 or len(receipt['outputs']) != (2 if 'split_plan' in ev else 1): raise ValueError('missing logs or output')
+        artifacts = [_path(root, rec['path']) for rec in receipt['outputs'] + receipt['logs']]
+        protected = _frozen_paths(root, protocol)
+        if any(_same_file(target, frozen) for target in artifacts for frozen in protected):
+            raise ValueError('output or log conflicts with frozen evidence')
+        if any(_same_file(a, b) for i, a in enumerate(artifacts) for b in artifacts[i+1:]):
+            raise ValueError('output or log collision')
+        if 'split_plan' in ev:
+            if receipt['outputs'][1]['path'] != receipt['outputs'][0]['path'] + '.fit.json': raise ValueError('invalid sidecar path')
+            _check_fit(root, ev, receipt['outputs'][1]['path'])
         actual = _evaluate(root, protocol, receipt['outputs'][0]['path'])
         if receipt['metrics'] != actual: raise ValueError('metric differs from recomputed output')
     except (ValueError, TypeError, KeyError, OSError, OverflowError, AttributeError, csv.Error) as exc:

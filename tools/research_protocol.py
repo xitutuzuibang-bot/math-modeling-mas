@@ -1,4 +1,5 @@
 """Frozen research contracts and evidence readiness; no scientific truth certification."""
+import csv
 import hashlib
 import json
 import math
@@ -130,6 +131,20 @@ def check_protocol(root: Path, protocol: dict, ledger: dict, studies: list[dict]
             evaluation = {}
         files([evaluation.get('evaluation_set')], 'evaluation_set')
         strings(evaluation.get('row_keys'), 'row_keys')
+        weight = evaluation.get('weight_column')
+        if evaluation.get('aggregation') == 'weighted_mean':
+            require(text(weight) and weight != evaluation.get('metric') and weight not in (evaluation.get('row_keys') if isinstance(evaluation.get('row_keys'), list) else []), 'weighted_mean requires a distinct weight column')
+        else:
+            require(weight is None, 'weight column requires weighted_mean')
+        if 'split_plan' in evaluation:
+            try:
+                if __package__:
+                    from .experiment_runner import _split_plan
+                else:
+                    from experiment_runner import _split_plan
+                _split_plan(root, evaluation)
+            except (ValueError, TypeError, KeyError, OSError, AttributeError, csv.Error) as exc:
+                errors.append(f'invalid split plan: {exc}')
         require(text(evaluation.get('window')) or isinstance(evaluation.get('window'), dict), 'evaluation window required')
         for field in ('units', 'metric', 'direction', 'aggregation', 'constraints', 'information_availability', 'data_split', 'parameter_selection', 'initial_final_conditions', 'postprocessing', 'environment'):
             require(text(evaluation.get(field)), f'evaluation {field} required')

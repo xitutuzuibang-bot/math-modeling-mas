@@ -42,3 +42,5 @@ SciPy 的严格阈值续积分优先使用 `continue_to_strict_second` 包装，
 ## 正式候选执行
 
 竞赛正式任务以 `--research-plan` 复算冻结协议；按共同候选和比较 ID 执行并留回执。对照执行前核对测量算子、校准及预处理、背景与干扰参数、正则化、约束、目标、划分和预算。低层 runner 的回执记录一次执行；正式就绪还需结合所有回执、结果索引及独立审查。试跑、失败和重跑累计入账，协议或文件版本变化也保留已发生的开销。
+
+Record the construction and conditions of any reported range, including fixed quantities and identifiability. Do not label scenario perturbations or near-equal-fit sets as confidence intervals without a justified interval method and supporting evidence for the same estimator and sampling assumptions.

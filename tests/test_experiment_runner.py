@@ -37,6 +37,169 @@ class ExperimentRunnerTests(unittest.TestCase):
         self.assertIsNotNone(run_candidate, 'experiment runner must exist')
         return self.command([sys.executable, 'run.py', 'input.csv', 'out.csv'])
 
+    def test_frozen_weighted_mean_and_candidate_weights(self):
+        ev = self.protocol['evaluation']
+        (self.root / 'set.csv').write_text('id,w\na,1\nb,3\n', encoding='utf-8')
+        ev.update(evaluation_set=self.record('set.csv'), aggregation='weighted_mean', weight_column='w')
+        (self.root / 'input.csv').write_text('id,value,unit,window,feasible,w\nb,4,u,all,true,3\na,0,u,all,true,1\n', encoding='utf-8')
+        ev['inputs'] = [self.record('input.csv')]
+        r = self.run_it()
+        self.assertTrue(validate_receipt(self.root, r, self.protocol)['passed'])
+        self.assertEqual(r['metrics']['value'], 3)
+        (self.root / 'input.csv').write_text('id,value,unit,window,feasible,w\na,2,u,all,true,3\nb,2,u,all,true,1\n', encoding='utf-8')
+        ev['inputs'] = [self.record('input.csv')]
+        self.assertFalse(validate_receipt(self.root, self.run_it(), self.protocol)['passed'])
+
+    def test_split_sidecar_is_required_and_checked(self):
+        ev = self.protocol['evaluation']
+        plan = {'folds': [{'id': 'f', 'train': ['a','b','c'], 'test': ['d','e'],
+                            'inner': [{'id': 'i', 'train': ['a','b'], 'validation': ['c']}]}]}
+        (self.root / 'plan.json').write_text(json.dumps(plan), encoding='utf-8')
+        (self.root / 'set.csv').write_text('fold_id,sample_id\nf,d\nf,e\n', encoding='utf-8')
+        (self.root / 'input.csv').write_text('fold_id,sample_id,value,unit,window,feasible\nf,d,2,u,all,true\nf,e,4,u,all,true\n', encoding='utf-8')
+        side = {'folds': [{'id':'f','fit':['a','b'],'init':['c'], 'inner':[{'id':'i','fit':['a'], 'init':['b'], 'score':['c']}]}]}
+        (self.root / 'side.json').write_text(json.dumps(side), encoding='utf-8')
+        (self.root / 'run.py').write_text('import shutil,sys\nshutil.copyfile(sys.argv[1],sys.argv[2])\nshutil.copyfile("side.json",sys.argv[2]+".fit.json")\n', encoding='utf-8')
+        ev.update(split_plan=self.record('plan.json'), evaluation_set=self.record('set.csv'), row_keys=['fold_id','sample_id'], inputs=[self.record('input.csv'),self.record('side.json')], code=[self.record('run.py')])
+        r = self.run_it()
+        self.assertTrue(validate_receipt(self.root, r, self.protocol)['passed'])
+        self.assertEqual(len(r['outputs']), 2)
+        (self.root / 'out.csv.fit.json').write_text('{}', encoding='utf-8')
+        self.assertFalse(validate_receipt(self.root, r, self.protocol)['passed'])
+        r = self.run_it()
+        (self.root / 'out.csv.fit.json').unlink()
+        self.assertFalse(validate_receipt(self.root, r, self.protocol)['passed'])
+        side['folds'][0]['inner'][0]['init'] = ['c']
+        (self.root / 'side.json').write_text(json.dumps(side), encoding='utf-8')
+        ev['inputs'] = [self.record('input.csv'),self.record('side.json')]
+        self.assertFalse(validate_receipt(self.root, self.run_it(), self.protocol)['passed'])
+
+    def test_weight_contract_rejects_bad_frozen_weights_and_missing_keys(self):
+        ev = self.protocol['evaluation']
+        ev.update(aggregation='weighted_mean', weight_column='w')
+        for weights in [('nan','1'), ('-1','2'), ('0','0')]:
+            (self.root / 'set.csv').write_text('id,w\na,%s\nb,%s\n' % weights, encoding='utf-8')
+            ev['evaluation_set'] = self.record('set.csv')
+            self.assertFalse(validate_receipt(self.root, self.run_it(), self.protocol)['passed'])
+        (self.root / 'set.csv').write_text('id,w\na,1\nb,3\n', encoding='utf-8')
+        ev['evaluation_set'] = self.record('set.csv')
+        (self.root / 'input.csv').write_text('id,value,unit,window,feasible\na,2,u,all,true\n', encoding='utf-8')
+        ev['inputs'] = [self.record('input.csv')]
+        self.assertFalse(validate_receipt(self.root, self.run_it(), self.protocol)['passed'])
+        (self.root / 'input.csv').write_text('id,value,unit,window,feasible\nb,2,u,all,true\na,2,u,all,true\n', encoding='utf-8')
+        ev['inputs'] = [self.record('input.csv')]
+        r = self.run_it()
+        self.assertTrue(validate_receipt(self.root, r, self.protocol)['passed'])
+        self.assertEqual(r['metrics']['value'], 2)
+
+    def test_split_plan_membership_and_sidecar_constraints(self):
+        from tools.experiment_runner import _split_plan, _check_fit, _evaluate
+        ev = self.protocol['evaluation']
+        plan = {'folds': [{'id':'f', 'train':['a','b','c'], 'test':['d','e'],
+                'inner':[{'id':'i','train':['a','b'],'validation':['c']}]}]}
+        side = {'folds':[{'id':'f','fit':['a','b','c'],'init':[],
+                'inner':[{'id':'i','fit':['a','b'],'init':['a'],'score':['c']}]}]}
+        def write_plan(value):
+            (self.root / 'plan.json').write_text(json.dumps(value), encoding='utf-8')
+            ev['split_plan'] = self.record('plan.json')
+        def write_side(value):
+            (self.root / 'fit.json').write_text(json.dumps(value), encoding='utf-8')
+        (self.root / 'set.csv').write_text('fold_id,sample_id\nf,d\n', encoding='utf-8')
+        (self.root / 'out.csv').write_text('fold_id,sample_id,value,unit,window,feasible\nf,d,2,u,all,true\n', encoding='utf-8')
+        ev.update(evaluation_set=self.record('set.csv'), row_keys=['fold_id','sample_id'])
+        write_plan(plan); write_side(side)
+        _check_fit(self.root, ev, 'fit.json')
+        self.assertEqual(_evaluate(self.root, self.protocol, 'out.csv')['value'], 2)
+        for field, values in [('fit',['d']), ('init',['d'])]:
+            bad = copy.deepcopy(side); bad['folds'][0][field] = values; write_side(bad)
+            with self.subTest(field=field), self.assertRaises(ValueError): _check_fit(self.root, ev, 'fit.json')
+        for field, values in [('fit',['d']), ('init',['c']), ('score',['d']), ('score',[]), ('fit',[])]:
+            bad = copy.deepcopy(side); bad['folds'][0]['inner'][0][field] = values; write_side(bad)
+            with self.subTest(field=field, values=values), self.assertRaises(ValueError): _check_fit(self.root, ev, 'fit.json')
+        bad = copy.deepcopy(side); bad['folds'][0]['id'] = 'other'; write_side(bad)
+        with self.assertRaises(ValueError): _check_fit(self.root, ev, 'fit.json')
+        for mutate in ('overlap', 'outside', 'duplicate', 'empty', 'duplicate_fold'):
+            bad = copy.deepcopy(plan)
+            if mutate == 'overlap': bad['folds'][0]['test'].append('a')
+            if mutate == 'outside': bad['folds'][0]['inner'][0]['validation'] = ['d']
+            if mutate == 'duplicate': bad['folds'][0]['train'].append('a')
+            if mutate == 'empty': bad['folds'][0]['test'] = []
+            if mutate == 'duplicate_fold': bad['folds'].append(copy.deepcopy(bad['folds'][0]))
+            write_plan(bad)
+            with self.subTest(mutate=mutate), self.assertRaises(ValueError): _split_plan(self.root, ev)
+        write_plan(plan)
+        (self.root / 'out.csv').write_text('fold_id,sample_id,value,unit,window,feasible\n', encoding='utf-8')
+        with self.assertRaises(ValueError): _evaluate(self.root, self.protocol, 'out.csv')
+
+    def test_sidecar_collision_preserves_frozen_evidence(self):
+        ev = self.protocol['evaluation']
+        plan = {'folds':[{'id':'f','train':['a'],'test':['d'],'inner':[]}]}
+        frozen = json.dumps(plan)
+        (self.root / 'out.csv.fit.json').write_text(frozen, encoding='utf-8')
+        (self.root / 'set.csv').write_text('fold_id,sample_id\nf,d\n', encoding='utf-8')
+        ev.update(split_plan=self.record('out.csv.fit.json'), evaluation_set=self.record('set.csv'), row_keys=['fold_id','sample_id'])
+        with self.assertRaises(ValueError): self.run_it()
+        self.assertEqual((self.root / 'out.csv.fit.json').read_text(), frozen)
+        ev['split_plan'] = {'path':'../escape.json', 'sha256':'x'}
+        with self.assertRaises(ValueError): self.run_it()
+
+    def test_invalid_split_plan_rejected_before_candidate_runs(self):
+        (self.root / 'plan.json').write_text('{"folds": []}', encoding='utf-8')
+        self.protocol['evaluation']['split_plan'] = self.record('plan.json')
+        with self.assertRaises(ValueError): self.run_it()
+        self.assertFalse((self.root / 'out.csv').exists())
+
+    def test_real_retrain_perturbation_detects_leaky_initialization(self):
+        import subprocess
+        # Separate processes reload the data and execute initialization and selection.
+        script = """import csv,json,sys
+with open('train.csv', newline='') as f: train=[float(r['y']) for r in csv.DictReader(f)]
+def test_label():
+    with open('test.csv', newline='') as f: return float(next(csv.DictReader(f))['y'])
+init_values=train+[test_label()] if sys.argv[1]=='leaky' else train
+init=sum(init_values)/len(init_values)
+# Select a frozen candidate using inner training a,b and validation c.
+selection=min((0,1), key=lambda k: ((test_label() if sys.argv[1]=='leaky_selection' else train[2])-(sum(train[:2])/2+k))**2)
+prediction=sum(train)/len(train)+selection+init
+score=(prediction-test_label())**2
+print(json.dumps({'init':init,'selection':selection,'prediction':prediction,'score':score}))
+"""
+        (self.root / 'probe.py').write_text(script, encoding='utf-8')
+        (self.root / 'train.csv').write_text('id,y\na,1\nb,2\nc,3\n', encoding='utf-8')
+        data = self.root / 'test.csv'
+        def run(mode, test_value):
+            data.write_text('id,y\nd,%s\n' % test_value, encoding='utf-8')
+            return json.loads(subprocess.check_output([sys.executable, '-B', 'probe.py', mode], cwd=self.root))
+        for mode in ('clean', 'leaky', 'leaky_selection'):
+            first, second = run(mode, 1), run(mode, 40)
+            if mode == 'clean':
+                self.assertEqual([first[k] for k in ('init','selection','prediction')], [second[k] for k in ('init','selection','prediction')])
+                self.assertNotEqual(first['score'], second['score'])
+            elif mode == 'leaky':
+                self.assertNotEqual(first['init'], second['init'])
+                self.assertNotEqual(first['prediction'], second['prediction'])
+            else:
+                self.assertNotEqual(first['selection'], second['selection'])
+                self.assertNotEqual(first['prediction'], second['prediction'])
+
+    def test_forged_output_or_log_cannot_alias_frozen_inputs(self):
+        r = self.run_it()
+        forged = copy.deepcopy(r)
+        forged['outputs'][0] = self.record('input.csv')
+        self.assertFalse(validate_receipt(self.root, forged, self.protocol)['passed'])
+        forged = copy.deepcopy(r)
+        forged['logs'][0] = self.record('input.csv')
+        self.assertFalse(validate_receipt(self.root, forged, self.protocol)['passed'])
+        alias = self.root / 'alias.csv'
+        try:
+            import os
+            os.link(self.root / 'input.csv', alias)
+        except OSError:
+            self.skipTest('hardlinks unavailable')
+        forged = copy.deepcopy(r)
+        forged['outputs'][0] = self.record('alias.csv')
+        self.assertFalse(validate_receipt(self.root, forged, self.protocol)['passed'])
+
     def test_metrics_recomputed_not_trusted(self):
         r = self.run_it()
         self.assertTrue(validate_receipt(self.root, r, self.protocol)['passed'])
