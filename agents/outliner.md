@@ -31,3 +31,5 @@ outline.json 遵循 templates/paper-outline.json：document_type=paper-outline�
 
 ## 论证单元
 按 docs/research-handoff.md 将每个核心 claim 分配到正文位置，交接 derivation 与 validation 的具体摘录及支持关系，不能只给文件路径。为数值误差、模型假设和参数敏感性分别安排证据位置。
+
+逐问规划难点、方法选择原因、预期收益的机制及可验证结果，结果未就绪时保持待核实。标题候选从完成的证据反推，不把范文题目或解答带入盲任务。

@@ -97,3 +97,81 @@ class LayoutQualityTests(unittest.TestCase):
 
 
 if __name__ == '__main__': unittest.main()
+
+class NewLayoutContractTests(LayoutQualityTests):
+    def test_v2_requires_sourced_pdf_measurement(self):
+        spec = self.fixture()
+        spec['schema_version'] = 2
+        from layout_quality import review_digest
+        spec['review']['content_sha256'] = review_digest(spec)
+        result = self.check(spec)
+        self.assertFalse(result['passed'])
+        self.assertTrue(any('measurement' in e or 'policy' in e for e in result['errors']), result)
+    def test_v2_measures_actual_pdf_text_not_user_ratios(self):
+        spec = self.fixture()
+        doc = fitz.open(self.root / 'paper.pdf')
+        page = doc[0]
+        page.insert_text((50, 130), 'Main abstract text')
+        page.insert_text((50, 180), 'Keywords')
+        doc.save(self.root / 'updated.pdf')
+        doc.close()
+        (self.root / 'paper.pdf').unlink()
+        (self.root / 'updated.pdf').rename(self.root / 'paper.pdf')
+        sha = hashlib.sha256((self.root / 'paper.pdf').read_bytes()).hexdigest()
+        spec['schema_version'] = 2
+        spec['pdf']['sha256'] = sha
+        spec['review']['pdf_sha256'] = sha
+        spec['abstract_measurement'] = {'page':1, 'policy':{'basis':'user','source':'user','target_fraction':0.15,'tolerance':0.03}, 'title_text_indices':[0], 'abstract_text_indices':[1], 'keywords_text_indices':[2], 'visual_observation':'All three spans checked.', 'target_assessment':'Short fixture; target is not a rule.'}
+        from layout_quality import review_digest
+        spec['review']['content_sha256'] = review_digest(spec)
+        result = self.check(spec)
+        self.assertTrue(result['passed'], result)
+        self.assertGreater(result['abstract_measurement']['title_to_keywords_fraction'], result['abstract_measurement']['title_to_abstract_fraction'])
+        spec['abstract_measurement']['keywords_text_indices'] = [20]
+        spec['review']['content_sha256'] = review_digest(spec)
+        self.assertFalse(self.check(spec)['passed'])
+    def test_v2_rejects_short_occupancy_without_sourced_override(self):
+        spec = self.fixture()
+        spec['schema_version'] = 2
+        spec['abstract_measurement'] = {'page':1, 'policy':{'basis':'user','source':'user','target_fraction':5/6,'tolerance':0.03}, 'title_text_indices':[0], 'abstract_text_indices':[0], 'keywords_text_indices':[0], 'visual_observation':'checked','target_assessment':'good'}
+        from layout_quality import review_digest
+        spec['review']['content_sha256'] = review_digest(spec)
+        result = self.check(spec)
+        self.assertFalse(result['passed'])
+        self.assertTrue(any('measurement' in e for e in result['errors']))
+    def test_v2_short_real_page_cannot_pass_on_free_text(self):
+        spec = self.fixture()
+        doc=fitz.open(self.root/'paper.pdf'); page=doc[0]
+        page.insert_text((50,130),'Abstract text')
+        page.insert_text((50,180),'Keywords')
+        doc.save(self.root/'updated.pdf'); doc.close()
+        (self.root/'paper.pdf').unlink(); (self.root/'updated.pdf').rename(self.root/'paper.pdf')
+        sha=hashlib.sha256((self.root/'paper.pdf').read_bytes()).hexdigest()
+        spec['schema_version']=2; spec['pdf']['sha256']=sha; spec['review']['pdf_sha256']=sha
+        spec['abstract_measurement']={'page':1,'policy':{'basis':'user','source':'user','target_fraction':5/6,'tolerance':0.03},'title_text_indices':[0],'abstract_text_indices':[1],'keywords_text_indices':[2],'visual_observation':'checked','target_assessment':'good'}
+        from layout_quality import review_digest
+        spec['review']['content_sha256']=review_digest(spec)
+        result=self.check(spec)
+        self.assertFalse(result['passed'], result)
+        self.assertFalse(result['abstract_measurement']['target_met'])
+        spec['abstract_measurement']['target_override']={'basis':'official_confirmed','confirmed':True,'source':'official template section 3','reason':'Required margins constrain available height'}
+        spec['review']['content_sha256']=review_digest(spec)
+        self.assertTrue(self.check(spec)['passed'], self.check(spec))
+        spec['abstract_measurement']['target_override']['source']=''
+        spec['review']['content_sha256']=review_digest(spec)
+        self.assertFalse(self.check(spec)['passed'])
+    def test_v2_rejects_invisible_pdf_text_padding(self):
+        spec=self.fixture(); doc=fitz.open(self.root/'paper.pdf'); page=doc[0]
+        page.insert_text((50,130),'Abstract text')
+        page.insert_text((50,400),'hidden padding',render_mode=3)
+        page.insert_text((50,450),'Keywords')
+        doc.save(self.root/'updated.pdf'); doc.close()
+        (self.root/'paper.pdf').unlink(); (self.root/'updated.pdf').rename(self.root/'paper.pdf')
+        sha=hashlib.sha256((self.root/'paper.pdf').read_bytes()).hexdigest()
+        spec['schema_version']=2; spec['pdf']['sha256']=sha; spec['review']['pdf_sha256']=sha
+        spec['abstract_measurement']={'page':1,'policy':{'basis':'user','source':'user','target_fraction':0.68,'tolerance':0.1},'title_text_indices':[0],'abstract_text_indices':[1,2],'keywords_text_indices':[3],'visual_observation':'checked','target_assessment':'good'}
+        from layout_quality import review_digest
+        spec['review']['content_sha256']=review_digest(spec)
+        result=self.check(spec)
+        self.assertFalse(result['passed'],result)
+        self.assertTrue(any('invisible' in e for e in result['errors']))

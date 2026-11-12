@@ -25,13 +25,23 @@ def check(brief, requirements, ledger, paper_sha256, minimum_version=1):
 
     try:
         version = brief.get('schema_version', 1)
-        require(type(minimum_version) is int and minimum_version in (1, 2), 'invalid minimum version')
-        require(type(version) is int and version in (1, 2), 'unsupported schema version')
+        require(type(minimum_version) is int and minimum_version in (1, 2, 3), 'invalid minimum version')
+        require(type(version) is int and version in (1, 2, 3), 'unsupported schema version')
         if errors:
             return {'passed': False, 'errors': errors, 'profile': profile, 'semantic_quality_certified': False}
-        profile = 'legacy-v1' if version == 1 else 'question-evidence-v2'
+        profile = {1: 'legacy-v1', 2: 'question-evidence-v2', 3: 'title-abstract-v3'}[version]
         require(version >= minimum_version, 'legacy brief cannot satisfy the required v2 contract')
-        if version == 2:
+        if version >= 2:
+            if version == 3:
+                policy = brief.get('length_policy', {})
+                require(policy.get('basis') in ('official_confirmed', 'user', 'skill_default') and text(policy.get('source')) and text(policy.get('scope')), 'length policy basis, source and scope required')
+                if policy.get('deviates_from_default'):
+                    require(text(policy.get('deviation_reason')), 'length policy deviation reason required')
+                titles = brief.get('title_candidates', [])
+                require(isinstance(titles, list) and len(titles) >= 3 and len({x.get('text') for x in titles}) >= 3 and all(text(x.get('text')) and text(x.get('rationale')) for x in titles), 'three distinct title candidates with rationale required')
+                candidates = brief.get('abstract_candidates', [])
+                require(isinstance(candidates, list) and len(candidates) >= 2 and all(text(x.get('text')) and text(x.get('rationale')) and isinstance(x.get('sentence_counter_review'), list) and bool(x['sentence_counter_review']) and all(text(v) for v in x['sentence_counter_review']) for x in candidates), 'two abstract candidates with sentence counter review required')
+                require(text(brief.get('independent_retelling')), 'independent reader retelling required')
             questions = {row['id'] for row in requirements['questions']}
             require(bool(questions), 'no questions')
             rows = brief['sentences']

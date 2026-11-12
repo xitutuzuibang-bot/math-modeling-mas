@@ -424,7 +424,24 @@ def doctor(root):
             available[name] = importlib.util.find_spec(name) is not None
         except (ValueError, ModuleNotFoundError):
             available[name] = False
-    return {"python": sys.version.split()[0], "executable": sys.executable,
+    # Discovery is not a conversion test; actual calls can still be denied.
+    import shutil
+    converters = {'word_com': False, 'edge': bool(shutil.which('msedge') or shutil.which('msedge.exe'))}
+    if sys.platform == 'win32':
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, r'Word.Application\CLSID'):
+                converters['word_com'] = True
+        except OSError:
+            pass
+        for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+            try:
+                with winreg.OpenKey(hive, r'SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe') as key:
+                    converters['edge'] = converters['edge'] or bool(winreg.QueryValue(key, None))
+            except OSError:
+                pass
+    return {"report_conversion_discoverable_not_execution_tested": converters,
+            "python": sys.version.split()[0], "executable": sys.executable,
             "bits": struct.calcsize("P") * 8, "platform": platform.platform(),
             "modules_discoverable_not_execution_tested": available,
             "host_agent_tools": "inspect in calling agent; not detectable by this CLI",

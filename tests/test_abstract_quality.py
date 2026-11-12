@@ -156,3 +156,21 @@ class AbstractQualityTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class NewAbstractContractTests(AbstractQualityTests):
+    def test_v3_requires_reviewed_candidates_and_sourced_rules(self):
+        self.brief['schema_version'] = 3
+        self.sign()
+        result = self.check(3)
+        self.assertFalse(result['passed'])
+        self.assertTrue(any('candidate' in e or 'policy' in e for e in result['errors']), result)
+    def test_v3_happy_path_and_invalidated_evidence(self):
+        self.brief.update(schema_version=3,
+            length_policy={'basis':'user','source':'user','scope':'first page','deviates_from_default':False},
+            title_candidates=[{'text':f'Title {i}','rationale':f'Focus {i}'} for i in range(3)],
+            abstract_candidates=[{'text':f'Candidate {i}','rationale':'Selection reason','sentence_counter_review':['Evidence and limitations reviewed']} for i in range(2)],
+            independent_retelling='Reader restated both questions, methods and findings.')
+        self.sign()
+        self.assertTrue(self.check(3)['passed'], self.check(3))
+        self.brief['title_candidates'][0]['text'] = 'Changed without review'
+        self.assertFalse(self.check(3)['passed'])

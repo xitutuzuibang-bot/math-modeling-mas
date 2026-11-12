@@ -55,7 +55,7 @@
     "notes": null,
     "paper_sha256": null
   },
-  "schema_version": 2,
+  "schema_version": 3,
   "author": null,
   "question_summaries": [
     {
@@ -91,5 +91,39 @@
       "Q1": null
     },
     "requirements_sha256": null
-  }
+  },
+  "length_policy": {
+    "basis": "user",
+    "source": "用户要求约占整张纸的五分之四至六分之五；以适用官方要求为准",
+    "scope": "标题和摘要首页",
+    "deviates_from_default": false,
+    "deviation_reason": ""
+  },
+  "title_candidates": [
+    {
+      "text": "",
+      "rationale": ""
+    },
+    {
+      "text": "",
+      "rationale": ""
+    },
+    {
+      "text": "",
+      "rationale": ""
+    }
+  ],
+  "abstract_candidates": [
+    {
+      "text": "",
+      "rationale": "",
+      "sentence_counter_review": []
+    },
+    {
+      "text": "",
+      "rationale": "",
+      "sentence_counter_review": []
+    }
+  ],
+  "independent_retelling": ""
 }

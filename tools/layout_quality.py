@@ -39,8 +39,8 @@ def check_layout_quality(root, spec):
 def _check(root, spec):
     import fitz
     errors = []
-    if spec.get('schema_version') != 1:
-        errors.append('layout review schema_version must be 1')
+    if spec.get('schema_version') not in (1, 2):
+        errors.append('layout review schema_version must be 1 or 2')
     base = Path(root).resolve()
     pdf = spec['pdf']
     path = (base / pdf['path']).resolve()
@@ -106,6 +106,48 @@ def _check(root, spec):
                 allowed = ('passed',) if key in ('readability', 'hierarchy') or (key == 'abstract' and item['page'] in abstracts) else ('passed', 'not_applicable')
                 if checks.get(key) not in allowed:
                     errors.append(f'page {item["page"]}: {key} review pending, absent or failed')
+        measurement_result = None
+        if spec.get('schema_version') == 2:
+            measure = spec.get('abstract_measurement', {})
+            policy = measure.get('policy', {})
+            if not (_text(policy.get('source')) and policy.get('basis') in ('user','official_confirmed','skill_default') and type(policy.get('target_fraction')) in (int,float) and 0 < policy['target_fraction'] <= 1 and type(policy.get('tolerance')) in (int,float) and 0 <= policy['tolerance'] <= 0.25):
+                errors.append('abstract measurement policy requires source, basis and target fraction')
+            try:
+                page_no = measure['page']
+                if page_no not in abstracts or type(page_no) is not int: raise ValueError('measurement page must be an abstract page')
+                page = doc[page_no - 1]
+                spans = page.get_texttrace()
+                boxes = {}
+                selected = []
+                for key in ('title', 'abstract', 'keywords'):
+                    indices = measure[key + '_text_indices']
+                    if not isinstance(indices, list) or not indices or any(type(i) is not int or i < 0 or i >= len(spans) for i in indices): raise ValueError(key + ' needs actual PDF text indices')
+                    for i in indices:
+                        span = spans[i]
+                        chars = span.get('chars', ())
+                        if span.get('type') in (3, 7) or span.get('opacity', 1) <= 0 or not any(not chr(c[0]).isspace() for c in chars):
+                            raise ValueError(key + ' contains invisible or blank text')
+                        if (page_no, 'text', i) in excluded:
+                            raise ValueError(key + ' includes excluded text')
+                    selected += indices
+                    boxes[key] = [min(spans[i]['bbox'][1] for i in indices), max(spans[i]['bbox'][3] for i in indices)]
+                if len(selected) != len(set(selected)) or not (boxes['title'][0] <= boxes['title'][1] <= boxes['abstract'][0] <= boxes['abstract'][1] <= boxes['keywords'][0] <= boxes['keywords'][1]): raise ValueError('measurement selections overlap or are out of order')
+                height = page.rect.height
+                measurement_result = {'page_height_pt': height, 'title_top_pt': boxes['title'][0], 'abstract_bottom_pt': boxes['abstract'][1], 'keywords_bottom_pt': boxes['keywords'][1], 'title_to_abstract_fraction': (boxes['abstract'][1]-boxes['title'][0])/height, 'title_to_keywords_fraction': (boxes['keywords'][1]-boxes['title'][0])/height}
+                actual = measurement_result['title_to_abstract_fraction']
+                target = policy.get('target_fraction')
+                tolerance = policy.get('tolerance')
+                valid_target = type(target) in (int,float) and type(tolerance) in (int,float) and 0 < target <= 1 and 0 <= tolerance <= .25
+                target_met = valid_target and abs(actual - target) <= tolerance
+                measurement_result['target_met'] = bool(target_met)
+                if not target_met:
+                    override = measure.get('target_override', {})
+                    if not (override.get('basis') in ('official_confirmed','user') and override.get('confirmed') is True and _text(override.get('source')) and _text(override.get('reason'))):
+                        errors.append('abstract measurement target outside tolerance; confirmed sourced override required')
+                if not _text(measure.get('visual_observation')): errors.append('abstract measurement needs rendered-page visual observation')
+                if not _text(measure.get('target_assessment')): errors.append('abstract measurement needs target assessment and reason where appropriate')
+            except (KeyError, TypeError, ValueError, IndexError) as exc:
+                errors.append(f'abstract measurement invalid: {exc}')
         for number, page in enumerate(doc, 1):
             # PDF extraction coordinates are unrotated. Rotated papers need a
             # deliberate normalization before review, not a silent wrong check.
@@ -144,4 +186,4 @@ def _check(root, spec):
                     objects.append({'page': number, 'kind': kind, 'index': index, 'bbox': list(bbox)})
     if set(excluded) != seen_exclusions:
         errors.append('exclusion references a missing PDF object')
-    return {'passed': not errors, 'errors': errors, 'objects': objects}
+    return {'passed': not errors, 'errors': errors, 'objects': objects, 'abstract_measurement': measurement_result}
