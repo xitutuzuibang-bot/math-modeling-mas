@@ -5,7 +5,14 @@ from pathlib import Path
 import re
 from urllib.parse import urlparse
 
-from reference_policy import effective_policy
+if __package__:
+    from .reference_policy import effective_policy
+else:
+    import importlib.util
+    _policy_spec = importlib.util.spec_from_file_location('_paper_reference_policy', Path(__file__).with_name('reference_policy.py'))
+    _policy_module = importlib.util.module_from_spec(_policy_spec)
+    _policy_spec.loader.exec_module(_policy_module)
+    effective_policy = _policy_module.effective_policy
 
 ROOT = Path(__file__).resolve().parents[1]
 

@@ -7,10 +7,22 @@ import unittest
 import test_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'tools'))
-import paper_reference
+from tools import paper_reference
 
-class ReferencePolicyTests(test_runtime.RuntimeTests):
+class ReferencePolicyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        test_runtime.RuntimeTests.setUpClass()
+
+    def setUp(self):
+        self.fixture = test_runtime.RuntimeTests(methodName='test_unassigned_skill_is_rejected')
+        self.fixture.setUp()
+        self.addCleanup(self.fixture.tearDown)
+        self.mm, self.root = self.fixture.mm, self.fixture.root
+
+    def write_json(self, path, obj):
+        self.fixture.write_json(path, obj)
+
     def test_policy_filters_and_state_cannot_downgrade(self):
         registry = self.mm.read_json(self.root, 'registry/agents.json')
         guides = ['docs/classic-paper-transfer.md', 'references/style-study/format-profile.md', 'system/skill-protocol.md']
@@ -53,7 +65,7 @@ class ReferencePolicyTests(test_runtime.RuntimeTests):
 
 class RegistryPolicyTests(unittest.TestCase):
     def test_all_registered_forbidden_guides_are_filtered(self):
-        from reference_policy import exemplar_guide
+        from tools.reference_policy import exemplar_guide
         registry = json.loads((ROOT/'registry/agents.json').read_text(encoding='utf-8'))
         all_guides = [g for agent in registry['agents'] for g in agent.get('reference_guides', [])]
         forbidden = [g for g in all_guides if g.startswith('docs/classic-paper-') or g.startswith('references/style-study/')]

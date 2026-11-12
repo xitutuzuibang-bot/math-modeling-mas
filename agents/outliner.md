@@ -4,7 +4,7 @@
 
 先读统一技能调用协议，实际读取 scientific-writing 和 shuorenhua。任务是先规划研究叙事，再让 writer 创作正文；不直接扩写整篇论文。
 
-输入：题意要求映射、模型路线、已验证结果索引、用户指定参考版式。输出：outline.json、outline.md、figure-plan.json和result.json。
+输入：题意要求映射、模型路线、已验证结果索引；仅 standard 模式接收用户指定参考版式。输出：outline.json、outline.md、figure-plan.json和result.json。
 
 outline.json 遵循 templates/paper-outline.json：document_type=paper-outline；每节含title、purpose、requirement_ids。把每问的数学问题、推导链、拟放公式、真实结果、验证和图表写入大纲；尚无结果只列待生成证据，不编数字。结构完整、覆盖清楚且没有过期依赖后可标status=ready；这表示结构就绪，不代表用户批准或结果已验证。
 

@@ -10,8 +10,13 @@ import struct
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from reference_policy import effective_policy, exemplar_guide
+if __package__:
+    from .reference_policy import effective_policy, exemplar_guide
+else:
+    _policy_spec = importlib.util.spec_from_file_location('_mm_reference_policy', Path(__file__).with_name('reference_policy.py'))
+    _policy_module = importlib.util.module_from_spec(_policy_spec)
+    _policy_spec.loader.exec_module(_policy_module)
+    effective_policy, exemplar_guide = _policy_module.effective_policy, _policy_module.exemplar_guide
 
 
 def contained(root, value):
@@ -194,10 +199,16 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, r
         if pipeline is not None:
             raise ValueError("external run root is not supported by pipelines")
     data_root = external_run or root
-    internal_output = Path(output)
-    state_root = external_run
-    if state_root is None and len(internal_output.parts) >= 2 and internal_output.parts[0] == 'runs':
-        state_root = contained(root, Path(*internal_output.parts[:2]))
+    out = contained(data_root, output)
+    if external_run is not None:
+        if out == external_run:
+            raise ValueError("output must be a task directory under the explicit run root")
+        state_root = external_run
+    else:
+        runs = root / 'runs'
+        if not out.is_relative_to(runs) or out == runs:
+            raise ValueError("output must be a task directory under runs/")
+        state_root = runs / out.relative_to(runs).parts[0]
     policy = effective_policy(reference_policy, state_root)
     skills, agents = catalog(root)
     if role not in agents:
@@ -299,12 +310,6 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, r
         if any(row.get("critical") and (row.get("status") != "passed" or row.get("claim_id") not in verified)
                for row in ledger["claims"]):
             raise ValueError("abstract editor requires every core verified claim in the result index")
-    out = contained(data_root, output)
-    if external_run is not None:
-        if out == external_run:
-            raise ValueError("output must be a task directory under the explicit run root")
-    elif not out.is_relative_to(root / "runs") or out == root / "runs":
-        raise ValueError("output must be a task directory under runs/")
     protocol = contained(root, "system/skill-protocol.md")
     if not protocol.is_file():
         raise ValueError("missing shared skill protocol")
@@ -322,7 +327,7 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, r
         instructions += f" Read pipeline workflow {pipeline_context['workflow']} and its contract. "
         instructions += "Structural audit is not semantic leakage clearance. Follow the data, solver and verifier gates."
     guides = [str(contained(root, guide)) for guide in agent.get("reference_guides", [])
-              if policy == 'standard' or not exemplar_guide(guide)]
+              if policy == 'standard' or not exemplar_guide(contained(root, guide).relative_to(root).as_posix())]
     if policy == 'official_and_methods':
         instructions += " Reference policy official_and_methods applies to every role: use only official problem/data/rules and general methods or official tool documentation. Do not retrieve, read, delegate, or receive summaries of competition solution exemplars, award papers, or answer explanations from any year. Record actual searches and sources; skip exemplar-dependent steps."
     if guides:
