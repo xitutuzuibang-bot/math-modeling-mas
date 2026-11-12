@@ -1,4 +1,4 @@
-"""Reproducible muted 3D design examples, explicitly synthetic (not a PDE solution)."""
+"""Reproducible 3D design examples, explicitly synthetic (not a PDE solution)."""
 import argparse
 import hashlib
 import json
@@ -7,7 +7,8 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.colors import LinearSegmentedColormap, Normalize
+from matplotlib.colors import ListedColormap, Normalize
+from palette_contract import build_palette
 from matplotlib.cm import ScalarMappable
 from matplotlib.ticker import MaxNLocator
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
@@ -25,8 +26,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     palette_file = ROOT / "templates/figures/palettes.json"
     palette = json.loads(palette_file.read_text(encoding="utf-8"))
-    colors = palette["categorical"]["coastal_mineral"]
-    cmap = LinearSegmentedColormap.from_list("slate_sand", palette["sequential"]["slate_sand"])
+    colors = palette["categorical"]["user_ember_v1"]
+    cmap = ListedColormap(build_palette(palette["sequential"]["user_ember_v1"]), name="user_ember_v1").with_extremes(bad="#999999")
     norm = Normalize(0, 1)
     plt.rcParams.update({"font.family":"DejaVu Sans", "font.size":10,
                          "text.color":palette["text"], "axes.labelcolor":palette["text"],
@@ -114,7 +115,7 @@ def main():
     records[-1]["paired_view"] = "07-slice-companion.png"
 
     # 04: analytic paths, not a claimed solution of a flow equation.
-    fig,ax=base("04  Spatial trajectories", "Muted category colors; direction and depth remain visible")
+    fig,ax=base("04  Spatial trajectories", "Category colors; direction and depth remain visible")
     t=np.linspace(0,2.6*np.pi,220)
     for index,radius in enumerate((.4,.65,.9)):
         z=np.linspace(0,2,len(t))
@@ -177,7 +178,7 @@ def main():
     font_path=Path("C:/Windows/Fonts/segoeui.ttf")
     font=ImageFont.truetype(str(font_path),28) if font_path.is_file() else ImageFont.load_default()
     small=ImageFont.truetype(str(font_path),17) if font_path.is_file() else ImageFont.load_default()
-    draw.text((40,20),"MUTED SCIENTIFIC 3D  /  SIX REPRODUCIBLE STUDIES",font=font,fill=palette["text"])
+    draw.text((40,20),"USER EMBER SCIENTIFIC 3D  /  SIX REPRODUCIBLE STUDIES",font=font,fill=palette["text"])
     draw.text((40,61),"All geometry and fields below are explicitly synthetic design examples.",font=small,fill="#53636D")
     for index,record in enumerate(records[:6]):
         with Image.open(out/record["path"]) as im:
@@ -187,7 +188,7 @@ def main():
     for i,color in enumerate(colors):
         x=700+i*75
         draw.rounded_rectangle((x,940,x+58,954),radius=6,fill=color)
-    draw.text((40,931),"Palette: slate / sage / sand / clay / mauve / ash",font=small,fill=palette["text"])
+    draw.text((40,931),"Palette: user_ember_v1; line styles distinguish categories",font=small,fill=palette["text"])
     sheet.save(out/"gallery.png")
     manifest={"data_origin":"synthetic_design_example","not_a_solution_to_reference_paper":True,
               "backend":"Matplotlib mplot3d Agg","versions":{"matplotlib":matplotlib.__version__,"numpy":np.__version__},

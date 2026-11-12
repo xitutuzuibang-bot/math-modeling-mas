@@ -406,7 +406,17 @@ def packet(root, role, selected, inputs, output, pipeline=None, run_root=None, r
         instructions += " Read the supplied reference_guides and apply only task-relevant lessons."
         if policy == 'standard':
             instructions += " Historical examples are neither official rules nor evidence for current results."
-    return {"reference_policy": policy, "role": role, "role_file": str(contained(root, agent["file"])),
+    palette_info = {}
+    if role in ("artist3d", "matlab_artist", "visual_reviewer"):
+        palette_path = contained(root, "templates/figures/palettes.json")
+        if str(root) not in sys.path:
+            sys.path.insert(0, str(root))
+        from tools.palette_contract import build_palette
+        anchors = json.loads(palette_path.read_text(encoding="utf-8"))["sequential"]["user_ember_v1"]
+        table_bytes = b"".join(struct.pack(">d", value) for row in build_palette(anchors) for value in row)
+        palette_info = {"palette_id": "user_ember_v1", "palette_sha256": hashlib.sha256(palette_path.read_bytes()).hexdigest(), "palette_table_sha256": hashlib.sha256(table_bytes).hexdigest(), "palette_path": str(palette_path)}
+        instructions += " Palette changes invalidate dependent figures and final PDF review."
+    return {"palette": palette_info, "reference_policy": policy, "role": role, "role_file": str(contained(root, agent["file"])),
             "reference_guides": guides,
             "protocol": str(protocol), "skills": selected_paths,
             "inputs": [str(p) for p in resolved_inputs], "output": str(out), "outline": str(outline) if outline else None,

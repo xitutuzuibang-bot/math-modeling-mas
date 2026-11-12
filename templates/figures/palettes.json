@@ -3,14 +3,81 @@
   "text": "#28343C",
   "grid": "#D8DEDD",
   "categorical": {
-    "coastal_mineral": ["#506E85", "#6B8F86", "#A98B67", "#AB756D", "#837A95", "#868E91"],
-    "sage_clay": ["#57796D", "#8D9B7C", "#B2A185", "#AC8176", "#747A8A"]
+    "coastal_mineral": [
+      "#506E85",
+      "#6B8F86",
+      "#A98B67",
+      "#AB756D",
+      "#837A95",
+      "#868E91"
+    ],
+    "sage_clay": [
+      "#57796D",
+      "#8D9B7C",
+      "#B2A185",
+      "#AC8176",
+      "#747A8A"
+    ],
+    "user_ember_v1": [
+      "#3F0A66",
+      "#7F1E6C",
+      "#B33359",
+      "#DB503B"
+    ]
   },
   "sequential": {
-    "slate_sand": ["#405F74", "#668A96", "#9DB6B2", "#C7CEBC", "#E5D6B2"]
+    "slate_sand": [
+      "#405F74",
+      "#668A96",
+      "#9DB6B2",
+      "#C7CEBC",
+      "#E5D6B2"
+    ],
+    "user_ember_v1": [
+      "#000000",
+      "#3F0A66",
+      "#7F1E6C",
+      "#B33359",
+      "#DB503B",
+      "#F47819",
+      "#FCA80D",
+      "#F6D847",
+      "#F9FCA0"
+    ]
   },
-  "diverging": {"slate_clay": ["#506E85", "#A1B6BD", "#EEF0E9", "#C8AAA1", "#9B6D68"]},
-  "rules": ["deep text on light background", "ordered luminance for sequential fields", "shared limits for comparable fields", "explicit midpoint for diverging maps", "add line/shape redundancy for categories", "inspect printed-size and grayscale", "not a claim of calibrated perceptual uniformity or accessibility certification"],
-  "sources": ["https://seaborn.pydata.org/tutorial/color_palettes.html", "https://matplotlib.org/stable/users/explain/colors/colormaps.html", "https://colorcet.holoviz.org/user_guide/index.html"],
-  "palette_status": "project-designed muted choices; review on actual output"
+  "diverging": {
+    "slate_clay": [
+      "#506E85",
+      "#A1B6BD",
+      "#EEF0E9",
+      "#C8AAA1",
+      "#9B6D68"
+    ]
+  },
+  "rules": [
+    "deep text on light background",
+    "ordered luminance for sequential fields",
+    "shared limits for comparable fields",
+    "explicit midpoint for diverging maps",
+    "add line/shape redundancy for categories",
+    "inspect printed-size and grayscale",
+    "not a claim of calibrated perceptual uniformity or accessibility certification"
+  ],
+  "sources": [
+    "https://seaborn.pydata.org/tutorial/color_palettes.html",
+    "https://matplotlib.org/stable/users/explain/colors/colormaps.html",
+    "https://colorcet.holoviz.org/user_guide/index.html"
+  ],
+  "palette_status": "user_ember_v1: nine evenly spaced samples from screenshot center column, bottom to top; sRGB linear, 256 samples; not a standard or perceptually uniform map",
+  "default_palette_id": "user_ember_v1",
+  "sampling": {
+    "image_dimensions_px": [
+      17,
+      355
+    ],
+    "column": "center",
+    "direction": "bottom to top",
+    "anchors": "9 equally spaced",
+    "source_sha256": "676ff431d0bb5348157c98f4fc6e9f2125249df94aa2b4ff29876753f139d5ca"
+  }
 }
