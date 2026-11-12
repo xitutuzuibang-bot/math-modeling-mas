@@ -257,10 +257,15 @@ def _check_paper_tables(paper_text, item, label, errors):
     normalized = " ".join(paper_text.split())
     for entry in item.get("table_checks", []):
         caption = " ".join(entry["caption"].split())
+        table_number = re.search(r"表\s*([1-9][0-9]*)", caption)
         found = False
         for match in re.finditer(re.escape(caption), normalized):
             tail = normalized[match.end():match.end() + entry.get("max_chars", 2500)]
-            next_table = re.search(r"表\s*[1-9][0-9]*\s", tail)
+            # A repeated continuation header belongs to this table, even when
+            # PDF extraction inserts whitespace between 续 and 表.
+            next_table = next((candidate for candidate in re.finditer(r"表\s*([1-9][0-9]*)\s", tail)
+                               if not (table_number and candidate.group(1) == table_number.group(1)
+                                       and tail[:candidate.start()].rstrip().endswith("续"))), None)
             if next_table:
                 tail = tail[:next_table.start()]
             numeric_cells = len(re.findall(r"(?<![\w.])\d+(?:\.\d+)?(?![\w.])", tail))

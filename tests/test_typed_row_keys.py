@@ -77,4 +77,22 @@ class TypedRowsTests(unittest.TestCase):
                 (root/'values.csv').write_text('date,value\n2030-02-01,'+value+'\n')
                 self.assertFalse(g.check_requirements(root,manifest)['passed'])
 
+class ContinuedTableTests(unittest.TestCase):
+    def test_continued_table_does_not_end_current_body(self):
+        item={'table_checks':[{'caption':'表 4 结果','row_labels':['起点','终点'],'min_numeric_cells':4}]}
+        for marker in ['续表4','续表 4','续 表 4']:
+            errors=[]
+            g._check_paper_tables('表 4 结果 起点 1.1 2.2 '+marker+' 指标 终点 3.3 4.4 表 5 别表',item,'paper',errors)
+            self.assertEqual(errors,[],marker)
+    def test_next_real_table_cannot_supply_missing_rows(self):
+        item={'table_checks':[{'caption':'表 4 结果','row_labels':['起点','终点'],'min_numeric_cells':4}]}
+        errors=[]
+        g._check_paper_tables('表 4 结果 起点 1.1 2.2 续表4 指标 表 5 别表 终点 3.3 4.4',item,'paper',errors)
+        self.assertTrue(errors)
+    def test_other_number_continuation_cannot_supply_missing_rows(self):
+        item={'table_checks':[{'caption':'表 4 结果','row_labels':['起点','终点'],'min_numeric_cells':4}]}
+        errors=[]
+        g._check_paper_tables('表 4 结果 起点 1.1 2.2 续表5 指标 终点 3.3 4.4',item,'paper',errors)
+        self.assertTrue(errors)
+
 if __name__=='__main__':unittest.main()
