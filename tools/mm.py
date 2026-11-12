@@ -6,6 +6,8 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
+from urllib.parse import unquote, urlsplit
 import struct
 import sys
 
@@ -197,6 +199,8 @@ def resolve_local_skill(skill_id, local_skill_roots):
     lock = Path(config['lock']).resolve()
     try:
         data = json.loads(lock.read_text(encoding='utf-8-sig'))
+        if data.get('schema_version') != 1:
+            raise ValueError('unsupported snapshot lock version')
         files = data['files']
         required = {'SKILL.md', 'references/default-requirements.md', 'references/audit-checklist.md',
                     'references/model-and-reproducibility.md', 'references/writing-review.md',
@@ -209,6 +213,32 @@ def resolve_local_skill(skill_id, local_skill_roots):
             path = (base / name).resolve()
             if not path.is_relative_to(base) or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
                 raise ValueError(f'missing or changed resource: {name}')
+        # Follow relative Markdown links and explicitly mentioned skill resource paths.
+        queue = ['SKILL.md']; visited = set()
+        while queue:
+            name = queue.pop()
+            if name in visited:
+                continue
+            visited.add(name)
+            path = (base / name).resolve()
+            if not path.is_relative_to(base) or name not in files or not path.is_file():
+                raise ValueError(f'unlocked referenced resource: {name}')
+            if path.suffix.lower() != '.md':
+                continue
+            content = path.read_text(encoding='utf-8-sig')
+            links = re.findall(r'!?\[[^\]]*\]\(([^)]+)\)', content)
+            codepaths = re.findall(r'`((?:references|scripts)/[^`\s]+)`', content)
+            for link, origin in [(x, path.parent) for x in links] + [(x, base) for x in codepaths]:
+                parsed = urlsplit(link.strip().split(' ', 1)[0])
+                if parsed.scheme or parsed.netloc or not parsed.path:
+                    continue
+                target = (origin / unquote(parsed.path)).resolve()
+                if not target.is_relative_to(base):
+                    raise ValueError(f'referenced resource outside snapshot: {link}')
+                relative = target.relative_to(base).as_posix()
+                if relative not in files or not target.is_file():
+                    raise ValueError(f'unlocked referenced resource: {relative}')
+                queue.append(relative)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise ValueError(f'dependency_missing: {skill_id}: {exc}') from exc
     return base / 'SKILL.md'

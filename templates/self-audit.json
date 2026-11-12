@@ -166,7 +166,82 @@
     "human_review": {
       "status": "pending",
       "evidence": ""
+    },
+    "outputs": {
+      "ledger": "",
+      "reports": [],
+      "manifest": ""
     }
   },
-  "artifacts": []
+  "artifacts": [],
+  "requirement_inventory": {
+    "path": "",
+    "snapshot_root": "",
+    "lock_path": "",
+    "lock_sha256": ""
+  },
+  "inputs": [
+    {
+      "kind": "paper",
+      "status": "unknown",
+      "reason": "",
+      "evidence": ""
+    },
+    {
+      "kind": "problem",
+      "status": "unknown",
+      "reason": "",
+      "evidence": ""
+    },
+    {
+      "kind": "attachments",
+      "status": "unknown",
+      "reason": "",
+      "evidence": ""
+    },
+    {
+      "kind": "code",
+      "status": "unknown",
+      "reason": "",
+      "evidence": ""
+    },
+    {
+      "kind": "results",
+      "status": "unknown",
+      "reason": "",
+      "evidence": ""
+    }
+  ],
+  "coverage": [
+    {
+      "kind": "paper",
+      "status": "unknown",
+      "reason": "",
+      "evidence": ""
+    },
+    {
+      "kind": "problem",
+      "status": "unknown",
+      "reason": "",
+      "evidence": ""
+    },
+    {
+      "kind": "attachments",
+      "status": "unknown",
+      "reason": "",
+      "evidence": ""
+    },
+    {
+      "kind": "code",
+      "status": "unknown",
+      "reason": "",
+      "evidence": ""
+    },
+    {
+      "kind": "results",
+      "status": "unknown",
+      "reason": "",
+      "evidence": ""
+    }
+  ]
 }
