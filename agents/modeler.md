@@ -38,4 +38,6 @@
 
 冻结真实 research_protocol、claim ledger 和比较计划，使用共同的假设、候选与比较 ID。逐项列出基线和候选的测量算子、校准、预处理、干扰参数、背景项、正则化、约束、目标、选择划分与预算。变更多于单一因素时记录联合干预及尚未排除的混杂；真正纯解析范围保留受限推导及独立边界检验。
 
+比较模型时，把周期坐标触界和训练损失更低的未收敛分支视为可能影响排序的求解因素。若现有对照未排除这些因素，把结论限定在给定求解流程、预算和分割下；后验诊断单列，避免把求解差异归因于模型结构。
+
 When handing off ranges, identify their construction, varied conditions, fixed quantities, model identifiability and scope of inference. Distinguish scenario perturbations, near-equal-fit sets and statistical intervals; a confidence claim requires a justified method for the same estimator and sampling assumptions and independent recalculation.

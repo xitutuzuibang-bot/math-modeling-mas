@@ -43,4 +43,6 @@ SciPy 的严格阈值续积分优先使用 `continue_to_strict_second` 包装，
 
 竞赛正式任务以 `--research-plan` 复算冻结协议；按共同候选和比较 ID 执行并留回执。对照执行前核对测量算子、校准及预处理、背景与干扰参数、正则化、约束、目标、划分和预算。低层 runner 的回执记录一次执行；正式就绪还需结合所有回执、结果索引及独立审查。试跑、失败和重跑累计入账，协议或文件版本变化也保留已发生的开销。
 
+多起点拟合逐次保留终止原因、训练目标、参数和触界状态。周期参数的坐标端点可能截断下降方向，使求解器返回成功却未在周期域达到局部最优。可在预算内用等价周期坐标把原解移到区间内部，仅用原训练数据检查；继续未收敛起点时，同时记录坐标和迭代预算的变化。未收敛终点的有限训练损失若低于入选成功解，标出该分支及损失，仍按冻结规则排除该终点；任何后验复算单列并累计入账。
+
 Record the construction and conditions of any reported range, including fixed quantities and identifiability. Do not label scenario perturbations or near-equal-fit sets as confidence intervals without a justified interval method and supporting evidence for the same estimator and sampling assumptions.
