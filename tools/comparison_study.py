@@ -119,6 +119,73 @@ def check_comparison_study(root: Path, study: dict, ledger: dict) -> dict:
         require(review.get('content_sha256') == review_digest(study), 'review content digest mismatch')
         require(review.get('ledger_sha256') == ledger_digest(ledger), 'review ledger digest mismatch')
 
+        # Opt-in audit binds declared runs, not the unknown search space.
+        if 'solver_branch_audit' in study:
+            audit = study['solver_branch_audit']
+            if not isinstance(audit, dict):
+                raise ValueError('solver_branch_audit must be an object')
+            require(kind != 'not_applicable', 'branch audit requires an actual study')
+            for field in ('candidate_id', 'objective', 'limitation'):
+                require(text(audit.get(field)), f'branch audit {field} is required')
+            if 'candidate_id' in study:
+                require(audit.get('candidate_id') == study.get('candidate_id'), 'branch candidate must match study candidate')
+            direction = audit.get('direction')
+            require(direction in ('min', 'max'), 'invalid branch objective direction')
+            def number(value):
+                return type(value) in (int, float) and math.isfinite(value)
+            tolerance = audit.get('tolerance')
+            valid_tolerance = number(tolerance) and tolerance >= 0
+            require(valid_tolerance, 'branch tolerance must be finite and nonnegative')
+            declared = strings(audit.get('declared_branch_ids'), 'declared branch ids')
+            scope = audit.get('reporting_scope')
+            require(scope in ('bounded', 'declared_branches_checked'), 'invalid branch reporting scope')
+            files(audit.get('evidence'), 'branch audit evidence', nonempty=True)
+            runs = audit.get('runs')
+            if not isinstance(runs, list) or not runs:
+                errors.append('branch runs must be a nonempty list')
+                runs = []
+            indexed_runs, successful, failed = {}, [], []
+            for run in runs:
+                if not isinstance(run, dict):
+                    errors.append('invalid branch run')
+                    continue
+                rid, bid, success = run.get('run_id'), run.get('branch_id'), run.get('success')
+                if not text(rid) or rid in indexed_runs:
+                    errors.append('branch run ids must be unique nonempty strings')
+                else:
+                    indexed_runs[rid] = run
+                require(text(bid) and bid in declared, 'run branch must be declared')
+                require(type(success) is bool, 'run success must be boolean')
+                value = run.get('objective')
+                require((value is None and success is False) or number(value), 'run objective must be finite when available')
+                if success is True and number(value):
+                    successful.append(run)
+                elif success is False and number(value):
+                    failed.append(run)
+            selected_id = audit.get('selected_run_id')
+            selected = indexed_runs.get(selected_id) if text(selected_id) else None
+            require(selected in successful if selected is not None else False, 'selected run must exist and succeed with finite objective')
+            if selected is not None and selected in successful and direction in ('min', 'max') and valid_tolerance:
+                sign = 1 if direction == 'min' else -1
+                chosen = sign * selected['objective']
+                require(all(chosen <= sign * r['objective'] + tolerance for r in successful), 'selected run is not best within tolerance')
+                if scope == 'declared_branches_checked':
+                    require(all(r.get('objective') is not None for r in runs if isinstance(r, dict) and r.get('success') is False), 'failed runs with unknown objective require bounded scope')
+                    require(set(declared) <= {r['branch_id'] for r in successful}, 'declared branches lack successful runs')
+                    require(all(sign * r['objective'] >= chosen - tolerance for r in failed), 'unresolved better failed objective')
+                if 'previous_objective' in audit:
+                    previous = audit['previous_objective']
+                    require(number(previous), 'previous objective must be finite')
+                    if number(previous) and sign * previous - chosen > tolerance:
+                        followup = audit.get('followup')
+                        require(isinstance(followup, dict) and followup.get('status') in ('reassessed', 'restricted')
+                                and text(followup.get('explanation')), 'improvement requires reassessed or restricted comparison followup')
+            elif 'previous_objective' in audit:
+                require(number(audit['previous_objective']), 'previous objective must be finite')
+            followup = audit.get('followup')
+            require(isinstance(followup, dict) and followup.get('status') in ('reassessed', 'restricted', 'pending', 'unchanged')
+                    and text(followup.get('explanation')), 'branch followup status and explanation required')
+
         # Optional, explicitly declared estimator comparison. The enclosing review
         # digest and existing file validator bind the entire extension.
         if 'estimator_disagreement' in study:
@@ -220,7 +287,8 @@ def check_comparison_study(root: Path, study: dict, ledger: dict) -> dict:
     except (TypeError, ValueError, OverflowError, OSError, RecursionError) as exc:
         errors.append(f'invalid comparison study: {exc}')
     return {'passed': not errors, 'errors': errors, 'semantic_truth_certified': False,
-            'estimator_disagreement_checked': not errors and isinstance(study, dict) and 'estimator_disagreement' in study}
+            'estimator_disagreement_checked': not errors and isinstance(study, dict) and 'estimator_disagreement' in study,
+            'solver_branch_audit_checked': not errors and isinstance(study, dict) and 'solver_branch_audit' in study}
 
 
 def check_execution_binding(root, study, protocol, receipts):

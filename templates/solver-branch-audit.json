@@ -1,0 +1,13 @@
+{
+  "candidate_id": "replace-candidate",
+  "objective": "replace-common-objective-and-units",
+  "direction": "min",
+  "tolerance": 0.0,
+  "declared_branch_ids": ["replace-branch"],
+  "runs": [{"run_id": "replace-run", "branch_id": "replace-branch", "success": true, "objective": 0.0}],
+  "selected_run_id": "replace-run",
+  "reporting_scope": "bounded",
+  "limitation": "replace-scope-limitation",
+  "followup": {"status": "pending", "explanation": "replace-followup"},
+  "evidence": [{"path": "replace-relative-path", "sha256": "replace-sha256"}]
+}
