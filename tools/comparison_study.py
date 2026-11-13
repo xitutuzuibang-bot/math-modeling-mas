@@ -119,6 +119,76 @@ def check_comparison_study(root: Path, study: dict, ledger: dict) -> dict:
         require(review.get('content_sha256') == review_digest(study), 'review content digest mismatch')
         require(review.get('ledger_sha256') == ledger_digest(ledger), 'review ledger digest mismatch')
 
+        # Optional, explicitly declared estimator comparison. The enclosing review
+        # digest and existing file validator bind the entire extension.
+        if 'estimator_disagreement' in study:
+            ext = study['estimator_disagreement']
+            if not isinstance(ext, dict):
+                raise ValueError('estimator_disagreement must be an object')
+            require(kind != 'not_applicable', 'estimator disagreement requires an actual study')
+            estimators = ext.get('estimators')
+            fields = ('identity', 'estimand', 'unit', 'observation_set', 'mask',
+                      'preprocessing_weighting', 'calibration', 'objective',
+                      'nuisance_parameters', 'aggregation')
+            valid_pair = isinstance(estimators, list) and len(estimators) == 2 and all(isinstance(e, dict) for e in estimators)
+            require(valid_pair, 'two estimator records required')
+            def finite_number(value):
+                return type(value) in (int, float) and math.isfinite(value)
+            if valid_pair:
+                for index, estimator in enumerate(estimators):
+                    for field in fields:
+                        require(text(estimator.get(field)), f'estimator {index + 1} {field} is required')
+                    require(finite_number(estimator.get('estimate')), f'estimator {index + 1} estimate must be finite numeric')
+                require(estimators[0].get('identity') != estimators[1].get('identity'), 'estimator identities must differ')
+                require(estimators[0].get('unit') == estimators[1].get('unit'), 'estimator units must match for a difference')
+            difference, tolerance = ext.get('difference'), ext.get('tolerance')
+            valid_numbers = (valid_pair and all(finite_number(e.get('estimate')) for e in estimators)
+                             and finite_number(difference) and finite_number(tolerance) and tolerance >= 0)
+            require(valid_numbers, 'difference and nonnegative tolerance must be finite numeric')
+            if valid_numbers:
+                require(abs((estimators[1]['estimate'] - estimators[0]['estimate']) - difference) <= tolerance,
+                        'difference must equal second estimate minus first within tolerance')
+            for field in ('comparison_basis', 'limitations', 'conclusion_scope'):
+                require(text(ext.get(field)), f'estimator disagreement {field} is required')
+            interpretation = ext.get('interpretation')
+            require(interpretation in ('descriptive', 'absolute_accuracy'), 'invalid disagreement interpretation')
+            ident = ext.get('identifiability')
+            require(ident in ('identified', 'unresolved', 'nonidentifiable'), 'invalid identifiability')
+            scope = ext.get('simulation_scope')
+            require(scope in ('model_internal_closure', 'model_mismatch', 'external_validation'), 'invalid simulation scope')
+            files(ext.get('evidence'), 'disagreement evidence', nonempty=True)
+            explanations = ext.get('explanations')
+            if not isinstance(explanations, list) or not explanations:
+                errors.append('competing explanations required')
+                explanations = []
+            for explanation in explanations:
+                if not isinstance(explanation, dict):
+                    errors.append('invalid competing explanation')
+                    continue
+                require(text(explanation.get('explanation')), 'explanation text required')
+                require(explanation.get('status') in ('supported', 'rejected', 'unresolved'), 'invalid explanation status')
+                files(explanation.get('evidence'), 'explanation evidence', nonempty=True)
+            reference = ext.get('external_reference')
+            if reference is not None:
+                if not isinstance(reference, dict):
+                    errors.append('external reference must be an object or null')
+                else:
+                    files(reference.get('evidence'), 'external reference evidence', nonempty=True)
+                    require(type(reference.get('compatible_contract')) is bool, 'reference compatible_contract must be boolean')
+                    require(text(reference.get('basis')), 'reference compatibility basis required')
+            if scope == 'external_validation':
+                require(isinstance(reference, dict) and reference.get('compatible_contract') is True,
+                        'external validation requires a compatible bound external reference')
+            if interpretation == 'absolute_accuracy':
+                require(scope == 'external_validation', 'absolute accuracy requires external validation')
+                require(ident == 'identified', 'absolute accuracy requires identified estimand')
+                require(all(isinstance(e, dict) and e.get('status') != 'unresolved' for e in explanations) and bool(explanations),
+                        'absolute accuracy cannot leave explanations unresolved')
+                require(isinstance(reference, dict) and reference.get('compatible_contract') is True,
+                        'absolute accuracy requires compatible external reference')
+                if valid_pair:
+                    require(all(estimators[0].get(k) == estimators[1].get(k) for k in ('estimand', 'unit', 'observation_set', 'mask', 'calibration')),
+                            'absolute accuracy requires compatible estimator observation, estimand and calibration contracts')
         if kind == 'not_applicable':
             require(text(study.get('reason')), 'not_applicable requires a reason')
         elif kind in ('single_factor', 'joint_intervention', 'observational'):
@@ -149,7 +219,8 @@ def check_comparison_study(root: Path, study: dict, ledger: dict) -> dict:
             strings(study.get('unresolved_confounders'), 'unresolved_confounders', nonempty=kind == 'joint_intervention')
     except (TypeError, ValueError, OverflowError, OSError, RecursionError) as exc:
         errors.append(f'invalid comparison study: {exc}')
-    return {'passed': not errors, 'errors': errors, 'semantic_truth_certified': False}
+    return {'passed': not errors, 'errors': errors, 'semantic_truth_certified': False,
+            'estimator_disagreement_checked': not errors and isinstance(study, dict) and 'estimator_disagreement' in study}
 
 
 def check_execution_binding(root, study, protocol, receipts):

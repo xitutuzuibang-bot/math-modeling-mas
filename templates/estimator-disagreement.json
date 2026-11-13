@@ -1,0 +1,17 @@
+{
+  "estimators": [
+    {"identity": null, "estimate": null, "estimand": null, "unit": null, "observation_set": null, "mask": null, "preprocessing_weighting": null, "calibration": null, "objective": null, "nuisance_parameters": null, "aggregation": null},
+    {"identity": null, "estimate": null, "estimand": null, "unit": null, "observation_set": null, "mask": null, "preprocessing_weighting": null, "calibration": null, "objective": null, "nuisance_parameters": null, "aggregation": null}
+  ],
+  "difference": null,
+  "tolerance": null,
+  "comparison_basis": null,
+  "interpretation": "descriptive",
+  "identifiability": "unresolved",
+  "explanations": [{"explanation": null, "status": "unresolved", "evidence": []}],
+  "simulation_scope": "model_internal_closure",
+  "limitations": null,
+  "conclusion_scope": null,
+  "evidence": [],
+  "external_reference": null
+}
