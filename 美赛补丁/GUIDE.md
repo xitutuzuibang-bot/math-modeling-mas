@@ -37,6 +37,8 @@ python -B "$patchRoot/tools/shuwei.py" packet research --base $baseRoot --run-ro
 
 把 [英文模板](templates/shuwei-paper.tex) 的副本放在运行目录。大纲、正文、摘要和复核角色可按 [差异说明](workflows/shuwei-overlay.md) 选择写作与版面建议，图件按 [图表指南](docs/figure-guidelines.md) 编排。两份材料通过原任务包传递，适用赛事规则以已核验原件和 profile 为准。源文件、编译输出及日志均留在该次运行。由独立审查人员检查最终 PDF、数值和图件。
 
+在原写作和审查流程中，可按[论证深度复核](workflows/shuwei-overlay.md#论证深度复核)对最终稿的核心主张回查题意条件、关键推理、实际验证与解释范围。任务包引用已绑定的差异说明，供大纲、写作和审阅角色使用。
+
 ```powershell
 python -B "$patchRoot/tools/shuwei.py" format --run-root $runRoot --spec evidence/official-format.json --output evidence/format-review-01.json
 python -B "$patchRoot/tools/shuwei.py" review --base $baseRoot --run-root $runRoot --manifest evidence/delivery-gates.json --output evidence/first-draft-review-01.json
