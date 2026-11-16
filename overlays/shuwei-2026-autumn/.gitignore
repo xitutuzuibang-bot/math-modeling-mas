@@ -1,0 +1,5 @@
+/requirements/sources/*.pdf
+/requirements/sources/*.zip
+/runs/
+__pycache__/
+*.py[cod]
