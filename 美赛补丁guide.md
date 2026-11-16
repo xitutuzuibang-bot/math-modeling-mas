@@ -19,6 +19,11 @@ $patchRoot = Join-Path $workspaceRoot '美赛补丁'
 $runRoot = Join-Path $workspaceRoot '测试封存/美赛补丁/runs/my-training'
 git -C $baseRoot status --short --branch
 python -m pip install -r "$baseRoot/requirements-quality.txt"
+```
+
+路径设置完成后，按 [原件导入说明](美赛补丁/requirements/sources/SOURCE-SETUP.md) 校验并导入原件，再初始化。
+
+```powershell
 python -B "$patchRoot/tools/shuwei.py" init --base $baseRoot --run-root $runRoot
 ```
 
