@@ -1,0 +1,34 @@
+# 美赛补丁接手指南
+
+`美赛补丁/` 当前提供**数维杯 2026 年秋季赛**英文训练适配。目录名沿用项目命名，当前支持范围为上述赛季。
+
+1. **先接手主系统。** 按 [主系统接手指南](主系统guide.md) 读取协议、确认宿主能力并查看已有运行。补丁加载主系统的角色、技能、研究和审计流程。
+2. **读取赛事差异。** 对照 [训练差异](美赛补丁/workflows/shuwei-overlay.md)、[赛季规则](美赛补丁/profiles/shuwei-2026-autumn.json) 与 [宿主模型配置](美赛补丁/config/host-model-policy.json)。按 [官方原件导入说明](美赛补丁/requirements/sources/SOURCE-SETUP.md) 准备全部五份冻结原件。导入前核对 SHA-256，缺少原件时保留来源门的失败并向组织方或团队资料管理员取得相应版本。
+3. **识别当前检出。** 两包在仓库中是兄弟目录。适配器核对 Git 工作树、主系统子树、文件和技能锁。当前布局用原主系统提交 `f98e36cf40d194c49c636689bb75234f2fc19424` 的完整内容树，运行记录同时保存真实 HEAD 和系统子树。独立的旧版主系统根检出仍可作为基础，使用原提交和清洁工作树。
+
+## 初始化新训练
+
+从指南所在仓库根运行，使用 Python 3.11 或更新版本和 Git。运行根 `测试封存/` 从 Git 忽略，训练资料留在该运行。
+
+```powershell
+$repoRoot = (git rev-parse --show-toplevel).Trim()
+$baseRoot = Join-Path $repoRoot '主系统'
+$patchRoot = Join-Path $repoRoot '美赛补丁'
+$runRoot = Join-Path $repoRoot '测试封存/美赛补丁/runs/my-training'
+python -m pip install -r "$baseRoot/requirements-quality.txt"
+python -B "$patchRoot/tools/shuwei.py" init --base $baseRoot --run-root $runRoot
+```
+
+把本次官方题面和完整附件放进运行的 `inputs/`，登记真实来源和哈希，将 `{"task_phase":"exploratory"}` 写入 `inputs/research-context.json`。将下方题面路径改为实际文件。
+
+```powershell
+python -B "$patchRoot/tools/shuwei.py" packet research --base $baseRoot --run-root $runRoot --input inputs/problem.pdf --output drafts/intake-01 --context-json "$runRoot/inputs/research-context.json"
+```
+
+生成任务包后按宿主模型配置实际分派，记录任务、执行回执、重试、累计计算秒数和代理时长。冻结盲解成果之前，参考材料限官方题面、数据、适用规则和通用方法。团队如授权外部对照，先冻结盲解稿，再单独记录对照来源、版本与结果。按每道题的证据选择模型、结构和图表。
+
+## 成稿、恢复和证据
+
+读取 [补丁命令与路径](美赛补丁/GUIDE.md)、[英文模板](美赛补丁/templates/shuwei-paper.tex)、[图表指南](美赛补丁/docs/figure-guidelines.md) 与 [版式证据字段](美赛补丁/docs/layout-evidence.md)。按实际研究证据完成研究交接、大纲、正文、摘要和独立审查。适配器 `format` 核对 PDF 与已签署的逐页版式证据，`review` 汇总训练初稿的团队阅读门槛。正式参赛的核心建模与求解、注册队号、签名和终审按赛事规定由队员完成。
+
+恢复已有运行时先比对状态中的基础路径、提交、配置和规则来源，再读取原累计回执、审查报告和代理计时账本。旧布局运行按其原检出目录和锁继续；搬迁或更新后先复核受影响证据并走原失效流程，再继续出包。

@@ -7,7 +7,7 @@ from pathlib import Path, PureWindowsPath
 import re
 import stat
 
-from .base_bridge import PATCH_ROOT, load_base_module, verify_base
+from .base_bridge import PATCH_ROOT, SYSTEM_DIRECTORY, load_base_module, verify_base
 from .shuwei_pdf_evidence import reconcile_layout, reviewed_non_prose, span_key
 
 
@@ -519,7 +519,10 @@ def check_pdf(run_root: Path, spec: dict, profile: dict, *, base_root: Path | No
     """
     result = {"errors": [], "pending_checks": [], "applied_rules": []}
     try:
-        base = Path(base_root) if base_root is not None else PATCH_ROOT.parent / "math-modeling-mas-github"
+        if base_root is None:
+            sibling = PATCH_ROOT.parent / SYSTEM_DIRECTORY
+            base_root = sibling if sibling.exists() else PATCH_ROOT.parent / "math-modeling-mas-github"
+        base = Path(base_root)
         _check_pdf(Path(run_root).resolve(), base, spec, profile, result)
     except (AttributeError, ImportError, IndexError, KeyError, OSError, OverflowError, RuntimeError,
             TypeError, ValueError) as exc:

@@ -14,8 +14,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 EXPECTED_COMMIT = 'f98e36cf40d194c49c636689bb75234f2fc19424'
+EXPECTED_SYSTEM_TREE = '9b8a4d4e160c40cbd65431ff085286b851f1f1df'
 EXPECTED_FILE_LOCK = '500b9450b943acd4f1f8a4bee70923ee532a00173f5b867f22a673caa1f53c36'
 EXPECTED_SKILL_LOCK = 'c750f52ad52c618d06b324405b7c3ae5dcc9a5f663fb53c0b4b36fffb794775c'
+SYSTEM_DIRECTORY = '主系统'
 PATCH_ROOT = Path(__file__).resolve().parents[1]
 RUNS_ROOT = PATCH_ROOT.parent / '测试封存' / PATCH_ROOT.name / 'runs'
 CASE_RUNS_ROOT = PATCH_ROOT.parent / '测试封存/历史试验场/01-赛题训练/数维杯补丁/runs'
@@ -71,8 +73,8 @@ def load_base_module(base_root: Path, name: str):
     return importlib.import_module(f'{prefix}.{name}')
 
 
-def verify_base(base_root: Path, expected_commit: str = EXPECTED_COMMIT) -> dict:
-    result = {'passed': False, 'commit': None, 'file_lock_sha256': None,
+def verify_base(base_root: Path, expected_commit: str | None = None) -> dict:
+    result = {'passed': False, 'commit': None, 'system_tree': None, 'file_lock_sha256': None,
               'skill_lock_sha256': None, 'errors': []}
     try:
         base_root = safe_resolve(base_root, must_exist=True)
@@ -83,8 +85,20 @@ def verify_base(base_root: Path, expected_commit: str = EXPECTED_COMMIT) -> dict
                 raise ValueError(proc.stderr.strip() or 'base git check failed')
             return proc.stdout.strip()
         result['commit'] = git('rev-parse', 'HEAD')
-        if result['commit'] != expected_commit or expected_commit != EXPECTED_COMMIT:
-            raise ValueError('base commit differs from reviewed pin')
+        if expected_commit is not None and result['commit'] != expected_commit:
+            raise ValueError('base commit differs from the run pin')
+        git_root = safe_resolve(Path(git('rev-parse', '--show-toplevel')), must_exist=True)
+        if base_root == git_root:
+            if result['commit'] != EXPECTED_COMMIT:
+                raise ValueError('legacy base commit differs from reviewed pin')
+            tree_ref = 'HEAD^{tree}'
+        elif base_root == git_root / SYSTEM_DIRECTORY:
+            tree_ref = f'HEAD:{SYSTEM_DIRECTORY}'
+        else:
+            raise ValueError('base must use the reviewed root or system directory layout')
+        result['system_tree'] = git('rev-parse', tree_ref)
+        if result['system_tree'] != EXPECTED_SYSTEM_TREE:
+            raise ValueError('base system tree differs from reviewed pin')
         if git('status', '--porcelain', '--untracked-files=normal'):
             raise ValueError('base working tree is not clean; review changes before reuse')
         for field, relative, expected in (
@@ -164,7 +178,8 @@ def init_run(base_root: Path, patch_root: Path, run_root: Path, profile: dict) -
         'profile_id': profile['profile_id'], 'profile_path': str(profile_path),
         'profile_sha256': sha256(profile_path), 'overlay_path': str(overlay),
         'overlay_sha256': sha256(overlay), 'base_root': str(base),
-        'base_commit': verification['commit'], 'file_lock_sha256': verification['file_lock_sha256'],
+        'base_commit': verification['commit'], 'base_system_tree': verification['system_tree'],
+        'file_lock_sha256': verification['file_lock_sha256'],
         'skill_lock_sha256': verification['skill_lock_sha256'],
         'created_at': datetime.now(timezone.utc).isoformat(),
         'draft_stop_stage': 'audit', 'max_parallel_agents': 3,
@@ -209,13 +224,21 @@ def check_run_binding(run_root: Path, profile_path: Path, overlay_path: Path,
     source_check = check_profile(profile, PATCH_ROOT / 'requirements/sources')
     if not source_check['passed']:
         raise ValueError('invalid sources: ' + '; '.join(source_check['errors']))
-    expected = {'base_commit': EXPECTED_COMMIT,
+    bound_base = pin.get('base_root')
+    bound_commit = pin.get('base_commit')
+    if not isinstance(bound_base, str) or not isinstance(bound_commit, str) or not bound_base or not bound_commit:
+        raise ValueError('run lacks an exact base path and commit pin')
+    base, _, _ = _paths(Path(bound_base) if base_root is None else base_root, PATCH_ROOT, run)
+    verification = verify_base(base, expected_commit=bound_commit)
+    if not verification['passed']:
+        raise ValueError('invalid base: ' + '; '.join(verification['errors']))
+    expected = {'base_commit': verification['commit'], 'base_root': str(base),
                 'file_lock_sha256': EXPECTED_FILE_LOCK, 'skill_lock_sha256': EXPECTED_SKILL_LOCK,
                 'profile_sha256': sha256(profile_path), 'overlay_sha256': sha256(overlay),
                 'source_index_sha256': source_check['source_index_sha256'],
                 **adaptation_refs(PATCH_ROOT)}
-    if base_root is not None:
-        expected['base_root'] = str(safe_resolve(base_root, must_exist=True))
+    if bound_commit != EXPECTED_COMMIT or 'base_system_tree' in pin:
+        expected['base_system_tree'] = verification['system_tree']
     if any(pin.get(key) != value for key, value in expected.items()):
         raise ValueError('run pin differs from retained base/profile/overlay/sources or adaptation files; invalidate and review first')
     if state.get('reference_policy') != 'official_and_methods' or state.get('mode') != 'training':
@@ -235,9 +258,6 @@ def make_packet(base_root: Path, run_root: Path, profile_path: Path, overlay_pat
     if overlay != (patch / 'workflows/shuwei-overlay.md').resolve():
         raise ValueError('overlay must be the retained Shuwei workflow delta')
     pins = check_run_binding(run, profile_path, overlay, base)['patch_context']
-    verified = verify_base(base)
-    if not verified['passed']:
-        raise ValueError('invalid base: ' + '; '.join(verified['errors']))
     for relative in [*inputs, output]:
         if Path(relative).is_absolute() or not (run / relative).resolve().is_relative_to(run):
             raise ValueError('task input/output escapes run root')
@@ -255,7 +275,8 @@ def make_packet(base_root: Path, run_root: Path, profile_path: Path, overlay_pat
     packet['competition_overlay'] = {
         'profile_id': profile['profile_id'], 'profile_path': str(Path(profile_path).resolve()),
         'profile_sha256': sha256(profile_path), 'overlay_path': str(overlay),
-        'overlay_sha256': sha256(overlay), 'base_commit': EXPECTED_COMMIT,
+        'overlay_sha256': sha256(overlay), 'base_commit': pins['base_commit'],
+        'base_system_tree': EXPECTED_SYSTEM_TREE,
         'figure_guidelines': pins['figure_guidelines'],
         'instructions': 'Read this competition delta after the original role and protocol; '
                         'read the English figure guidelines after any base figure defaults; '

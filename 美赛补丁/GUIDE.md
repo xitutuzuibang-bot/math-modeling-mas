@@ -4,15 +4,11 @@
 
 ## 安装
 
-使用 Python 3.11 或更新版本和 Git。在同一工作目录下分别检出基础系统和补丁发行分支。基础系统固定在下方提交，保持工作树清洁。补丁、训练输入和输出都在基础检出目录外。
+使用 Python 3.11 或更新版本和 Git。当前仓库检出已在同级目录提供主系统和补丁，基础工作区保持清洁。先从 [美赛补丁入口](../美赛补丁guide.md) 确认范围与前置条件，再在仓库根运行以下命令。
 
 ```powershell
-$repo = 'https://github.com/xitutuzuibang-bot/math-modeling-mas.git'
-git clone $repo modeling-base
-git -C modeling-base switch --detach f98e36cf40d194c49c636689bb75234f2fc19424
-git clone --branch feat/shuwei-2026-autumn $repo modeling-overlays
-$baseRoot = (Resolve-Path modeling-base).Path
-$patchRoot = (Resolve-Path modeling-overlays/overlays/shuwei-2026-autumn).Path
+$baseRoot = (Resolve-Path './主系统').Path
+$patchRoot = (Resolve-Path './美赛补丁').Path
 python -m pip install -r "$baseRoot/requirements-quality.txt"
 ```
 
@@ -20,10 +16,10 @@ python -m pip install -r "$baseRoot/requirements-quality.txt"
 
 ## 初始化训练
 
-新运行处于入题阶段。以下路径按发布目录布局生成，位于 `modeling-overlays/overlays/测试封存/`，Git 会忽略该运行区。将 `my-training` 改成这次训练的名称。
+新运行处于入题阶段，Git 会忽略仓库根的 `测试封存/`。将 `my-training` 改成这次训练的名称。
 
 ```powershell
-$runRoot = Join-Path (Split-Path -Parent $patchRoot) '测试封存/shuwei-2026-autumn/runs/my-training'
+$runRoot = Join-Path (Split-Path -Parent $patchRoot) '测试封存/美赛补丁/runs/my-training'
 python -B "$patchRoot/tools/shuwei.py" init --base $baseRoot --run-root $runRoot
 ```
 
