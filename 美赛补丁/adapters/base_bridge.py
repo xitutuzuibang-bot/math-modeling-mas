@@ -148,11 +148,14 @@ def _checked_profile(profile_path: Path, patch_root: Path, supplied: dict | None
     return data
 
 
-def adaptation_refs(patch_root: Path) -> dict:
-    """Bind the host dispatch configuration and English figure guidance by content."""
+def adaptation_refs(patch_root: Path, *, include_english_style: bool = True) -> dict:
+    """Bind the applicable host configuration and English guidance by content."""
+    files = {'host_model_policy': 'config/host-model-policy.json',
+             'figure_guidelines': 'docs/figure-guidelines.md'}
+    if include_english_style:
+        files['english_academic_style'] = 'skills/english-academic-style/SKILL.md'
     refs = {}
-    for key, relative in (('host_model_policy', 'config/host-model-policy.json'),
-                          ('figure_guidelines', 'docs/figure-guidelines.md')):
+    for key, relative in files.items():
         path = safe_resolve(patch_root / relative, must_exist=True)
         refs[key] = {'path': str(path), 'sha256': sha256(path)}
     return refs
@@ -236,7 +239,7 @@ def check_run_binding(run_root: Path, profile_path: Path, overlay_path: Path,
                 'file_lock_sha256': EXPECTED_FILE_LOCK, 'skill_lock_sha256': EXPECTED_SKILL_LOCK,
                 'profile_sha256': sha256(profile_path), 'overlay_sha256': sha256(overlay),
                 'source_index_sha256': source_check['source_index_sha256'],
-                **adaptation_refs(PATCH_ROOT)}
+                **adaptation_refs(PATCH_ROOT, include_english_style='english_academic_style' in pin)}
     if bound_commit != EXPECTED_COMMIT or 'base_system_tree' in pin:
         expected['base_system_tree'] = verification['system_tree']
     if any(pin.get(key) != value for key, value in expected.items()):
@@ -283,4 +286,12 @@ def make_packet(base_root: Path, run_root: Path, profile_path: Path, overlay_pat
                         'keep original research gates and stop first draft at audit, before human feedback.',
     }
     packet['host_model_policy'] = pins['host_model_policy']
+    if role == 'style_editor' and 'english_academic_style' in pins:
+        style_skill = pins['english_academic_style']
+        packet['competition_overlay']['english_academic_style'] = style_skill
+        packet['instructions'] += (
+            f" After the original role and skills, read {style_skill['path']} and apply it "
+            "to the English manuscript in this style-editor pass. Record the skill as a reference "
+            "actually read in the original style-pass.json."
+        )
     return packet
