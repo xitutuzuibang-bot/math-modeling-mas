@@ -39,4 +39,6 @@ python -B "$patchRoot/tools/shuwei.py" packet research --base $baseRoot --run-ro
 
 读取 [补丁命令与路径](美赛补丁/GUIDE.md)、[英文模板](美赛补丁/templates/shuwei-paper.tex)、[图表指南](美赛补丁/docs/figure-guidelines.md) 与 [版式证据字段](美赛补丁/docs/layout-evidence.md)。任务包中的 [差异说明](美赛补丁/workflows/shuwei-overlay.md) 和图表指南为大纲、正文、摘要和复核提供按证据选用的写法与呈现建议，适用规则以当届原件和已核实的 profile 为准。适配器 `format` 核对 PDF 与已签署的逐页版式证据，`review` 汇总训练初稿的团队阅读门槛。正式参赛的核心建模与求解、注册队号、签名和终审按赛事规定由队员完成。
 
+在写作和独立审阅中，可用[论证深度复核](美赛补丁/workflows/shuwei-overlay.md#论证深度复核)回查核心结论的依据。初稿或重要修订中的推导、验证与解释缺口按实际证据补足。
+
 恢复已有运行时先比对状态中的基础路径、提交、规则来源、配置和指导文件哈希，再读取原累计回执、审查报告和代理计时账本。旧状态仍绑定原路径和版本。旧路径退役或要使用更新的指导时，在独立派生运行中复核受影响证据、重新绑定并走原失效流程，保留原冻结状态和累计记录。
