@@ -35,7 +35,7 @@ python -B "$patchRoot/tools/shuwei.py" packet research --base $baseRoot --run-ro
 
 ## 编译和检查
 
-把 [英文模板](templates/shuwei-paper.tex) 的副本放在运行目录，按 [图表指南](docs/figure-guidelines.md) 编排图文。源文件、编译输出及日志均留在该次运行。由独立审查人员检查最终 PDF、数值和图件。
+把 [英文模板](templates/shuwei-paper.tex) 的副本放在运行目录。大纲、正文、摘要和复核角色可按 [差异说明](workflows/shuwei-overlay.md) 选择写作与版面建议，图件按 [图表指南](docs/figure-guidelines.md) 编排。两份材料通过原任务包传递，适用赛事规则以已核验原件和 profile 为准。源文件、编译输出及日志均留在该次运行。由独立审查人员检查最终 PDF、数值和图件。
 
 ```powershell
 python -B "$patchRoot/tools/shuwei.py" format --run-root $runRoot --spec evidence/official-format.json --output evidence/format-review-01.json
@@ -46,7 +46,7 @@ python -B "$patchRoot/tools/shuwei.py" review --base $baseRoot --run-root $runRo
 
 原版式 v3 证据继续绑定 PDF 哈希、页界与逐页审阅。数学字形和已放置图件标签须以 `shuwei_non_prose_spans` 逐项绑定。旧 `shuwei_figure_regions` 文件需重签并迁移。 [版式证据字段](docs/layout-evidence.md)
 
-运行绑定基础版本、规则索引、profile、差异说明、图表指南和宿主配置。变更绑定前复核受影响证据并走原系统的失效机制。参见 [交接摘要](state/handoff.md) 与 [复用清单](docs/reuse-map.md)。
+运行绑定基础版本、规则索引、profile、差异说明、图表指南和宿主配置。写作与图表建议随差异说明和图表指南按内容哈希绑定。旧运行可保留原冻结版本，使用新指导时先在独立派生运行中复核并按原失效机制重新绑定。参见 [交接摘要](state/handoff.md) 与 [复用清单](docs/reuse-map.md)。
 
 ## 回归测试
 
