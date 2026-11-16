@@ -1,0 +1,45 @@
+{
+  "schema_version": 2,
+  "sources": {
+    "R": {
+      "filename": "competition-rules-2026-autumn.pdf",
+      "original_filename": "2026年第十二届数维杯全国大学生数学建模挑战赛(秋季赛）参赛规则.pdf",
+      "sha256": "969ac038b6f9ea87f48e4efacffaf88a6e402a9f0f5a1dcbec9e68b8876ec5f3",
+      "scope": "2026年秋季赛参赛及评阅规则、时间、提交渠道和原创性规定",
+      "acquisition": "participant_copy"
+    },
+    "F": {
+      "filename": "paper-format-2026-autumn.pdf",
+      "original_filename": "2026年第十二届数维杯全国大学生数学建模挑战赛（秋季赛）论文格式规范.pdf",
+      "sha256": "70f7b7b0b6c695d9c202cd0f06110a872fc428e1151c7491d925af77e8d6e257",
+      "scope": "2026年秋季赛论文格式与提交规范",
+      "acquisition": "participant_copy"
+    },
+    "C": {
+      "filename": "competition-charter-2026-09.pdf",
+      "original_filename": "数维杯全国大学生数学建模挑战赛章程（2026年9月修订）.pdf",
+      "sha256": "a0aff5c181ddb6f3871b8af515c18781d8d789186f3ed5e4dad4686964188c7c",
+      "scope": "2026年9月修订章程，涵盖赛季、参赛诚信、权利及公示",
+      "acquisition": "participant_copy"
+    },
+    "AI": {
+      "filename": "official-ai-rules-2026.pdf",
+      "original_filename": "数维杯全国大学生数学建模挑战赛人工智能工具使用规定（2026年修订）.pdf",
+      "url": "https://www.nmmcm.org.cn/static/upload/file/20261112/1794456560134480.pdf",
+      "notice_url": "https://www.nmmcm.org.cn/News/220.html",
+      "published_on": "2026-11-12",
+      "effective_from": "2026-11-11",
+      "sha256": "6721bbc102e4f1ab4883e883ca620a7601d09d158063fa763bbb6a92c69e6c22",
+      "scope": "2026年秋季赛及以后各赛季的AI工具使用规定"
+    },
+    "T": {
+      "filename": "official-template-2026.zip",
+      "original_filename": "2026年第十二届数维杯全国大学生数学建模挑战赛（秋季赛）LaTeX模版.zip",
+      "url": "https://www.nmmcm.org.cn/static/upload/file/20261110/1794283053145164.zip",
+      "notice_url": "https://www.nmmcm.org.cn/News/218.html",
+      "published_on": "2026-11-10",
+      "sha256": "53652fc1e88444ce9eeeebae9ed6e038d7c8e2a9517465667c6b5c72f28b1a3f",
+      "scope": "2026年秋季赛LaTeX排版与页码行为参考，示例内容不属于赛题求解材料"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "phase": "historical_training_draft_ready_for_team_reading",
+  "base_commit": "f98e36cf40d194c49c636689bb75234f2fc19424",
+  "profile": "shuwei-2026-autumn",
+  "source_index_schema_version": 2,
+  "historical_training": {
+    "problem": "2025_autumn_A",
+    "original_stage": "verification",
+    "independent_numeric_review": true,
+    "independent_visual_review": true,
+    "original_writing_gate": "blocked_by_11_incomplete_historical_receipt_identities",
+    "training_pdf_format_technical": "passed",
+    "official_paper_status": "pending",
+    "local_deliverable_index": "deliverables/LATEST.md"
+  },
+  "development_tests_passed": 78,
+  "next_action": "Team reads the training draft and records revision feedback. Retain original gates, receipts and budget history."
+}

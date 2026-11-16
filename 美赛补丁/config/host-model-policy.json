@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "controller": {
+    "model": "gpt-6-astra",
+    "reasoning_effort": "medium"
+  },
+  "noncoding_subagent": {
+    "models": ["gpt-6.1-sol", "gpt-6.1-terra"],
+    "reasoning_effort": "high"
+  },
+  "coding": {
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "high"
+  },
+  "coding_precedence": true
+}

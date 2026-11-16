@@ -1,0 +1,382 @@
+{
+  "schema_version": 1,
+  "base_commit": "f98e36cf40d194c49c636689bb75234f2fc19424",
+  "scope": "First draft at the existing audit stage in a training run. Reference policy official_and_methods.",
+  "gates": [
+    {
+      "id": "run_binding",
+      "entry": "adapters.base_bridge.check_run_binding",
+      "input": ["state.json", "retained profile", "retained overlay", "official source index", "host model policy", "figure guidelines", "base_root"],
+      "verifies": ["audit stage", "training mode", "official_and_methods reference policy", "same rule and base locks", "bound adaptation files"]
+    },
+    {
+      "id": "base_integrity",
+      "entry": "adapters.base_bridge.verify_base",
+      "input": [
+        "base_root"
+      ],
+      "verifies": [
+        "clean pinned revision",
+        "registry locks",
+        "base package validation"
+      ]
+    },
+    {
+      "id": "writing",
+      "entry": "tools.run_control.check_writing",
+      "input": [
+        "claim_ledger as claims",
+        "results",
+        "verification.verifications",
+        "research_protocol",
+        "research_execution",
+        "reasoning_depth",
+        "research_handoff",
+        "comparison_studies"
+      ],
+      "covers": [
+        "check_claim_ledger",
+        "check_result_index",
+        "check_verifications for all critical claims",
+        "research readiness without paper anchors"
+      ]
+    },
+    {
+      "id": "formal_research",
+      "entry": "tools.quality_gates.check_formal_research",
+      "input": [
+        "v5 manifest",
+        "claim_ledger",
+        "paper"
+      ],
+      "dependencies": [
+        "check_pdf.body_bounds"
+      ],
+      "parameters": {
+        "minimum_handoff_version": 2,
+        "body_bounds": [
+          "physical page 3",
+          "first excluded physical page"
+        ]
+      },
+      "covers": [
+        "research_protocol.check_readiness",
+        "experiment receipt and result-index lineage",
+        "comparison studies or reviewed analytic exception",
+        "reasoning_depth",
+        "research_handoff and body-only anchors"
+      ]
+    },
+    {
+      "id": "requirements",
+      "entry": "tools.quality_gates.check_requirements",
+      "input": [
+        "requirements"
+      ],
+      "covers": [
+        "question source",
+        "question and artifact declarations",
+        "actual required artifacts and table checks"
+      ]
+    },
+    {
+      "id": "assumptions",
+      "entry": "tools.quality_gates.check_assumptions",
+      "input": [
+        "assumptions"
+      ],
+      "covers": [
+        "assumptions, risks and sensitivity evidence"
+      ]
+    },
+    {
+      "id": "solver",
+      "entry": "tools.quality_gates.check_solver_records",
+      "input": [
+        "solver.records"
+      ],
+      "covers": [
+        "input and code hashes, process status, constraints"
+      ]
+    },
+    {
+      "id": "innovation",
+      "entry": "tools.quality_gates.check_innovation_decision",
+      "input": [
+        "innovation"
+      ],
+      "covers": [
+        "baseline and evidence for selected complexity"
+      ]
+    },
+    {
+      "id": "figure_argument",
+      "entry": "tools.quality_gates.check_figure_argument",
+      "input": [
+        "figure_argument"
+      ],
+      "covers": [
+        "distinct purpose and verification per figure"
+      ]
+    },
+    {
+      "id": "abstract_brief",
+      "entry": "tools.quality_gates.check_abstract_brief",
+      "input": [
+        "abstract_brief",
+        "requirements",
+        "claim_ledger",
+        "paper"
+      ],
+      "parameters": {
+        "minimum_version": 3,
+        "abstract_policy": {
+          "page": 1,
+          "markers": [
+            "Summary"
+          ]
+        }
+      }
+    },
+    {
+      "id": "paper_numbers",
+      "entry": "tools.quality_gates.check_paper_numbers",
+      "input": [
+        "paper",
+        "claim_ledger",
+        "results"
+      ],
+      "parameters": {
+        "abstract_policy": {
+          "page": 1,
+          "markers": [
+            "Summary"
+          ]
+        }
+      }
+    },
+    {
+      "id": "shuwei_format",
+      "entry": "adapters.shuwei_format.check_pdf",
+      "input": [
+        "official_format",
+        "layout_quality",
+        "paper",
+        "profile"
+      ],
+      "replaces": [
+        "base check_official_format",
+        "base check_page_boundary_review"
+      ],
+      "covers": [
+        "Shu Wei physical section bounds; English format and scoped PDF review"
+      ]
+    },
+    {
+      "id": "layout_quality",
+      "entry": "tools.layout_quality.check_layout_quality",
+      "input": [
+        "layout_quality"
+      ],
+      "dependencies": [
+        "check_pdf.body_bounds"
+      ],
+      "parameters": {
+        "minimum_version": 3
+      },
+      "covers": [
+        "every actual PDF page",
+        "painted content extents and stated margins",
+        "Summary measurement",
+        "body whitespace"
+      ]
+    },
+    {
+      "id": "figure_dependencies",
+      "entry": "tools.delivery_audit_dependencies.check_figure_dependencies",
+      "input": [
+        "manifest",
+        "layout_quality"
+      ],
+      "covers": [
+        "same PDF",
+        "actual figure configuration",
+        "palette and RGB table",
+        "source data bytes"
+      ]
+    },
+    {
+      "id": "revision_review",
+      "entry": "tools.revision_review.check_revision_review",
+      "input": [
+        "revision_review",
+        "claim_ledger",
+        "paper"
+      ],
+      "covers": [
+        "author and reviewer separation",
+        "viewed pages",
+        "current paper and ledger digests"
+      ]
+    },
+    {
+      "id": "provenance",
+      "entry": "adapters.draft_review._provenance",
+      "source": "Comparable provenance and question bindings from tools.quality_gates.check_delivery_bundle",
+      "input": [
+        "requirements.source",
+        "provenance",
+        "verified base"
+      ],
+      "dependencies": [
+        "tools.delivery_audit_dependencies._bound"
+      ]
+    },
+    {
+      "id": "claim_coverage",
+      "entry": "adapters.draft_review._claim_coverage",
+      "source": "v5 bundle cross-references plus first-draft question coverage",
+      "input": [
+        "requirements",
+        "assumptions",
+        "claim_ledger",
+        "results",
+        "verification",
+        "check_pdf.body_bounds"
+      ],
+      "covers": [
+        "each question covered by a core claim and independently verified result",
+        "same claim, assumption, and artifact IDs",
+        "body numeric pages within bounds"
+      ]
+    },
+    {
+      "id": "independent_execution",
+      "entry": "tools.experiment_runner.validate_receipt with adapters.draft_review._independent_execution",
+      "source": "Existing experiment runner receipt, original numeric comparison evidence, audit review.runs, and run budget accounting",
+      "input": [
+        "verification.verifications[].evidence",
+        "self_audit.review.runs",
+        "state.budget.observed_usage"
+      ],
+      "covers": [
+        "Successful verifier execution with current code, exact input and comparison bindings, and stdout/stderr logs",
+        "Verifier receipt is hash-bound in both the audited file inventory and cumulative run budget",
+        "Analytical proof review uses the original base analytic_review format"
+      ],
+      "recording": {
+        "execution_field": "For each independent numeric_comparison add evidence.execution with protocol and receipt, each a run-relative {path, sha256} record.",
+        "generator": "Use tools.experiment_runner.run_candidate with a separate verifier evaluation contract and write its receipt to a new retained file. Keep the original analytical research candidate execution unchanged.",
+        "contract": "Set the candidate ID, configuration and argv (including the verifier path), exact evaluation inputs and code, the expected row keys, units and evaluation metric, and a wall-clock timeout. Output includes observed and reference columns for the original numeric comparison gate as well as the runner's evaluation columns.",
+        "audit_and_budget": "Freeze the verifier contract, receipt, input, code and comparison CSV in the audit. Cite the receipt itself in review.runs. Retain the actual attempt receipt in state.budget.observed_usage before the independent budget review and research execution digest are finalized. Keep failed verifier attempts in the same history."
+      }
+    },
+    {
+      "id": "reviewed_files",
+      "entry": "adapters.draft_review.review_first_draft",
+      "input": [
+        "current v5 evidence",
+        "audit_ready and precheck file bindings",
+        "solver input and code hashes",
+        "runtime skill lock and all verified members",
+        "budget receipt bindings",
+        "independent verifier contract and validated receipt dependencies"
+      ],
+      "covers": ["Canonical run path and final SHA-256 check per retained file; successful empty logs are valid."]
+    },
+    {
+      "id": "support_archive",
+      "entry": "adapters.shuwei_format.check_names and adapters.draft_review._support_package",
+      "input": [
+        "official_format.support_archive",
+        "official_format.support_files",
+        "solver",
+        "verification",
+        "self_audit.review.files"
+      ],
+      "covers": [
+        "training support ZIP membership",
+        "exact retained source bytes",
+        "frozen support archive and retained source"
+      ]
+    },
+    {
+      "id": "audit_ready",
+      "entry": "tools.run_control.check_audit_ready",
+      "input": [
+        "saved formal auditor packet's formal_context binding"
+      ],
+      "covers": [
+        "real scoped precheck",
+        "actual paper and inputs freshly bound"
+      ]
+    },
+    {
+      "id": "self_audit",
+      "entry": "tools.delivery_audit_dependencies.check_release_audit",
+      "input": [
+        "manifest",
+        "self_audit",
+        "provenance",
+        "requirements",
+        "solver",
+        "verification",
+        "results"
+      ],
+      "covers": [
+        "unmodified base result",
+        "all 26 checks",
+        "audit inventories and external runtime lock",
+        "actual material coverage, frozen references and audit review methods",
+        "P0 and P1 closure checks"
+      ]
+    }
+  ],
+  "deferred_release": [
+    {
+      "id": "human_review",
+      "source": "base docs/self-audit-integration.md",
+      "evidence": "Only an explicit pending review record in the original ledger, or completed review with frozen evidence."
+    },
+    {
+      "id": "audit_report_formats",
+      "source": "base tools/self_audit.FORMATS",
+      "evidence": "Original structured missing_formats list remains visible. The draft review report supplies the readable review."
+    },
+    {
+      "id": "team_signature_required",
+      "source": "F",
+      "evidence": "Confirmed profile scope and official PDF."
+    },
+    {
+      "id": "printed_page_denominator_scope",
+      "source": "F",
+      "evidence": "Exact profile rule ID and locator plus retained official source. An audit-ledger pending entry also needs formal_release scope and hash-bound evidence."
+    },
+    {
+      "id": "submission_source_programs",
+      "source": "F",
+      "evidence": "Exact profile rule ID and locator plus retained official source. Any audit-ledger override also needs frozen evidence."
+    },
+    {
+      "id": "backup_email_submission",
+      "source": "R",
+      "evidence": "Exact profile rule ID and locator plus retained official source. Any audit-ledger override also needs frozen evidence."
+    },
+    {
+      "id": "result_notice_period",
+      "source": "R",
+      "evidence": "Exact profile rule ID and locator plus retained official source. Any audit-ledger override also needs frozen evidence."
+    },
+    {
+      "id": "commercial_display_scope",
+      "source": "C",
+      "evidence": "Exact profile rule ID and locator plus retained official source. Any audit-ledger override also needs frozen evidence."
+    },
+    {
+      "id": "final_manifest",
+      "source": "base tools/delivery_audit_dependencies.check_final_manifest",
+      "evidence": "Final release graph remains for later. The report freezes the reviewed input graph separately."
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 /runs/
+/测试封存/
 __pycache__/
 *.py[cod]
 .venv/

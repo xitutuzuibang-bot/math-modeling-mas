@@ -1,0 +1,76 @@
+% Compile with XeLaTeX at least twice. Fill the metadata and uncomment
+% the optional section commands only when those sections have content.
+\documentclass[a4paper,12pt]{article}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[top=25.4mm,bottom=25.4mm,left=25mm,right=25mm,
+            headheight=15pt,headsep=5mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs}
+\usepackage{fancyhdr,lastpage}
+\usepackage[hidelinks,pageanchor=false]{hyperref}
+
+\newcommand{\ProblemID}{}
+\newcommand{\TeamCode}{}
+\newcommand{\PaperTitle}{}
+\newcommand{\PaperSummary}{}
+\newcommand{\PaperKeywords}{}
+
+\fancyhf{}
+\fancyhead[L]{Team \# \TeamCode}
+\fancyhead[R]{Page \thepage\ of \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\setcounter{tocdepth}{2}
+\newcommand{\BeginAIReport}{%
+  \clearpage
+  \section*{AI Tool Use Report}%
+}
+\newcommand{\BeginAppendix}{%
+  \clearpage
+  \appendix
+  \section*{Appendix}%
+}
+
+\begin{document}
+\pagestyle{empty}
+\begin{center}
+  \begin{minipage}[t]{0.47\textwidth}
+    \centering Problem Chosen\par\textbf{\ProblemID}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.47\textwidth}
+    \centering Team Control Number\par\textbf{\TeamCode}
+  \end{minipage}
+
+  \vspace{2\baselineskip}
+  {\LARGE\bfseries \PaperTitle\par}
+  \vspace{\baselineskip}
+  {\Large\bfseries Summary\par}
+\end{center}
+\PaperSummary
+
+\medskip
+\noindent\textbf{Keywords:} \PaperKeywords
+
+\clearpage
+\tableofcontents
+\clearpage
+\hypersetup{pageanchor=true}
+\pagenumbering{arabic}
+\pagestyle{fancy}
+
+% Replace with the paper body. Put table captions above tables and
+% figure captions below figures.
+% BODY
+
+% Put the numbered references here, before any excluded section.
+% REFERENCES
+
+% When applicable, record actual AI tools and contributions.
+% \BeginAIReport
+% AI_REPORT
+
+% Place supplemental material here, with the core argument in the body.
+% \BeginAppendix
+% APPENDIX
+\end{document}
