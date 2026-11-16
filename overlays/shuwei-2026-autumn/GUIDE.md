@@ -4,7 +4,7 @@
 
 ## 安装
 
-使用 Python 3.11 或更新版本和 Git。先准备单独的基础系统检出目录，保持提交与工作树清洁。发布分支也独立检出，补丁和运行目录均在基础目录外。
+使用 Python 3.11 或更新版本和 Git。在同一工作目录下分别检出基础系统和补丁发行分支。基础系统固定在下方提交，保持工作树清洁。补丁、训练输入和输出都在基础检出目录外。
 
 ```powershell
 $repo = 'https://github.com/xitutuzuibang-bot/math-modeling-mas.git'
@@ -20,7 +20,7 @@ python -m pip install -r "$baseRoot/requirements-quality.txt"
 
 ## 初始化训练
 
-新运行处于入题阶段。命令将状态和工作目录写入唯一的运行根。将下例的 `my-training` 改成这次训练的名称。
+新运行处于入题阶段。以下路径按发布目录布局生成，位于 `modeling-overlays/overlays/测试封存/`，Git 会忽略该运行区。将 `my-training` 改成这次训练的名称。
 
 ```powershell
 $runRoot = Join-Path (Split-Path -Parent $patchRoot) '测试封存/shuwei-2026-autumn/runs/my-training'

@@ -6,4 +6,4 @@
 
 训练题分类和出处见运行内 `evidence/source-intake-status.json`。原题 PDF 和工作簿在两处参赛转存中字节一致，历史主办单位的文件级下载链接尚未核实。版本清单保留旧结果与审查哈希。源索引第二版仅移除参与者本机路径，仍校验五份原件和同一规则 profile。运行迁移保留旧状态、旧索引和双版哈希，累计预算继续从原账本核算。
 
-基础系统提交为 `f98e36cf40d194c49c636689bb75234f2fc19424`。启动见 [补丁说明](../README.md)，义务和已知待核项以 [规则 profile](../profiles/shuwei-2026-autumn.json) 为准。
+基础系统提交为 `f98e36cf40d194c49c636689bb75234f2fc19424`。启动见 [补丁使用指南](../GUIDE.md)，义务和已知待核项以 [规则 profile](../profiles/shuwei-2026-autumn.json) 为准。
