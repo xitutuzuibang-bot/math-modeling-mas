@@ -4,19 +4,20 @@
 
 1. **先接手主系统。** 按 [主系统接手指南](主系统guide.md) 读取协议、确认宿主能力并查看已有运行。补丁加载主系统的角色、技能、研究和审计流程。
 2. **读取赛事差异。** 对照 [训练差异](美赛补丁/workflows/shuwei-overlay.md)、[赛季规则](美赛补丁/profiles/shuwei-2026-autumn.json) 与 [宿主模型配置](美赛补丁/config/host-model-policy.json)。按 [官方原件导入说明](美赛补丁/requirements/sources/SOURCE-SETUP.md) 准备全部五份冻结原件。导入前核对 SHA-256，缺少原件时保留来源门的失败并向组织方或团队资料管理员取得相应版本。
-3. **识别当前检出。** 两包在仓库中是兄弟目录。适配器核对 Git 工作树、主系统子树、文件和技能锁。当前布局用原主系统提交 `f98e36cf40d194c49c636689bb75234f2fc19424` 的完整内容树，运行记录同时保存真实 HEAD 和系统子树。独立的旧版主系统根检出仍可作为基础，使用原提交和清洁工作树。
+3. **识别当前检出。** 两包是工作区的兄弟目录。适配器核对主系统的真实 Git 工作树、内容树、文件和技能锁。仓库布局使用原主系统提交 `f98e36cf40d194c49c636689bb75234f2fc19424` 的完整内容树，运行同时保存真实 HEAD 和系统子树。本地工作区也可使用位于 `主系统/` 的独立旧版检出，保持该提交和清洁工作树。
 
 已核实的当届规则、profile 及差异说明优先处理赛事、语种和图表要求。其余模型、写作、验证与证据门沿用主系统。出处或口径未确认的冲突保留待核状态，按适用范围复核后再处理。
 
 ## 初始化新训练
 
-从指南所在仓库根运行，使用 Python 3.11 或更新版本和 Git。运行根 `测试封存/` 从 Git 忽略，训练资料留在该运行。
+先切换到本指南所在目录，使用 Python 3.11 或更新版本和 Git。训练资料留在 `测试封存/` 内的各次运行。仓库发行版已忽略该运行区。
 
 ```powershell
-$repoRoot = (git rev-parse --show-toplevel).Trim()
-$baseRoot = Join-Path $repoRoot '主系统'
-$patchRoot = Join-Path $repoRoot '美赛补丁'
-$runRoot = Join-Path $repoRoot '测试封存/美赛补丁/runs/my-training'
+$workspaceRoot = (Get-Location).Path
+$baseRoot = Join-Path $workspaceRoot '主系统'
+$patchRoot = Join-Path $workspaceRoot '美赛补丁'
+$runRoot = Join-Path $workspaceRoot '测试封存/美赛补丁/runs/my-training'
+git -C $baseRoot status --short --branch
 python -m pip install -r "$baseRoot/requirements-quality.txt"
 python -B "$patchRoot/tools/shuwei.py" init --base $baseRoot --run-root $runRoot
 ```
