@@ -39,6 +39,8 @@ python -B "$patchRoot/tools/shuwei.py" packet research --base $baseRoot --run-ro
 
 在原写作和审查流程中，可按[论证深度复核](workflows/shuwei-overlay.md#论证深度复核)对最终稿的核心主张回查题意条件、关键推理、实际验证与解释范围。任务包引用已绑定的差异说明，供大纲、写作和审阅角色使用。
 
+新运行的英文成稿沿用主系统 `style_editor`。该角色完成原角色材料后，必须读取任务包绑定的[英文学术表达技能](skills/english-academic-style/SKILL.md)，润色标题、Summary、正文和最终图注，并在原 `style-pass.json` 中记录实际读取和保真核对。清理模板化表达、机械转折和夸张措辞时，保留必要推导、验证与失败证据、结论强度和适用边界。验收看英文是否自然准确、论证是否完整。
+
 ```powershell
 python -B "$patchRoot/tools/shuwei.py" format --run-root $runRoot --spec evidence/official-format.json --output evidence/format-review-01.json
 python -B "$patchRoot/tools/shuwei.py" review --base $baseRoot --run-root $runRoot --manifest evidence/delivery-gates.json --output evidence/first-draft-review-01.json
@@ -48,7 +50,7 @@ python -B "$patchRoot/tools/shuwei.py" review --base $baseRoot --run-root $runRo
 
 原版式 v3 证据继续绑定 PDF 哈希、页界与逐页审阅。数学字形和已放置图件标签须以 `shuwei_non_prose_spans` 逐项绑定。旧 `shuwei_figure_regions` 文件需重签并迁移。 [版式证据字段](docs/layout-evidence.md)
 
-运行绑定基础版本、规则索引、profile、差异说明、图表指南和宿主配置。写作与图表建议随差异说明和图表指南按内容哈希绑定。旧运行可保留原冻结版本，使用新指导时先在独立派生运行中复核并按原失效机制重新绑定。参见 [交接摘要](state/handoff.md) 与 [复用清单](docs/reuse-map.md)。
+运行绑定基础版本、规则索引、profile、差异说明、图表指南和宿主配置。新运行另按内容哈希绑定英文学术表达技能。旧运行可保留原冻结版本，使用新指导时先在独立派生运行中复核并按原失效机制重新绑定。参见 [交接摘要](state/handoff.md) 与 [复用清单](docs/reuse-map.md)。
 
 ## 回归测试
 
