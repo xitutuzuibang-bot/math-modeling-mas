@@ -15,9 +15,9 @@ BOUNDARY_KEYS = (
     "body_start_page", "body_end_exclusive", "ai_report_start_page",
     "ai_report_end_page", "appendix_start_page",
 )
-CONTENTS = re.compile(r"(?:table of )?contents", re.IGNORECASE)
+CONTENTS = re.compile(r"(?:table of )?contents?", re.IGNORECASE)
 CONTENTS_ENTRY = re.compile(r".+\S\s+\d+\s*$")
-CONTENTS_SECTION = re.compile(r"(?:[A-Z]|\d+)(?:\.\d+)*")
+CONTENTS_SECTION = re.compile(r"(?:[A-Z]|\d+)(?:\.\d+)*\.?$")
 CONTENTS_LEADERS = re.compile(r"(?:\.\s*){3,}\d+\s*$")
 AI_REPORT = re.compile(r"AI (?:tools? (?:use|usage)|use|usage) report", re.IGNORECASE)
 APPENDIX = re.compile(r"(?:appendix|appendices)(?:\s+[^.]+)?", re.IGNORECASE)
@@ -210,7 +210,8 @@ def _has_complete_contents(rows):
     for y, line, spans in rows[1:]:
         complete = bool(CONTENTS_ENTRY.fullmatch(line))
         if continuation_x is not None:
-            if abs(spans[0]["origin"][0] - continuation_x) > 1 or y - prior_y > 1.8 * spans[0]["size"]:
+            if (not any(abs(spans[0]["origin"][0] - x) <= 1 for x in continuation_x)
+                    or y - prior_y > 1.8 * spans[0]["size"]):
                 return False
             if complete:
                 standalone_number = (
@@ -224,7 +225,9 @@ def _has_complete_contents(rows):
             if (len(spans) < 2 or not CONTENTS_SECTION.fullmatch(spans[0]["text"].strip())
                     or spans[1]["origin"][0] - spans[0]["origin"][0] < 5):
                 return False
-            continuation_x = spans[1]["origin"][0]
+            # Official titletoc wraps back to the entry's left indent;
+            # article-style TOCs hang from the title text instead.
+            continuation_x = (spans[0]["origin"][0], spans[1]["origin"][0])
         prior_y = y
     return continuation_x is None
 

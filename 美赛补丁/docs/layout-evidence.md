@@ -1,5 +1,7 @@
 # 版式证据字段
 
+模板的版式来源、21篇样本统计、2026规则覆盖和双遍编译对齐证据见 [数维杯版式对标与模板复现](shuwei-layout-reference.md)。`tools/check_template.py` 检查合成模板夹具，不替代本页要求的实际论文证据。
+
 `format` 的 `layout_quality` 指向同一运行中的基础版式 v3 清单。填写 PDF 路径和 SHA-256、实测页界及逐页审阅；`review.content_sha256` 使用基础版式模块的 `review_digest` 生成。技术结果保留基础模块的检查结果以及比赛规则下逐项确认的调整。
 
 - `shuwei_summary_occupancy` 可设为 `measure_without_numeric_target`。基础清单仍需给出封面标题、摘要和关键词的实测对象。策略 `source` 写入已确认 Summary 页规则的来源编号和位置，`basis`、`target_fraction`、`tolerance` 为 JSON null。

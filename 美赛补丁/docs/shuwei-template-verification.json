@@ -1,0 +1,647 @@
+{
+  "passed": true,
+  "checks": {
+    "summary_on_physical_page_1": true,
+    "contents_dedicated_physical_page_2": true,
+    "body_physical_page_3_and_printed_page_1": true,
+    "A4_all_pages": true,
+    "embedded_Times_New_Roman_body": true,
+    "no_overfull_or_unresolved_warning": true,
+    "official_wrapped_dotted_contents_accepted": true,
+    "official_left_aligned_continuation_accepted": true,
+    "unfinished_contents_still_rejected": true,
+    "regular_prose_12_tex_points": true,
+    "official_cover_anchor_baselines_within_0_2pt": true,
+    "official_body_heading_origin_matched": true
+  },
+  "warnings": [],
+  "template_sha256": "dcf93f5f3784b13cbf9a723d2dc7ecf7f64afcaa79e10e9e1a13d1d92b3b58f0",
+  "fixture_pdf_sha256": "4d0c7289175f4650c06a5eaf0940f3f4ac5270f9b2d3b7da6a54ae70cb58eaf8",
+  "pages": 3,
+  "patched_anchors": {
+    "p1:Problem Chosen": {
+      "bbox": [
+        96.667,
+        37.211,
+        181.119,
+        49.166
+      ],
+      "origin": [
+        96.667,
+        46.274
+      ],
+      "font": "TimesNewRomanPS-BoldMT",
+      "size_pt": 11.955
+    },
+    "p1:2026": {
+      "bbox": [
+        285.683,
+        33.34,
+        309.593,
+        45.295
+      ],
+      "origin": [
+        285.683,
+        42.403
+      ],
+      "font": "TimesNewRomanPS-BoldMT",
+      "size_pt": 11.955
+    },
+    "p1:ShuWei Cup": {
+      "bbox": [
+        265.243,
+        46.341,
+        330.016,
+        58.296
+      ],
+      "origin": [
+        265.243,
+        55.404
+      ],
+      "font": "TimesNewRomanPS-BoldMT",
+      "size_pt": 11.955
+    },
+    "p1:Summary Sheet": {
+      "bbox": [
+        256.959,
+        59.342,
+        338.314,
+        71.297
+      ],
+      "origin": [
+        256.959,
+        68.405
+      ],
+      "font": "TimesNewRomanPS-BoldMT",
+      "size_pt": 11.955
+    },
+    "p1:Team Control Number": {
+      "bbox": [
+        398.262,
+        37.056,
+        514.49,
+        49.011
+      ],
+      "origin": [
+        398.262,
+        46.119
+      ],
+      "font": "TimesNewRomanPS-BoldMT",
+      "size_pt": 11.955
+    },
+    "p1:A Reproducible Model for Evidence-Based Decisions": {
+      "bbox": [
+        103.893,
+        92.854,
+        491.377,
+        110.069
+      ],
+      "origin": [
+        103.893,
+        105.905
+      ],
+      "font": "TimesNewRomanPS-BoldMT",
+      "size_pt": 17.215
+    },
+    "p1:Summary": {
+      "bbox": [
+        261.295,
+        124.585,
+        333.978,
+        141.8
+      ],
+      "origin": [
+        261.295,
+        137.636
+      ],
+      "font": "TimesNewRomanPS-BoldMT",
+      "size_pt": 17.215
+    },
+    "p2:Contents": {
+      "bbox": [
+        264.64,
+        70.904,
+        330.627,
+        88.119
+      ],
+      "origin": [
+        264.64,
+        83.955
+      ],
+      "font": "TimesNewRomanPS-BoldMT",
+      "size_pt": 17.215
+    },
+    "p3:Team # SWBMCM2600001": {
+      "bbox": [
+        70.866,
+        47.982,
+        194.346,
+        58.891
+      ],
+      "origin": [
+        70.866,
+        56.299
+      ],
+      "font": "TimesNewRomanPSMT",
+      "size_pt": 10.909
+    },
+    "p3:Introduction": {
+      "bbox": [
+        100.993,
+        70.904,
+        194.421,
+        88.119
+      ],
+      "origin": [
+        100.993,
+        83.955
+      ],
+      "font": "TimesNewRomanPS-BoldMT",
+      "size_pt": 17.215
+    }
+  },
+  "contents_rows": [
+    [
+      84.0,
+      "Contents",
+      [
+        {
+          "size": 17.21540069580078,
+          "flags": 20,
+          "bidi": 0,
+          "char_flags": 24,
+          "font": "TimesNewRomanPS-BoldMT",
+          "color": 0,
+          "alpha": 255,
+          "ascender": 0.6769999861717224,
+          "descender": -0.2160000056028366,
+          "text": "Contents",
+          "origin": [
+            264.6400146484375,
+            83.95500183105469
+          ],
+          "bbox": [
+            264.6400146484375,
+            70.9036865234375,
+            330.6265869140625,
+            88.11908721923828
+          ]
+        }
+      ]
+    ],
+    [
+      108.7,
+      "1. Introduction. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1",
+      [
+        {
+          "size": 11.9552001953125,
+          "flags": 20,
+          "bidi": 0,
+          "char_flags": 24,
+          "font": "TimesNewRomanPS-BoldMT",
+          "color": 0,
+          "alpha": 255,
+          "ascender": 0.6769999861717224,
+          "descender": -0.2160000056028366,
+          "text": "1.",
+          "origin": [
+            70.86599731445312,
+            108.71199798583984
+          ],
+          "bbox": [
+            70.86599731445312,
+            99.6485366821289,
+            79.8323974609375,
+            111.6037368774414
+          ]
+        },
+        {
+          "size": 11.9552001953125,
+          "flags": 20,
+          "bidi": 0,
+          "char_flags": 24,
+          "font": "TimesNewRomanPS-BoldMT",
+          "color": 0,
+          "alpha": 255,
+          "ascender": 0.6769999861717224,
+          "descender": -0.2160000056028366,
+          "text": "Introduction. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .",
+          "origin": [
+            85.80999755859375,
+            108.71200561523438
+          ],
+          "bbox": [
+            85.80999755859375,
+            99.64854431152344,
+            501.2416687011719,
+            111.60374450683594
+          ]
+        },
+        {
+          "size": 11.9552001953125,
+          "flags": 20,
+          "bidi": 0,
+          "char_flags": 24,
+          "font": "TimesNewRomanPS-BoldMT",
+          "color": 0,
+          "alpha": 255,
+          "ascender": 0.6769999861717224,
+          "descender": -0.2160000056028366,
+          "text": "1",
+          "origin": [
+            518.4212646484375,
+            108.71200561523438
+          ],
+          "bbox": [
+            518.4212646484375,
+            99.64854431152344,
+            524.3988647460938,
+            111.60374450683594
+          ]
+        }
+      ]
+    ],
+    [
+      127.5,
+      "1.1 A deliberately long subsection heading that wraps across more than one line in",
+      [
+        {
+          "size": 11.9552001953125,
+          "flags": 4,
+          "bidi": 0,
+          "char_flags": 16,
+          "font": "TimesNewRomanPSMT",
+          "color": 0,
+          "alpha": 255,
+          "ascender": 0.6930000185966492,
+          "descender": -0.2160000056028366,
+          "text": "1.1",
+          "origin": [
+            95.77300262451172,
+            127.49200439453125
+          ],
+          "bbox": [
+            95.77300262451172,
+            118.37764739990234,
+            110.71700286865234,
+            130.3328399658203
+          ]
+        },
+        {
+          "size": 11.9552001953125,
+          "flags": 4,
+          "bidi": 0,
+          "char_flags": 16,
+          "font": "TimesNewRomanPSMT",
+          "color": 0,
+          "alpha": 255,
+          "ascender": 0.6930000185966492,
+          "descender": -0.2160000056028366,
+          "text": "A deliberately long subsection heading that wraps across more than one line in",
+          "origin": [
+            116.69400024414062,
+            127.49200439453125
+          ],
+          "bbox": [
+            116.69400024414062,
+            118.37764739990234,
+            493.9642639160156,
+            130.3328399658203
+          ]
+        }
+      ]
+    ],
+    [
+      146.3,
+      "the table of contents and tests the official numbered layout . . . . . . . . . . . . . . . . . . . . . 1",
+      [
+        {
+          "size": 11.9552001953125,
+          "flags": 4,
+          "bidi": 0,
+          "char_flags": 16,
+          "font": "TimesNewRomanPSMT",
+          "color": 0,
+          "alpha": 255,
+          "ascender": 0.6930000185966492,
+          "descender": -0.2160000056028366,
+          "text": "the table of contents and tests the official numbered layout . . . . . . . . . . . . . . . . . . . . .",
+          "origin": [
+            95.77300262451172,
+            146.27200317382812
+          ],
+          "bbox": [
+            95.77300262451172,
+            137.1576385498047,
+            501.2408447265625,
+            149.1128387451172
+          ]
+        },
+        {
+          "size": 11.9552001953125,
+          "flags": 4,
+          "bidi": 0,
+          "char_flags": 16,
+          "font": "TimesNewRomanPSMT",
+          "color": 0,
+          "alpha": 255,
+          "ascender": 0.6930000185966492,
+          "descender": -0.2160000056028366,
+          "text": "1",
+          "origin": [
+            518.4204711914062,
+            146.27200317382812
+          ],
+          "bbox": [
+            518.4204711914062,
+            137.1576385498047,
+            524.3980712890625,
+            149.1128387451172
+          ]
+        }
+      ]
+    ],
+    [
+      165.1,
+      "2. Validation and limitations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1",
+      [
+        {
+          "size": 11.9552001953125,
+          "flags": 20,
+          "bidi": 0,
+          "char_flags": 24,
+          "font": "TimesNewRomanPS-BoldMT",
+          "color": 0,
+          "alpha": 255,
+          "ascender": 0.6769999861717224,
+          "descender": -0.2160000056028366,
+          "text": "2.",
+          "origin": [
+            70.86599731445312,
+            165.05099487304688
+          ],
+          "bbox": [
+            70.86599731445312,
+            155.98753356933594,
+            79.8323974609375,
+            167.94273376464844
+          ]
+        },
+        {
+          "size": 11.9552001953125,
+          "flags": 20,
+          "bidi": 0,
+          "char_flags": 24,
+          "font": "TimesNewRomanPS-BoldMT",
+          "color": 0,
+          "alpha": 255,
+          "ascender": 0.6769999861717224,
+          "descender": -0.2160000056028366,
+          "text": "Validation and limitations",
+          "origin": [
+            85.80999755859375,
+            165.05099487304688
+          ],
+          "bbox": [
+            85.80999755859375,
+            155.98753356933594,
+            218.23776245117188,
+            167.94273376464844
+          ]
+        },
+        {
+          "size": 11.9552001953125,
+          "flags": 20,
+          "bidi": 0,
+          "char_flags": 24,
+          "font": "TimesNewRomanPS-BoldMT",
+          "color": 0,
+          "alpha": 255,
+          "ascender": 0.6769999861717224,
+          "descender": -0.2160000056028366,
+          "text": ". . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .",
+          "origin": [
+            223.2949981689453,
+            165.05099487304688
+          ],
+          "bbox": [
+            223.2949981689453,
+            155.98753356933594,
+            501.241455078125,
+            167.94273376464844
+          ]
+        },
+        {
+          "size": 11.9552001953125,
+          "flags": 20,
+          "bidi": 0,
+          "char_flags": 24,
+          "font": "TimesNewRomanPS-BoldMT",
+          "color": 0,
+          "alpha": 255,
+          "ascender": 0.6769999861717224,
+          "descender": -0.2160000056028366,
+          "text": "1",
+          "origin": [
+            518.4210815429688,
+            165.05099487304688
+          ],
+          "bbox": [
+            518.4210815429688,
+            155.98753356933594,
+            524.398681640625,
+            167.94273376464844
+          ]
+        }
+      ]
+    ]
+  ],
+  "scope": "Synthetic fixture only; signed full-paper review still required.",
+  "official_reference_warnings": [
+    "Package fancyhdr Warning: \\headheight is too small (12.0pt): "
+  ],
+  "official_anchors": {
+    "p1:Problem Chosen": {
+      "bbox": [
+        96.649,
+        36.638,
+        181.136,
+        48.593
+      ],
+      "origin": [
+        96.649,
+        46.142
+      ],
+      "font": "TeXGyreTermesX-Bold",
+      "size_pt": 11.955
+    },
+    "p1:2026": {
+      "bbox": [
+        285.683,
+        33.045,
+        309.593,
+        45.0
+      ],
+      "origin": [
+        285.683,
+        42.549
+      ],
+      "font": "TeXGyreTermesX-Bold",
+      "size_pt": 11.955
+    },
+    "p1:ShuWei Cup": {
+      "bbox": [
+        265.335,
+        46.046,
+        329.929,
+        58.001
+      ],
+      "origin": [
+        265.335,
+        55.55
+      ],
+      "font": "TeXGyreTermesX-Bold",
+      "size_pt": 11.955
+    },
+    "p1:Summary Sheet": {
+      "bbox": [
+        257.02,
+        59.047,
+        338.268,
+        71.002
+      ],
+      "origin": [
+        257.02,
+        68.551
+      ],
+      "font": "TeXGyreTermesX-Bold",
+      "size_pt": 11.955
+    },
+    "p1:Team Control Number": {
+      "bbox": [
+        398.293,
+        36.672,
+        514.474,
+        48.627
+      ],
+      "origin": [
+        398.293,
+        46.176
+      ],
+      "font": "TeXGyreTermesX-Bold",
+      "size_pt": 11.955
+    },
+    "p1:A Reproducible Model for Evidence-Based Decisions": {
+      "bbox": [
+        104.291,
+        92.311,
+        490.983,
+        109.526
+      ],
+      "origin": [
+        104.291,
+        105.997
+      ],
+      "font": "TeXGyreTermesX-Bold",
+      "size_pt": 17.215
+    },
+    "p1:Summary": {
+      "bbox": [
+        261.296,
+        124.042,
+        333.979,
+        141.257
+      ],
+      "origin": [
+        261.296,
+        137.728
+      ],
+      "font": "TeXGyreTermesX-Bold",
+      "size_pt": 17.215
+    },
+    "p2:Contents": {
+      "bbox": [
+        267.993,
+        70.269,
+        327.283,
+        87.484
+      ],
+      "origin": [
+        267.993,
+        83.955
+      ],
+      "font": "TeXGyreTermesX-Bold",
+      "size_pt": 17.215
+    },
+    "p3:Team # SWBMCM2600001": {
+      "bbox": [
+        70.866,
+        47.442,
+        193.975,
+        58.351
+      ],
+      "origin": [
+        70.866,
+        55.984
+      ],
+      "font": "TeXGyreTermesX-Regular",
+      "size_pt": 10.909
+    },
+    "p3:Introduction": {
+      "bbox": [
+        100.993,
+        70.269,
+        194.49,
+        87.484
+      ],
+      "origin": [
+        100.993,
+        83.955
+      ],
+      "font": "TeXGyreTermesX-Bold",
+      "size_pt": 17.215
+    }
+  },
+  "anchor_origin_delta_pt": {
+    "p1:Problem Chosen": [
+      0.018,
+      0.132
+    ],
+    "p1:2026": [
+      0.0,
+      -0.146
+    ],
+    "p1:ShuWei Cup": [
+      -0.092,
+      -0.146
+    ],
+    "p1:Summary Sheet": [
+      -0.061,
+      -0.146
+    ],
+    "p1:Team Control Number": [
+      -0.031,
+      -0.057
+    ],
+    "p1:A Reproducible Model for Evidence-Based Decisions": [
+      -0.398,
+      -0.092
+    ],
+    "p1:Summary": [
+      -0.001,
+      -0.092
+    ],
+    "p2:Contents": [
+      -3.353,
+      0.0
+    ],
+    "p3:Team # SWBMCM2600001": [
+      0.0,
+      0.315
+    ],
+    "p3:Introduction": [
+      0.0,
+      0.0
+    ]
+  }
+}
