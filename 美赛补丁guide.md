@@ -39,7 +39,7 @@ python -B "$patchRoot/tools/shuwei.py" packet research --base $baseRoot --run-ro
 
 读取 [补丁命令与路径](美赛补丁/GUIDE.md)、[英文模板](美赛补丁/templates/shuwei-paper.tex)、[图表指南](美赛补丁/docs/figure-guidelines.md) 与 [版式证据字段](美赛补丁/docs/layout-evidence.md)。任务包中的 [差异说明](美赛补丁/workflows/shuwei-overlay.md) 和图表指南为大纲、正文、摘要和复核提供按证据选用的写法与呈现建议，适用规则以当届原件和已核实的 profile 为准。适配器 `format` 核对 PDF 与已签署的逐页版式证据，`review` 汇总训练初稿的团队阅读门槛。正式参赛的核心建模与求解、注册队号、签名和终审按赛事规定由队员完成。
 
-在写作和独立审阅中，可用[论证深度复核](美赛补丁/workflows/shuwei-overlay.md#论证深度复核)回查核心结论的依据。初稿或重要修订中的推导、验证与解释缺口按实际证据补足。
+从读题起，各角色可按[论证深度复核](美赛补丁/workflows/shuwei-overlay.md#论证深度复核)判断哪些定义或假设会改变答案。遇到歧义时先定位题面依据，再选择能区分不同解释的算例。比较方案时核对可用信息与约束，审阅时说明复算验证了什么，以及摘要中的改进、最优性或推广主张有何证据。按题问选用相关检查。
 
 新运行的英文稿进入主系统原有的 `style_editor` 时，该角色必须读取任务包绑定的[英文学术表达技能](美赛补丁/skills/english-academic-style/SKILL.md)。在原润色回执中记录阅读和保真核对，编辑时保留正文论证、数值、公式、引用、限制及不确定性。
 
